@@ -44,7 +44,7 @@ button:disabled{opacity:.45;cursor:default}
 #pile{min-height:170px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}
 #pile div{display:flex;gap:6px;justify-content:center}
 .card{position:relative;display:block;width:var(--w,64px);aspect-ratio:5/7;flex:none;padding:0;border:1px solid var(--soft);border-radius:4px;background:var(--card);color:var(--ink);text-align:left;font-weight:700;min-height:0}
-.card.r{color:var(--red)}
+.s0{color:#ffb04a}.s1{color:#7fe39a}.s2{color:var(--red)}.s3{color:var(--ink)} /* a colour per suit: ♦ ♣ ♥ ♠ */
 .card span{position:absolute;left:8%;top:5%;font-size:calc(var(--w,64px)*.3);line-height:1;text-align:center}
 .card em{position:absolute;right:8%;bottom:4%;font:calc(var(--w,64px)*.6)/1 Georgia,serif;-webkit-text-stroke:1.3px currentColor;-webkit-text-fill-color:transparent}
 .me{padding:12px 14px}
@@ -305,7 +305,7 @@ const L = (en, zh) => yue ? zh : en;
 const COMBO = { Straight: '蛇', Flush: '花', 'Full house': '俘虜', 'Four of a kind': '四條', 'Straight flush': '同花順' };
 const g = s => s + '\uFE0E'; // text-style suit, never emoji
 const face = c => `<span>${RANK[rk(c)]}<br>${g(SUIT[su(c)])}</span><em aria-hidden="true">${g(SUIT[su(c)])}</em>`;
-const card = (c, w) => `<div class="card ${su(c) % 2 ? '' : 'r'}" ${w ? `style="--w:${w}px"` : ''} role="img" aria-label="${name(c)}">${face(c)}</div>`;
+const card = (c, w) => `<div class="card s${su(c)}" ${w ? `style="--w:${w}px"` : ''} role="img" aria-label="${name(c)}">${face(c)}</div>`;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), nameIn = s => yue ? s.replace(' (bot)', '(電腦)').replace(' (away)', '(離開咗)') : s, who = i => i ? nameIn((G.names || BOTS)[i]) : L('You', '你');
 const xy = (x, y) => `<span class="xy">X${String(x).padStart(2, 0)} Y${y}</span>`; // cards left, place
 let G = null, hell = false, picked = [], bySuit = false, timer = 0, tip = '';
@@ -343,7 +343,7 @@ function draw() {
     const n = R.hands[i].length, a = R.acts[i];
     return `<div class="foe ${!R.over && R.turn === i ? 'turn' : ''}"><div class="row"><b>${esc(who(i))}</b><small>${G.totals[i]}${paid(i)} ${L('pts', '分')}</small></div>
     <div class="backs" aria-hidden="true">${'<i></i>'.repeat(n)}</div><div class="row"><small>${L(`${n} card${n === 1 ? '' : 's'}${i === 1 ? ', next' : ''}`, `剩 ${n} 張${i === 1 ? '，下家' : ''}`)}</small>${xy(n, pos[i])}</div>
-    <div class="last">${a === 'pass' ? L('Passed', 'Pass 咗') : a ? a.map(c => g(name(c))).join(' ') : ''}</div></div>`;
+    <div class="last">${a === 'pass' ? L('Passed', 'Pass 咗') : a ? a.map(c => `<span class="s${su(c)}">${g(name(c))}</span>`).join(' ') : ''}</div></div>`;
   }).join('');
   const where = holdMe ? L('You are holding it', '喺你手上') : R.playedBy === null ? L('An opponent is holding it', '喺對手手上') : L(`${esc(who(R.playedBy))} played it${R.late ? ' late (−10)' : ''}`, `${esc(who(R.playedBy))}已經出咗${R.late ? '，夠遲（−10）' : ''}`);
   const look = document.activeElement?.dataset?.look;
@@ -357,7 +357,7 @@ function draw() {
   $('me').classList.toggle('turn', !R.over && !R.turn);
   const h = [...R.hands[0]].sort(bySuit ? (a, b) => su(a) - su(b) || a - b : num);
   const focus = document.activeElement?.dataset?.c;
-  $('hand').innerHTML = h.map(c => `<div class="slot"><button class="card ${su(c) % 2 ? '' : 'r'} ${show && c === R.special ? 'hot' : ''}" data-c="${c}" aria-pressed="${picked.includes(c)}" aria-label="${name(c)}${show && c === R.special ? L(', the drawn card', '，抽中嗰張牌') : ''}">${face(c)}</button></div>`).join('');
+  $('hand').innerHTML = h.map(c => `<div class="slot"><button class="card s${su(c)} ${show && c === R.special ? 'hot' : ''}" data-c="${c}" aria-pressed="${picked.includes(c)}" aria-label="${name(c)}${show && c === R.special ? L(', the drawn card', '，抽中嗰張牌') : ''}">${face(c)}</button></div>`).join('');
   if (focus) $('hand').querySelector(`[data-c="${focus}"]`)?.focus();
   controls();
 }
