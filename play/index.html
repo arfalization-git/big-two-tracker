@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Big Two"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <title>Big Two position control</title>
 <meta name="claude:search" content="A playable Big Two (Deuces, Choh Dai Di) card game against three computer players or online with friends in a live room, in English or Cantonese. Each round a random card sets which finishing position is penalised and when scores double or triple; the lowest total wins, with an optional harsher Hell mode. Dark line-art look with outlined cards and coordinate tags, running scores and a scoring breakdown after every round.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
@@ -33,7 +34,7 @@ button:disabled{opacity:.45;cursor:default}
 .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px;align-items:baseline}
 .backs{display:flex;height:34px;margin:6px 0}
 .backs i{flex:none;width:22px;height:32px;margin-right:-14px;border-radius:2px;border:1px solid var(--soft);background:linear-gradient(135deg,#0000 47%,var(--dim) 47% 53%,#0000 53%),var(--card)}
-.last i{font-style:normal;color:var(--line)}#chat{list-style:none;margin:0;padding:0;display:grid;gap:6px}#chat:empty,#talkSay:empty{display:none}#chat li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}#chat b{color:var(--line);flex:none}#talk{display:flex;gap:8px;flex:none}#talk button{width:44px;padding:0;display:grid;place-items:center}#talk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.line{display:flex;gap:10px;align-items:flex-start}.line #say{flex:1}#talkSay{margin:8px 0 0;font-size:15px}[hidden]{display:none!important}
+.last i{font-style:normal;color:var(--line)}#chat{list-style:none;margin:0;padding:0;display:grid;gap:6px}#chat:empty,#talkSay:empty{display:none}#chat li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}#chat b{color:var(--line);flex:none}#talkSay{flex:1;font-weight:700;margin:4px 0 0;overflow-wrap:anywhere}#talkSay:not(:empty)+#say{display:none}#talk{display:flex;gap:8px;flex:none}#talk button{width:44px;padding:0;display:grid;place-items:center}#fullBtn{padding:0 9px;display:grid;place-items:center}#fullBtn svg,#talk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.line{display:flex;gap:10px;align-items:flex-start}.line #say{flex:1}[hidden]{display:none!important}
 .last{min-height:22px;font-size:15px;font-weight:700}
 #table{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:center}
 #drawn{display:flex;gap:16px;align-items:center}
@@ -72,32 +73,37 @@ th{font-size:14px;color:var(--soft)}td small{display:block;font-size:14px;color:
 td:nth-child(n+3),th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
 td:last-child{font-weight:700}
 @media(max-width:640px){
- main{padding:10px 10px 16px;gap:10px}#foes{gap:8px}.foe{padding:8px}.foe b{font-size:16px;line-height:1.3}
- .backs i{width:16px;height:26px;margin-right:-11px}.backs{height:28px}
- #table{grid-template-columns:minmax(0,1fr);gap:8px}#drawn p{display:none}#pile{min-height:130px}#drawn .card{--w:52px}h2{font-size:25px}
- .aim{padding:6px 10px}.aim .xy{margin-top:5px}
- #pile .card{--w:52px}
+ /* phones: everything fits the height left between the browser's own bars, from 320 x 550 up */
+ main{min-height:100dvh;padding:6px 10px 8px;gap:8px;grid-template-rows:auto auto minmax(0,1fr) auto auto}
+ header{gap:6px;flex-wrap:nowrap}h1,#table:not(.open) h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}header p{flex:1;margin:0;font-size:12px;line-height:1.2}header button{padding:0 7px;font-size:14px;flex:none}h2{font-size:22px}
+ #foes{gap:6px}.foe{padding:5px 7px}.foe .row{flex-wrap:nowrap;gap:4px}.foe b{font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.foe small{font-size:12px;white-space:nowrap}.foe .xy{font-size:11px}.backs,.nx{display:none}
+ .last{min-height:19px;font-size:13px;line-height:19px;white-space:nowrap}.last.five{font-size:min(11px,3vw);letter-spacing:-.05em;word-spacing:-.15em}
+ #table{grid-template-columns:92px minmax(0,1fr);gap:10px}#table.open{grid-template-columns:minmax(0,1fr)}#table.open #pile,#drawn p{display:none}
+ #table:not(.open) #drawn{flex-direction:column;gap:4px}#drawn .card{--w:40px}#table.open #drawn .card{--w:58px}#drawn button{margin-top:0;padding:0 6px;font-size:13px;line-height:1.2}#table.open #drawn button{margin-top:8px;padding:0 16px;font-size:15px}
+ .aim{padding:4px 10px}.aim .xy{margin-top:4px}#drawn ul{font-size:14px;line-height:1.35}
+ #pile{min-height:0;gap:6px;font-size:14px}#pile div{gap:3px}#pile .card{--w:min(11.4vw,52px)}#pile .card span{font-size:calc(var(--w)*.36)}
+ #chat li{max-height:44px;overflow-y:auto;font-size:14px;line-height:1.35}#chat li:not(:last-child){display:none}
+ .me{padding:6px 10px 8px}.me small,#mine{font-size:14px}#say{min-height:38px;margin:0;line-height:1.3;font-size:14px}#talkSay{font-size:14px;line-height:1.3}
+ @media(max-height:640px){main:has(#chat li) :is(#table:not(.open) .aim,#pile p:not(.big)),main:has(#table.open) :is(#say,#chat){display:none}} /* room for the message */
+ @media(max-width:350px){#info,#now{display:none}header{justify-content:space-between}}
  /* one fanned row: cards overlap, and spread out as the hand gets smaller */
- #hand{--w:min(21.5vw,96px);justify-content:center}#hand .card{transform-origin:50% 100%;transform:translateY(calc(var(--k)*var(--k)*.35px)) rotate(calc(var(--k)*.9deg))}
- #hand .card[aria-pressed=true]{transform:translateY(calc(var(--k)*var(--k)*.35px - 22px)) rotate(calc(var(--k)*.9deg))}
- #hand .card span{left:3%;font-size:calc(var(--w)*.25);letter-spacing:-.1em}
- h1{font-size:20px}header{gap:8px}h1{margin-right:auto}header p{order:8;flex:1 1 60%;font-size:14px;line-height:1.2}header button{padding:0 10px;font-size:14px}#langBtn{order:9;min-height:44px}
- #hand{padding:26px 0 20px;margin:0 -3px}#say{min-height:44px;margin:0;line-height:1.35;font-size:15px}.me{padding:10px 12px}
- .me .acts{gap:6px;flex-wrap:nowrap}.me .acts button{padding:0 9px;font-size:14px;flex:1 1 auto}#pile{min-height:108px;gap:6px}
+ #hand{--w:min(21.5vw,12.8dvh,96px);justify-content:center;padding:18px 0 15px;margin:0 -3px}#hand .card{transform-origin:50% 100%;transform:translateY(calc(var(--k)*var(--k)*.35px)) rotate(calc(var(--k)*.9deg))}
+ #hand .card[aria-pressed=true]{transform:translateY(calc(var(--k)*var(--k)*.35px - 16px)) rotate(calc(var(--k)*.9deg))}
+ #hand .card span{left:3%;font-size:calc(min(21.5vw,96px)*.25);letter-spacing:-.1em}
+ .me .acts{gap:6px;flex-wrap:nowrap}.me .acts button{padding:0 9px;font-size:14px;flex:1 1 auto}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <main>
- <header><h1 data-yue="鋤大弟">Big Two</h1><p id="info"></p><button id="rulesBtn" data-yue="玩法">Rules</button><button id="netBtn">Online</button><button id="newBtn" data-yue="新一場">New match</button><button id="langBtn"></button></header>
+ <header><h1 data-yue="鋤大弟">Big Two</h1><p id="info"></p><button id="rulesBtn" data-yue="玩法">Rules</button><button id="netBtn">Online</button><button id="newBtn" data-yue="新一場" aria-label="New match" data-yue-label="新一場">New</button><button id="langBtn"></button><button id="fullBtn" aria-label="Full screen" data-yue-label="全螢幕"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></header>
  <section id="foes" aria-label="Opponents" data-yue-label="對手"></section>
  <section id="table"><div id="drawn"></div><div id="pile"></div></section>
  <ul id="chat" aria-live="polite" aria-label="Messages" data-yue-label="訊息"></ul>
  <section class="me" id="me">
   <div class="row"><b id="mine"></b><small id="now"></small></div>
-  <div class="line"><p id="say" aria-live="polite"></p><div id="talk" hidden><button id="dictate"></button><button id="record"></button><button id="hush"></button></div></div>
-  <p id="talkSay" role="status"></p>
+  <div class="line"><p id="talkSay" role="status"></p><p id="say" aria-live="polite"></p><div id="talk" hidden><button id="dictate"></button><button id="record"></button><button id="hush"></button></div></div>
   <div id="hand" aria-label="Your hand" data-yue-label="你手牌"></div>
   <div class="acts"><button class="go" id="play" data-yue="出牌">Play</button><button id="pass" data-yue="Pass">Pass</button><button id="hint" data-yue="提示">Suggest</button><button id="sort">By suit</button></div>
  </section>
@@ -114,6 +120,7 @@ td:last-child{font-weight:700}
  <button data-hell id="netHell" aria-pressed="false" hidden>Hell mode: off</button>
  <div class="acts" id="netActs"></div>
  <p class="fine" id="netFine"></p></dialog>
+<dialog id="home"><h2 data-yue="iPhone 全螢幕">Full screen on iPhone</h2><p data-yue="呢個瀏覽器唔畀網頁直接全螢幕，要加去主畫面：">This browser does not let a page go full screen, so add the game to your Home Screen:</p><ol><li data-yue="撳瀏覽器嘅分享掣。">Tap the browser’s Share button.</li><li data-yue="揀「加至主畫面」。">Choose Add to Home Screen.</li><li data-yue="之後由新圖示開遊戲，就係全螢幕。">Open the game from its new icon.</li></ol><p data-yue="第一次開要再揀語言同輸入名。同朋友玩就輸入張枱嘅號碼。">The first time, set your language and name again. To join friends, type the table code.</p><button class="go" id="homeClose" data-yue="知道">Got it</button></dialog>
 <dialog id="rules"><h2 data-yue="玩法">Rules</h2>
  <div data-lang="en">
  <p>Get rid of your cards, but mind the drawn card. <b>The lowest total wins.</b></p>
@@ -346,15 +353,16 @@ function act(cards) { picked = []; tip = ''; at ? sendMove(cards) : commit(cards
 function draw() {
   document.body.classList.toggle('hell', !!G.R.hell);
   const R = G.R, pos = places(R.hands.map(h => h.length)), N = nOf(R.special), t = targetOf(R.special), holdMe = R.hands[0].includes(R.special), show = open();
-  $('info').textContent = L(`Round ${G.round}, ${G.mode === '10' ? 'of 10' : 'playing to 200'}${R.hell ? ', Hell mode' : ''}`, `第 ${G.round} 局，${G.mode === '10' ? '共 10 局' : '打到 200 分'}${R.hell ? '，地獄模式' : ''}`);
+  $('info').innerHTML = L(`Round ${G.round}, ${G.mode === '10' ? 'of 10' : 'playing to 200'}${R.hell ? '<span class="nx">, Hell mode</span>' : ''}`, `第 ${G.round} 局，${G.mode === '10' ? '共 10 局' : '打到 200 分'}${R.hell ? '<span class="nx">，地獄模式</span>' : ''}`);
   $('foes').innerHTML = [1, 2, 3].map(i => {
     const n = R.hands[i].length, a = R.acts[i];
     return `<div class="foe ${!R.over && R.turn === i ? 'turn' : ''}"><div class="row"><b>${esc(who(i))}</b><small>${G.totals[i]}${paid(i)} ${L('pts', '分')}</small></div>
-    <div class="backs" aria-hidden="true">${'<i></i>'.repeat(n)}</div><div class="row"><small>${L(`${n} card${n === 1 ? '' : 's'}${i === 1 ? ', next' : ''}`, `剩 ${n} 張${i === 1 ? '，下家' : ''}`)}</small>${xy(n, pos[i])}</div>
-    <div class="last">${!R.over && R.turn === i ? `<i>${L('Thinking…', '諗緊…')}</i>` : a === 'pass' ? L('Passed', 'Pass 咗') : a ? a.map(c => `<span class="s${su(c)}">${g(name(c))}</span>`).join(' ') : ''}</div></div>`;
+    <div class="backs" aria-hidden="true">${'<i></i>'.repeat(n)}</div><div class="row"><small>${L(`${n} card${n === 1 ? '' : 's'}${i === 1 ? '<span class="nx">, next</span>' : ''}`, `剩 ${n} 張${i === 1 ? '<span class="nx">，下家</span>' : ''}`)}</small>${xy(n, pos[i])}</div>
+    <div class="last ${a?.length === 5 ? 'five' : ''}">${!R.over && R.turn === i ? `<i>${L('Thinking…', '諗緊…')}</i>` : a === 'pass' ? L('Passed', 'Pass 咗') : a ? a.map(c => `<span class="s${su(c)}">${g(name(c))}</span>`).join(' ') : ''}</div></div>`;
   }).join('');
   const where = holdMe ? L('You are holding it', '喺你手上') : R.playedBy === null ? L('An opponent is holding it', '喺對手手上') : L(`${esc(who(R.playedBy))} played it${R.late ? ' late (−10)' : ''}`, `${esc(who(R.playedBy))}已經出咗${R.late ? '，夠遲（−10）' : ''}`);
   const look = document.activeElement?.dataset?.look;
+  $('table').classList.toggle('open', show);
   $('drawn').innerHTML = !show ? `<div class="aim"><div class="card back" ${innerWidth > 640 ? 'style="--w:104px"' : ''} role="img" aria-label="${L('Drawn card, hidden', '抽中嘅牌，已收起')}"></div></div><div><h2>${L('Remember the card?', '記唔記得張牌？')}</h2><p>${L('It sets the penalty place and the multiplier.', '佢決定邊個名次要罰，同埋幾時計倍數。')}</p><button data-look="1" ${hostGone ? 'disabled' : ''}>${L('Look again: +10', '再睇一次：+10 分')}</button></div>`
    : `<div class="aim">${card(R.special, innerWidth > 640 ? 104 : 0)}${xy(N, t)}</div>` + `<div><h2>${MODE[t]}</h2><ul><li><b>${L(`${ORD[t]} place takes +20${R.hell ? ', multiplied' : ''}`, `${ORD[t]}加 20 分${R.hell ? '，再計倍數' : ''}`)}</b></li><li>${L(`×2 from ${N} card${N > 1 ? 's' : ''}, ×3 from ${N + 3}`, `剩 ${N} 張起 ×2，${N + 3} 張起 ×3`)}</li><li>${where}</li></ul>${R.over ? '' : `<button class="go" data-look="0">${L('Got it, hide the card', '記住咗，收起張牌')}</button>`}</div>`;
   if (look) $('drawn').querySelector('button')?.focus();
@@ -408,6 +416,10 @@ $('pass').onclick = () => act(null);
 $('hint').onclick = () => { const m = think(G.R, 0, 120, 500, true); picked = m || []; tip = m ? ['Suggested play selected.', '已經揀咗建議嘅牌。'] : ['Suggestion: pass.', '建議：pass。']; draw(); };
 $('drawn').onclick = e => { const a = e.target.closest('[data-look]')?.dataset.look; if (a === '0') hide(); else if (a) at ? sendPeek() : peek(0); };
 $('sort').onclick = () => { bySuit = !bySuit; showSort(); draw(); };
+// Full screen: Android and computers do it directly; iPhone browsers only from a Home Screen icon
+$('fullBtn').hidden = !!window.claude || navigator.standalone || matchMedia('(display-mode: standalone)').matches || !document.fullscreenEnabled && !/iPhone|iPad|Macintosh/.test(navigator.userAgent);
+$('fullBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.fullscreenEnabled ? document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => $('fullBtn').hidden = true) : $('home').showModal();
+$('homeClose').onclick = () => $('home').close();
 $('rulesBtn').onclick = () => $('rules').showModal();
 $('rClose').onclick = () => $('rules').close();
 const showSort = () => { $('sort').textContent = bySuit ? L('By number', '跟數字排') : L('By suit', '跟花色排'); };
@@ -518,7 +530,8 @@ function talkDraw() {
   put('dictate', busy ? 'send' : 'mic', busy ? L('Stop and send', '停止並傳送') : L('Speak a text', '講嘢變文字')); put('record', busy ? 'send' : 'voice', busy ? L('Stop and send', '停止並傳送') : L('Voice message', '語音訊息')); put('hush', 'cancel', L('Cancel', '取消'));
   if (busy?.kind === 'record') talkSay(L(`Recording, ${busy.left} s left`, `錄緊音，剩 ${busy.left} 秒`));
 }
-const talkSay = t => { $('talkSay').textContent = t; };
+let quiet = 0;
+const talkSay = t => { $('talkSay').textContent = t; clearTimeout(quiet); if (t) quiet = setTimeout(() => busy || talkSay(''), 6000); }; // it stands in for the turn message, so it must not stay
 const noMic = () => talkSay(L('The microphone is blocked. Allow it for this page in the browser, then try again.', '用唔到咪高峰。請喺瀏覽器允許呢頁使用，再試一次。'));
 function dictate() {
   const r = new Speech(); let text = '', off = false; r.lang = L('en-US', 'yue-Hant-HK'); r.interimResults = true;
