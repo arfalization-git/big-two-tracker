@@ -19,7 +19,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
 #board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--deep);border-radius:12px;overflow:hidden}
 #board div{padding:8px 4px;text-align:center}#board b{display:block;font:400 26px/1.1 Caprasimo,Georgia,serif}#board span{display:block;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cols{display:grid;gap:14px;align-items:start}#stage{display:grid;gap:14px}
-@media(max-width:480px){h1{width:100%}}
+@media(max-width:480px){h1{width:100%}header{gap:6px}header button{padding:8px 11px}}
 @media(min-width:820px){#cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
 #cam{position:relative;background:#2c050d;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
 #cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%}#cam canvas{touch-action:manipulation}#camBtn{position:relative;z-index:1}
@@ -35,11 +35,13 @@ dialog{border:0;border-radius:16px;padding:18px;width:min(460px,calc(100vw - 16p
 dialog button{background:#ecdcc3;color:var(--ink)}dialog .on{background:var(--mint)}dialog .acts{margin-top:14px}
 dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px Figtree,system-ui,sans-serif;width:100%;min-height:44px;padding:0 12px;border:2px solid #c9b291;border-radius:10px;background:#fff;color:var(--ink)}
 .grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:12px}.grid button{padding:0;min-height:44px;font-size:15px;background:#fff}.grid .on{background:var(--mint)}
+#help summary{font-weight:800;font-size:18px;min-height:48px;display:flex;align-items:center;cursor:pointer}#help summary::before{content:"+";width:1.2em}#help [open]>summary::before{content:"−"}
+#help summary:focus-visible{outline:3px solid #0d6b5a;outline-offset:2px}#help h3{margin:14px 0 4px;font-size:17px}#help ol,#help ul{display:block;list-style:revert;padding-left:22px}#help li{margin:6px 0}#help details{border-bottom:1px solid #c9b291}#help .acts{position:sticky;bottom:-18px;background:var(--ivory);padding:10px 0;margin-bottom:-10px}
 </style>
 </head>
 <body>
 <main>
- <header><h1>Big Two tracker</h1><button id="setBtn">Players</button><button id="learnBtn">Deck</button><button id="seatBtn">Seats</button></header>
+ <header><h1>Big Two tracker</h1><button id="setBtn">Players</button><button id="learnBtn">Deck</button><button id="seatBtn">Seats</button><button id="helpBtn">Help <span lang="yue-Hant-HK">說明</span></button></header>
  <section id="board" aria-label="Scores"></section>
  <div id="cols">
   <div><div id="cam"><video id="v" playsinline muted></video><canvas id="o"></canvas><button id="camBtn" class="go">Start camera</button></div><p id="say" role="status"></p></div>
@@ -53,6 +55,50 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px F
  <div class="acts"><button class="go" id="keep">Save names</button><button data-new="200">New match to 200</button><button data-new="10">New match, 10 rounds</button></div></dialog>
 <dialog id="edit"><h2 id="eTitle"></h2><div class="acts" id="eWho"></div><div class="grid" id="eCards"></div>
  <div class="acts"><button class="go" id="eSave">Save</button><button id="eUp">Move earlier</button><button id="eDown">Move later</button><button id="eDel">Delete play</button><button id="eNo">Cancel</button></div></dialog>
+
+<dialog id="help" aria-label="Help 說明">
+<h2>How to use <span lang="yue-Hant-HK">使用說明</span></h2>
+<details name="lang"><summary>English</summary>
+ <h3>Set up once</h3>
+ <ol><li>Fix the phone above the table so it sees everyone’s cards. Keep lamp glare off the cards.</li>
+ <li>Tap <b>Players</b> and enter the names in turn order.</li>
+ <li>Tap <b>Start camera</b> and allow the camera.</li>
+ <li>Teach it your deck, one suit at a time: lay out A, 2, 3 … J, Q, K in rows with gaps. When it finds 13 cards and the labels are right, tap <b>Save</b>.</li>
+ <li>On the picture, tap where each player puts down cards, in turn order. Do not move the phone after this.</li></ol>
+ <h3>Each round</h3>
+ <ol><li>Shuffle, draw one card and show it to the camera.</li>
+ <li>Put it back, deal 13 cards each, then tap <b>Start play</b>.</li>
+ <li>Put your cards in front of you, face up and side by side. Cards must not touch or overlap. Wait about 2 seconds for each play to appear in the list.</li>
+ <li>Something wrong? Tap the play to correct it, or tap <b>Add a play</b>. A yellow outline means the card could not be read.</li>
+ <li>When someone runs out of cards, check the cards left, then tap <b>Score this round</b>.</li></ol>
+ <h3>Scoring: lowest total wins</h3>
+ <ul><li>One point for each card left. The drawn card’s number sets the multiplier: ×2 from that many cards left, ×3 from 3 more. J, Q and K count as 10, A as 1.</li>
+ <li>The drawn card’s suit sets who takes +20: ♠︎ 1st place, ♥︎ 2nd, ♣︎ 3rd, ♦︎ 4th. Tied players share a place.</li>
+ <li>Still holding the drawn card: +20 before multiplying. Played it when an opponent had 5 cards or fewer: −10.</li>
+ <li>If the next player has one card left, a single must be your highest card, and you may not pass if it can beat the table. The app does not check this.</li>
+ <li>The match ends after 10 rounds, or when someone reaches 200, whichever you chose.</li></ul>
+</details>
+<details name="lang" lang="yue-Hant-HK"><summary>廣東話</summary>
+ <h3>第一次設定</h3>
+ <ol><li>將部電話固定喺枱面上方，要影到四個人出嘅牌。唔好畀燈光反射到啲牌。</li>
+ <li>撳 <b lang="en">Players</b>（玩家），跟出牌次序輸入名。</li>
+ <li>撳 <b lang="en">Start camera</b>（開鏡頭），再允許使用相機。</li>
+ <li>教佢認你副牌，每次一種花色：由 A、2、3 … J、Q、K 順序排開，牌同牌之間留啲空位。搵到 13 張，而且畫面上嘅標示啱晒，就撳 <b lang="en">Save</b>（儲存）。</li>
+ <li>喺畫面上面，跟出牌次序撳每位玩家放牌嘅位置。之後唔好再郁部電話。</li></ol>
+ <h3>每一局</h3>
+ <ol><li>洗牌之後抽一張牌，畀鏡頭影到。</li>
+ <li>將張牌放返入副牌，每人派 13 張，然後撳 <b lang="en">Start play</b>（開始）。</li>
+ <li>出牌時，將啲牌打開並排放喺自己前面，唔好掂到或者疊住。每次等大約 2 秒，等佢出現喺紀錄度。</li>
+ <li>認錯咗？撳嗰一手牌就可以改，或者撳 <b lang="en">Add a play</b>（加一手牌）。黃色框即係認唔到嗰張牌。</li>
+ <li>有人出晒牌之後，核對每人剩低幾多張，再撳 <b lang="en">Score this round</b>（計分）。</li></ol>
+ <h3>計分：總分最低嗰個贏</h3>
+ <ul><li>每剩一張牌計 1 分。抽中張牌嘅數字決定倍數：剩牌數目去到嗰個數就 ×2，再多 3 張就 ×3。J、Q、K 當 10，A 當 1。</li>
+ <li>抽中張牌嘅花色決定邊個加 20 分：♠︎ 葵扇係第一名，♥︎ 紅心係第二名，♣︎ 梅花係第三名，♦︎ 階磚係第四名。剩牌一樣多就同名次，一齊加。</li>
+ <li>完局時抽中嗰張牌仲喺手：先加 20 分，再計倍數。如果出嗰張牌嗰陣，有對手剩 5 張或以下：減 10 分。</li>
+ <li>下家剩一張牌嗰陣，出單張一定要出最大嗰張；如果大得過枱面，就唔可以 pass。呢條規則個 app 唔會幫你檢查。</li>
+ <li>打夠 10 局，或者有人去到 200 分就完，睇你揀邊種玩法。</li></ul>
+</details>
+<div class="acts"><button class="go" id="helpClose">Close <span lang="yue-Hant-HK">關閉</span></button></div></dialog>
 
 <script src="card-vision.js"></script>
 <script src="track.js"></script>
@@ -254,6 +300,7 @@ $('stage').onclick = e => {
 };
 $('o').onclick = e => { if (S.stage !== 'seats' || S.seats.length > 3) return; const r = $('o').getBoundingClientRect(); S.seats.push({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); draw(); overlay([]); };
 $('camBtn').onclick = startCamera; $('stopBtn').onclick = stopCamera;
+$('helpBtn').onclick = () => $('help').showModal(); $('helpClose').onclick = () => $('help').close();
 $('learnBtn').onclick = () => go('learn');
 $('seatBtn').onclick = () => { S.seats = []; go('seats'); };
 const names = () => [0, 1, 2, 3].map(i => $('p' + i).value.trim() || `Player ${i + 1}`);
