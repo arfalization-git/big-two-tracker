@@ -18,27 +18,28 @@ function classify(cards) {
   return flush ? { n, v: 100 + top } : straight ? { n, v: high } : null;
 }
 const places = counts => counts.map(c => 1 + counts.filter(o => o < c).length); // ties: 1,2,2,4
-function tally(counts, special, held, lateBy) {
+/** hell: the +20 for finishing position is multiplied too. */
+function tally(counts, special, held, lateBy, hell = false) {
   const N = nOf(special), pos = places(counts);
   return counts.map((cards, i) => {
     const mult = cards >= N + 3 ? 3 : cards && cards >= N ? 2 : 1, hold = held === i ? 20 : 0;
     const pen = pos[i] === targetOf(special) ? 20 : 0, late = lateBy === i ? 10 : 0;
-    return { cards, mult, hold, pen, late, pos: pos[i], total: (cards + hold) * mult + pen - late };
+    return { cards, mult, hold, pen, late, pos: pos[i], total: (cards + hold + (hell ? pen : 0)) * mult + (hell ? 0 : pen) - late };
   });
 }
 
-/** Everything that follows from the list of plays, so correcting one play corrects the rest. play: {who, cards} */
+/** notes[i] is '' or [English, Cantonese]. Everything that follows from the list of plays, so correcting one play corrects the rest. play: {who, cards} */
 function replay(plays, special) {
   const left = [13, 13, 13, 13], notes = []; let table = null, by = null, playedBy = null, late = false;
   plays.forEach((p, i) => {
     const k = classify(p.cards), lead = !table || p.who === by; let note = '';
-    if (!k) note = `${p.cards.length} cards that don’t make a combination`;
-    else if (!i && !p.cards.includes(0)) note = 'the first play should include 3♦';
-    else if (!lead && k.n !== table.n) note = `should be ${table.n} card${table.n > 1 ? 's' : ''}`;
-    else if (!lead && k.v <= table.v) note = 'doesn’t beat the play before';
+    if (!k) note = [`${p.cards.length} cards that don’t make a combination`, `呢 ${p.cards.length} 張牌砌唔成一手`];
+    else if (!i && !p.cards.includes(0)) note = ['the first play should include 3♦', '第一手應該有 3♦'];
+    else if (!lead && k.n !== table.n) note = [`should be ${table.n} card${table.n > 1 ? 's' : ''}`, `應該出 ${table.n} 張牌`];
+    else if (!lead && k.v <= table.v) note = ['doesn’t beat the play before', '大唔過上一手'];
     if (p.cards.includes(special)) { playedBy = p.who; late = Math.min(...left.filter((_, j) => j !== p.who)) <= 5; }
     left[p.who] -= p.cards.length;
-    if (left[p.who] < 0) note = 'more than 13 cards played';
+    if (left[p.who] < 0) note = ['more than 13 cards played', '出咗多過 13 張牌'];
     if (k) { table = k; by = p.who; }
     notes.push(note);
   });

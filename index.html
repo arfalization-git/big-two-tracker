@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@500;700;800&display=swap">
 <style>
 :root{color-scheme:dark;--felt:#8c1c2e;--deep:#64111f;--ivory:#fff8ea;--ink:#251316;--red:#c4162f;--mint:#8fe3cf;--soft:#f3cfc9}
+body.hell{--felt:#2b0408;--deep:#4d0a12}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--felt);color:var(--ivory);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
 main{max-width:1100px;margin:auto;padding:12px 16px 32px;display:grid;gap:14px}
@@ -19,7 +20,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
 #board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--deep);border-radius:12px;overflow:hidden}
 #board div{padding:8px 4px;text-align:center}#board b{display:block;font:400 26px/1.1 Caprasimo,Georgia,serif}#board span{display:block;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #cols{display:grid;gap:14px;align-items:start}#stage{display:grid;gap:14px}
-@media(max-width:480px){h1{width:100%}header{gap:6px}header button{padding:8px 11px}}
+@media(max-width:480px){h1{width:calc(100% - 110px)}header{gap:6px}header button{padding:8px 11px}}
 @media(min-width:820px){#cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
 #cam{position:relative;background:#2c050d;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
 #cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%}#cam canvas{touch-action:manipulation}#camBtn{position:relative;z-index:1}
@@ -37,27 +38,30 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px F
 .grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:12px}.grid button{padding:0;min-height:44px;font-size:15px;background:#fff}.grid .on{background:var(--mint)}
 #help summary{font-weight:800;font-size:18px;min-height:48px;display:flex;align-items:center;cursor:pointer}#help summary::before{content:"+";width:1.2em}#help [open]>summary::before{content:"−"}
 #help summary:focus-visible{outline:3px solid #0d6b5a;outline-offset:2px}#help h3{margin:14px 0 4px;font-size:17px}#help ol,#help ul{display:block;list-style:revert;padding-left:22px}#help li{margin:6px 0}#help details{border-bottom:1px solid #c9b291}#help .acts{position:sticky;bottom:-18px;background:var(--ivory);padding:10px 0;margin-bottom:-10px}
+:lang(zh-HK) h1,:lang(zh-HK) h2,h2 :lang(zh-HK){font-family:Figtree,system-ui,sans-serif;font-weight:800}
 </style>
 </head>
 <body>
 <main>
- <header><h1>Big Two tracker</h1><button id="setBtn">Players</button><button id="learnBtn">Deck</button><button id="seatBtn">Seats</button><button id="helpBtn">Help <span lang="yue-Hant-HK">說明</span></button></header>
+ <header><h1 data-yue="鋤大弟記分">Big Two tracker</h1><button id="langBtn"></button><button id="setBtn" data-yue="玩家">Players</button><button id="learnBtn" data-yue="教牌">Deck</button><button id="seatBtn" data-yue="座位">Seats</button><button id="helpBtn">Help <span lang="zh-HK">說明</span></button></header>
  <section id="board" aria-label="Scores"></section>
  <div id="cols">
-  <div><div id="cam"><video id="v" playsinline muted></video><canvas id="o"></canvas><button id="camBtn" class="go">Start camera</button></div><p id="say" role="status"></p></div>
+  <div><div id="cam"><video id="v" playsinline muted></video><canvas id="o"></canvas><button id="camBtn" class="go" data-yue="開鏡頭">Start camera</button></div><p id="say" role="status"></p></div>
   <section id="stage"></section>
  </div>
- <p class="soft">The camera picture stays on this device and is not saved, except small pictures of your 52 cards used to recognise them. <button id="stopBtn" hidden>Stop camera</button></p>
+ <p class="soft"><span data-yue="鏡頭影到嘅畫面只會留喺呢部機，唔會儲存；只有 52 張牌嘅細圖會留低，用嚟認牌。">The camera picture stays on this device and is not saved, except small pictures of your 52 cards used to recognise them.</span> <button id="stopBtn" data-yue="熄鏡頭" hidden>Stop camera</button></p>
 </main>
-<dialog id="setup"><h2>Players in turn order</h2>
- <label for="p0">Player 1</label><input id="p0" maxlength="12" autocomplete="off"><label for="p1">Player 2, plays after player 1</label><input id="p1" maxlength="12" autocomplete="off">
- <label for="p2">Player 3</label><input id="p2" maxlength="12" autocomplete="off"><label for="p3">Player 4</label><input id="p3" maxlength="12" autocomplete="off">
- <div class="acts"><button class="go" id="keep">Save names</button><button data-new="200">New match to 200</button><button data-new="10">New match, 10 rounds</button></div></dialog>
+<dialog id="setup"><h2 data-yue="玩家（跟出牌次序）">Players in turn order</h2>
+ <label for="p0" data-yue="玩家 1">Player 1</label><input id="p0" maxlength="12" autocomplete="off"><label for="p1" data-yue="玩家 2（玩家 1 嘅下家）">Player 2, plays after player 1</label><input id="p1" maxlength="12" autocomplete="off">
+ <label for="p2" data-yue="玩家 3">Player 3</label><input id="p2" maxlength="12" autocomplete="off"><label for="p3" data-yue="玩家 4">Player 4</label><input id="p3" maxlength="12" autocomplete="off">
+ <p style="font-weight:700;margin-top:14px" data-yue="計分模式，由下一次計分開始用">Scoring, used from the next score</p>
+ <div class="acts" style="margin-top:6px"><button data-hell="0" data-yue="普通模式">Normal mode</button><button data-hell="1" data-yue="地獄模式">Hell mode</button></div>
+ <div class="acts"><button class="go" id="keep" data-yue="儲存名">Save names</button><button data-new="200" data-yue="新一場：打到 200 分">New match to 200</button><button data-new="10" data-yue="新一場：打 10 局">New match, 10 rounds</button></div></dialog>
 <dialog id="edit"><h2 id="eTitle"></h2><div class="acts" id="eWho"></div><div class="grid" id="eCards"></div>
- <div class="acts"><button class="go" id="eSave">Save</button><button id="eUp">Move earlier</button><button id="eDown">Move later</button><button id="eDel">Delete play</button><button id="eNo">Cancel</button></div></dialog>
+ <div class="acts"><button class="go" id="eSave" data-yue="儲存">Save</button><button id="eUp" data-yue="移前">Move earlier</button><button id="eDown" data-yue="移後">Move later</button><button id="eDel" data-yue="刪除呢手牌">Delete play</button><button id="eNo" data-yue="取消">Cancel</button></div></dialog>
 
 <dialog id="help" aria-label="Help 說明">
-<h2>How to use <span lang="yue-Hant-HK">使用說明</span></h2>
+<h2>How to use <span lang="zh-HK">使用說明</span></h2>
 <details name="lang"><summary>English</summary>
  <h3>Set up once</h3>
  <ol><li>Fix the phone above the table so it sees everyone’s cards. Keep lamp glare off the cards.</li>
@@ -75,37 +79,41 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px F
  <ul><li>One point for each card left. The drawn card’s number sets the multiplier: ×2 from that many cards left, ×3 from 3 more. J, Q and K count as 10, A as 1.</li>
  <li>The drawn card’s suit sets who takes +20: ♠︎ 1st place, ♥︎ 2nd, ♣︎ 3rd, ♦︎ 4th. Tied players share a place.</li>
  <li>Still holding the drawn card: +20 before multiplying. Played it when an opponent had 5 cards or fewer: −10.</li>
+ <li><b>Hell mode</b> (choose it under Players): the +20 for position is multiplied too, so one bad round can cost up to 159 points.</li>
  <li>If the next player has one card left, a single must be your highest card, and you may not pass if it can beat the table. The app does not check this.</li>
  <li>The match ends after 10 rounds, or when someone reaches 200, whichever you chose.</li></ul>
 </details>
-<details name="lang" lang="yue-Hant-HK"><summary>廣東話</summary>
+<details name="lang" lang="zh-HK"><summary>廣東話</summary>
  <h3>第一次設定</h3>
  <ol><li>將部電話固定喺枱面上方，要影到四個人出嘅牌。唔好畀燈光反射到啲牌。</li>
- <li>撳 <b lang="en">Players</b>（玩家），跟出牌次序輸入名。</li>
- <li>撳 <b lang="en">Start camera</b>（開鏡頭），再允許使用相機。</li>
- <li>教佢認你副牌，每次一種花色：由 A、2、3 … J、Q、K 順序排開，牌同牌之間留啲空位。搵到 13 張，而且畫面上嘅標示啱晒，就撳 <b lang="en">Save</b>（儲存）。</li>
+ <li>撳 <b>玩家</b>，跟出牌次序輸入名。</li>
+ <li>撳 <b>開鏡頭</b>，再允許使用相機。</li>
+ <li>教佢認你副牌，每次一種花色：由 A、2、3 … J、Q、K 順序排開，牌同牌之間留啲空位。搵到 13 張，而且畫面上嘅標示啱晒，就撳 <b>儲存</b>。</li>
  <li>喺畫面上面，跟出牌次序撳每位玩家放牌嘅位置。之後唔好再郁部電話。</li></ol>
  <h3>每一局</h3>
  <ol><li>洗牌之後抽一張牌，畀鏡頭影到。</li>
- <li>將張牌放返入副牌，每人派 13 張，然後撳 <b lang="en">Start play</b>（開始）。</li>
+ <li>將張牌放返入副牌，每人派 13 張，然後撳 <b>開始打牌</b>。</li>
  <li>出牌時，將啲牌打開並排放喺自己前面，唔好掂到或者疊住。每次等大約 2 秒，等佢出現喺紀錄度。</li>
- <li>認錯咗？撳嗰一手牌就可以改，或者撳 <b lang="en">Add a play</b>（加一手牌）。黃色框即係認唔到嗰張牌。</li>
- <li>有人出晒牌之後，核對每人剩低幾多張，再撳 <b lang="en">Score this round</b>（計分）。</li></ol>
+ <li>認錯咗？撳嗰一手牌就可以改，或者撳 <b>加一手牌</b>。黃色框即係認唔到嗰張牌。</li>
+ <li>有人出晒牌之後，核對每人剩低幾多張，再撳 <b>計呢局分</b>。</li></ol>
  <h3>計分：總分最低嗰個贏</h3>
  <ul><li>每剩一張牌計 1 分。抽中張牌嘅數字決定倍數：剩牌數目去到嗰個數就 ×2，再多 3 張就 ×3。J、Q、K 當 10，A 當 1。</li>
  <li>抽中張牌嘅花色決定邊個加 20 分：♠︎ 葵扇係第一名，♥︎ 紅心係第二名，♣︎ 梅花係第三名，♦︎ 階磚係第四名。剩牌一樣多就同名次，一齊加。</li>
  <li>完局時抽中嗰張牌仲喺手：先加 20 分，再計倍數。如果出嗰張牌嗰陣，有對手剩 5 張或以下：減 10 分。</li>
+ <li><b>地獄模式</b>（喺「玩家」度揀）：名次加嗰 20 分都要計倍數，一局最多可以輸 159 分。</li>
  <li>下家剩一張牌嗰陣，出單張一定要出最大嗰張；如果大得過枱面，就唔可以 pass。呢條規則個 app 唔會幫你檢查。</li>
  <li>打夠 10 局，或者有人去到 200 分就完，睇你揀邊種玩法。</li></ul>
 </details>
-<div class="acts"><button class="go" id="helpClose">Close <span lang="yue-Hant-HK">關閉</span></button></div></dialog>
+<div class="acts"><button class="go" id="helpClose">Close <span lang="zh-HK">關閉</span></button></div></dialog>
 
-<script src="card-vision.js"></script>
-<script src="track.js"></script>
+<script src="card-vision.js?v=2"></script>
+<script src="track.js?v=2"></script>
 <script>
 {
-const $ = id => document.getElementById(id), KEY = 'big2-tracker-v1', ORD = ['', '1st', '2nd', '3rd', '4th'], WIDE = 960;
-const MODE = ['', 'Don’t win', 'Win or fall back', 'Avoid the middle', 'Don’t be last'], SUITS = [3, 2, 1, 0], SUITNAME = ['diamonds', 'clubs', 'hearts', 'spades'];
+const $ = id => document.getElementById(id), KEY = 'big2-tracker-v1', WIDE = 960;
+const SUITS = [3, 2, 1, 0]; let ORD, MODE, SUITNAME, yue = false;
+const L = (en, zh) => yue ? zh : en; // every text on the page is written once in English and once in Cantonese
+const EN = ['diamonds', 'clubs', 'hearts', 'spades'], ZH = ['階磚', '梅花', '紅心', '葵扇'];
 const LINE = [11, 12, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // A, 2, 3 ... K
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), chip = c => `<span class="c ${su(c) % 2 ? '' : 'r'}">${cardName(c)}\uFE0E</span>`;
 const btn = (a, text, cls = '', off = false) => `<button data-a="${a}" class="${cls}" ${off ? 'disabled' : ''}>${text}</button>`;
@@ -115,17 +123,17 @@ let deck = Array(52).fill(null), suit = 3, found = [], stream = null, edit = nul
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const learned = () => deck.filter(Boolean).length, known = s => LINE.every(r => deck[r * 4 + s]);
-const state = () => replay(S.plays, S.special), scores = r => tally(r.counts, r.special, r.held, r.lateBy);
+const state = () => replay(S.plays, S.special), scores = r => tally(r.counts, r.special, r.held, r.lateBy, r.hell);
 const ended = () => S.mode === '10' ? S.rounds.length >= 10 : Math.max(...S.totals) >= 200;
-const working = x => (x.hold ? `(${x.cards} + 20)` : x.cards) + (x.mult > 1 ? ` × ${x.mult}` : '') + (x.pen ? ' + 20' : '') + (x.late ? ' − 10' : '');
-const hero = c => `<div><h2>${chip(c)} ${MODE[targetOf(c)]}</h2><p>${ORD[targetOf(c)]} place takes +20. ×2 from ${nOf(c)}, ×3 from ${nOf(c) + 3} cards left.</p></div>`;
+const working = (x, hell) => { const all = [x.cards, x.hold && 20, hell && x.pen].filter((n, i) => !i || n); return (all.length > 1 && x.mult > 1 ? `(${all.join(' + ')})` : all.join(' + ')) + (x.mult > 1 ? ` × ${x.mult}` : '') + (x.pen && !hell ? ' + 20' : '') + (x.late ? ' − 10' : ''); };
+const hero = c => `<div><h2>${chip(c)} ${MODE[targetOf(c)]}</h2><p>${L(`${ORD[targetOf(c)]} place takes +20. ×2 from ${nOf(c)}, ×3 from ${nOf(c) + 3} cards left.`, `${ORD[targetOf(c)]}加 20 分。剩 ${nOf(c)} 張起 ×2，${nOf(c) + 3} 張起 ×3。`)}</p>${S.hell ? `<p><b>${L('Hell mode: the +20 is multiplied too.', '地獄模式：加嗰 20 分都要計倍數。')}</b></p>` : ''}</div>`;
 
 /** Why the round can't be scored yet, or ''. */
 function problem(st) {
-  if (st.left.some(n => n < 0)) return 'Someone has more than 13 cards played. Check the list.';
+  if (st.left.some(n => n < 0)) return L('Someone has more than 13 cards played. Check the list.', '有人出咗多過 13 張牌，請檢查紀錄。');
   const out = st.left.filter(n => !n).length;
-  if (out !== 1) return out ? 'Two players have no cards left. Check the list.' : 'Nobody is out of cards yet.';
-  if (st.playedBy === null && holder(st) === null) return `${cardName(S.special)} was not played. Tap who still holds it.`;
+  if (out !== 1) return out ? L('Two players have no cards left. Check the list.', '有兩個人都出晒牌，請檢查紀錄。') : L('Nobody is out of cards yet.', '未有人出晒牌。');
+  if (st.playedBy === null && holder(st) === null) return L(`${cardName(S.special)} was not played. Tap who still holds it.`, `${cardName(S.special)} 未出過，請撳邊個仲揸住佢。`);
   return '';
 }
 function holder(st) {
@@ -135,38 +143,38 @@ function holder(st) {
 }
 
 const VIEW = {
-  learn: () => `<div><h2>Teach it your deck</h2><p>Lay all 13 ${SUITNAME[suit]} face up in rows, <b>A, 2, 3 … J, Q, K</b>, left to right as seen on this screen. Leave a gap between cards and avoid lamp glare.</p></div>
-   <div class="acts">${SUITS.map(s => btn('suit' + s, `${SUIT[s]}\uFE0E ${known(s) ? 'done' : 'to do'}`, s === suit ? 'on' : '')).join('')}</div>
-   ${btn('learn', `Save these ${SUITNAME[suit]}`, 'go wide')}<p class="soft">Check that each label on the picture matches its card before saving.</p>
-   ${learned() === 52 ? btn('taught', 'Finished: go to the game', 'wide') : btn('skip', 'Skip and enter plays by hand', 'wide')}`,
-  seats: () => `<div><h2>Mark the seats</h2><p>${S.seats.length < 4 ? `On the picture, tap where <b>${esc(S.names[S.seats.length])}</b> lays down cards. Go round in turn order.` : 'All four seats are marked. Keep the phone still from now on.'}</p></div>
-   <div class="acts">${btn('reseat', 'Start again', '', !S.seats.length)}${btn('seated', 'Seats are right', 'go', S.seats.length < 4)}</div>`,
-  draw: () => S.special === null ? `<div><h2>Round ${S.rounds.length + 1}</h2><p>Lay the drawn card face up on the table and hold still for a second.</p></div>${btn('pick', 'Choose it by hand', 'wide')}`
-   : `${hero(S.special)}<p>Put it back in the deck, deal, and clear the table of face-up cards.</p>${btn('play', 'Start play', 'go wide')}${btn('pick', 'Wrong card? Change it', 'wide')}`,
+  learn: () => `<div>${L(`<h2>Teach it your deck</h2><p>Lay all 13 ${SUITNAME[suit]} face up in rows, <b>A, 2, 3 … J, Q, K</b>, left to right as seen on this screen. Leave a gap between cards and avoid lamp glare.</p>`, `<h2>教佢認牌</h2><p>將 13 張${SUITNAME[suit]}打開排成幾行，次序係 <b>A、2、3 … J、Q、K</b>，以畫面睇到嘅由左至右為準。牌同牌之間留啲空位，避開燈光反射。</p>`)}</div>
+   <div class="acts">${SUITS.map(s => btn('suit' + s, `${SUIT[s]}\uFE0E ${known(s) ? L('done', '搞掂') : L('to do', '未教')}`, s === suit ? 'on' : '')).join('')}</div>
+   ${btn('learn', L(`Save these ${SUITNAME[suit]}`, `儲存呢 13 張${SUITNAME[suit]}`), 'go wide')}<p class="soft">${L('Check that each label on the picture matches its card before saving.', '儲存之前，睇清楚畫面上每個標示啱唔啱嗰張牌。')}</p>
+   ${learned() === 52 ? btn('taught', L('Finished: go to the game', '教完，開始玩'), 'wide') : btn('skip', L('Skip and enter plays by hand', '跳過，自己手動輸入'), 'wide')}`,
+  seats: () => `<div><h2>${L('Mark the seats', '標記座位')}</h2><p>${S.seats.length < 4 ? L(`On the picture, tap where <b>${esc(S.names[S.seats.length])}</b> lays down cards. Go round in turn order.`, `喺畫面上撳 <b>${esc(S.names[S.seats.length])}</b> 放牌嘅位置，跟出牌次序逐個撳。`) : L('All four seats are marked. Keep the phone still from now on.', '四個座位都標記好。由而家開始唔好再郁部電話。')}</p></div>
+   <div class="acts">${btn('reseat', L('Start again', '重新標記'), '', !S.seats.length)}${btn('seated', L('Seats are right', '座位啱晒'), 'go', S.seats.length < 4)}</div>`,
+  draw: () => S.special === null ? `<div>${L(`<h2>Round ${S.rounds.length + 1}</h2><p>Lay the drawn card face up on the table and hold still for a second.</p>`, `<h2>第 ${S.rounds.length + 1} 局</h2><p>將抽中嘅牌打開放喺枱面，等一秒唔好郁。</p>`)}</div>${btn('pick', L('Choose it by hand', '自己揀牌'), 'wide')}`
+   : `${hero(S.special)}<p>${L('Put it back in the deck, deal, and clear the table of face-up cards.', '將張牌放返入副牌再派牌，枱面唔好留低打開咗嘅牌。')}</p>${btn('play', L('Start play', '開始打牌'), 'go wide')}${btn('pick', L('Wrong card? Change it', '認錯牌？撳呢度改'), 'wide')}`,
   play: () => { const st = state(), bad = problem(st), ask = st.playedBy === null && st.out >= 0 && holder(st) === null || S.held !== null && st.playedBy === null;
-   const where = st.playedBy === null ? 'Not played yet.' : `Played by ${esc(S.names[st.playedBy])}${st.late ? ', late (−10)' : ', early'}.`;
+   const where = st.playedBy === null ? L('Not played yet.', '抽中嗰張牌未出。') : L(`Played by ${esc(S.names[st.playedBy])}${st.late ? ', late (−10)' : ', early'}.`, `${esc(S.names[st.playedBy])} 已經出咗${st.late ? '，夠遲（−10）' : '，太早，冇得減分'}。`);
    return `${hero(S.special)}<p><b>${where}</b></p>
-   ${ask ? `<div><p>Who still holds ${chip(S.special)}?</p><div class="acts">${S.names.map((n, i) => st.left[i] > 0 ? btn('hold' + i, esc(n), S.held === i ? 'on' : '') : '').join('')}</div></div>` : ''}
-   ${st.out >= 0 && bad ? `<p class="warn">${esc(bad)}</p>` : ''}${st.out >= 0 ? btn('score', 'Score this round', 'go wide', !!bad) : ''}
-   <div class="acts">${btn('add', 'Add a play')}${btn('pause', paused ? 'Resume watching' : 'Pause watching')}</div>
-   <p class="soft">${S.plays.length ? 'Latest first. Tap a play to correct it.' : 'Lay each card side by side with a gap, in front of you.'}</p>
-   <ol>${S.plays.map((p, i) => `<li><button data-a="edit${i}"><b>${esc(S.names[p.who])}</b><span>${p.cards.map(chip).join('')}</span>${st.notes[i] ? `<small>Check: ${esc(st.notes[i])}</small>` : ''}</button></li>`).reverse().join('')}</ol>`; },
+   ${ask ? `<div><p>${L(`Who still holds ${chip(S.special)}?`, `邊個仲揸住 ${chip(S.special)}？`)}</p><div class="acts">${S.names.map((n, i) => st.left[i] > 0 ? btn('hold' + i, esc(n), S.held === i ? 'on' : '') : '').join('')}</div></div>` : ''}
+   ${st.out >= 0 && bad ? `<p class="warn">${esc(bad)}</p>` : ''}${st.out >= 0 ? btn('score', L('Score this round', '計呢局分'), 'go wide', !!bad) : ''}
+   <div class="acts">${btn('add', L('Add a play', '加一手牌'))}${btn('pause', paused ? L('Resume watching', '繼續睇牌') : L('Pause watching', '暫停睇牌'))}</div>
+   <p class="soft">${S.plays.length ? L('Latest first. Tap a play to correct it.', '最新嗰手排最先。撳一手牌就可以改。') : L('Lay each card side by side with a gap, in front of you.', '出牌時將啲牌並排放喺自己前面，中間留空位。')}</p>
+   <ol>${S.plays.map((p, i) => `<li><button data-a="edit${i}"><b>${esc(S.names[p.who])}</b><span>${p.cards.map(chip).join('')}</span>${st.notes[i] ? `<small>${L('Check: ', '請檢查：')}${esc(L(...st.notes[i]))}</small>` : ''}</button></li>`).reverse().join('')}</ol>`; },
   done: () => { const r = S.rounds.at(-1), best = Math.min(...S.totals), win = S.names.filter((_, i) => S.totals[i] === best), end = ended();
-   return `<div><h2>${end ? `${win.map(esc).join(' and ')} ${win.length > 1 ? 'share the win' : 'wins'}` : `Round ${S.rounds.length} scored`}</h2><p>${chip(r.special)} was drawn: ${ORD[targetOf(r.special)]} place took +20.</p></div>
-   <table><thead><tr><th>Player</th><th>Working</th><th>Round</th><th>Total</th></tr></thead><tbody>${scores(r).map((x, i) => [x, i]).sort((a, b) => a[0].pos - b[0].pos).map(([x, i]) => `<tr><td><b>${esc(S.names[i])}</b><small>${ORD[x.pos]}, ${x.cards} left</small></td><td>${working(x)}</td><td>${x.total}</td><td><b>${S.totals[i]}</b></td></tr>`).join('')}</tbody></table>
-   ${btn('next', end ? 'New match' : 'Next round', 'go wide')}${btn('undo', 'Fix this round', 'wide')}`; }
+   return `<div><h2>${end ? L(`${win.map(esc).join(' and ')} ${win.length > 1 ? 'share the win' : 'wins'}`, `${win.map(esc).join('、')} ${win.length > 1 ? '並列第一' : '贏咗'}`) : L(`Round ${S.rounds.length} scored`, `第 ${S.rounds.length} 局計完分`)}</h2><p>${L(`${chip(r.special)} was drawn: ${ORD[targetOf(r.special)]} place took +20.`, `抽中 ${chip(r.special)}：${ORD[targetOf(r.special)]}加 20 分。`)}</p></div>
+   <table><thead><tr>${L('<th>Player</th><th>Working</th><th>Round</th><th>Total</th>', '<th>玩家</th><th>計法</th><th>今局</th><th>總分</th>')}</tr></thead><tbody>${scores(r).map((x, i) => [x, i]).sort((a, b) => a[0].pos - b[0].pos).map(([x, i]) => `<tr><td><b>${esc(S.names[i])}</b><small>${ORD[x.pos]}${L(`, ${x.cards} left`, `，剩 ${x.cards} 張`)}</small></td><td>${working(x, r.hell)}</td><td>${x.total}</td><td><b>${S.totals[i]}</b></td></tr>`).join('')}</tbody></table>
+   ${btn('next', end ? L('New match', '新一場') : L('Next round', '下一局'), 'go wide')}${btn('undo', L('Fix this round', '修改呢局'), 'wide')}`; }
 };
 function draw() {
-  save();
+  save(); document.body.classList.toggle('hell', !!S.hell);
   const st = S.stage === 'play' ? state() : null;
-  $('board').innerHTML = S.names.map((n, i) => `<div><span>${esc(n)}</span><b>${S.totals[i]}</b>${st ? `<span>${Math.max(0, st.left[i])} left</span>` : ''}</div>`).join('');
+  $('board').innerHTML = S.names.map((n, i) => `<div><span>${esc(n)}</span><b>${S.totals[i]}</b>${st ? `<span>${L(`${Math.max(0, st.left[i])} left`, `剩 ${Math.max(0, st.left[i])} 張`)}</span>` : ''}</div>`).join('');
   $('stage').innerHTML = VIEW[S.stage](); say();
 }
 function say() {
-  let t = msg;
-  if (!t && !stream) t = 'The camera is off.';
-  else if (!t && S.stage === 'learn') t = `${found.length} of 13 cards found.`;
-  else if (!t && S.stage === 'play') t = paused ? 'Watching is paused.' : unclear > 10 ? 'Can’t read the card in yellow. Straighten it or move it out of the glare, or tap its play to add it.' : 'Watching the table.';
+  let t = msg && L(...msg);
+  if (!t && !stream) t = L('The camera is off.', '鏡頭未開。');
+  else if (!t && S.stage === 'learn') t = L(`${found.length} of 13 cards found.`, `搵到 ${found.length} 張，要有 13 張。`);
+  else if (!t && S.stage === 'play') t = paused ? L('Watching is paused.', '已經暫停睇牌。') : unclear > 10 ? L('Can’t read the card in yellow. Straighten it or move it out of the glare, or tap its play to add it.', '認唔到黃色框嗰張牌。擺正佢或者避開反光，又或者撳返嗰手牌加入去。') : L('Watching the table.', '睇緊枱面。');
   if ($('say').textContent !== t) $('say').textContent = t;
   const b = $('stage').querySelector('[data-a=learn]'); if (b) b.disabled = found.length !== 13;
 }
@@ -187,11 +195,11 @@ async function startCamera() {
     clearTimeout(timer); tick();
   } catch (e) {
     stopCamera();
-    msg = (!navigator.mediaDevices?.getUserMedia ? 'This browser gives pages no camera. If you opened the link inside another app, open it in Chrome or Safari instead.'
-      : e?.name === 'NotAllowedError' ? 'Camera permission is blocked. Tap the icon beside the web address, allow Camera, then reload. If it is not listed, allow Camera for this browser in the phone’s own settings. Links opened inside another app may never allow it: use Chrome or Safari.'
-      : e?.name === 'NotFoundError' ? 'No camera was found on this device.'
-      : e?.name === 'NotReadableError' ? 'Another app is using the camera. Close it and try again.'
-      : 'The camera did not start. Reload the page and try again.') + ` You can still enter plays by hand. (${e?.name || 'Error'})`;
+    const why = !navigator.mediaDevices?.getUserMedia ? ['This browser gives pages no camera. If you opened the link inside another app, open it in Chrome or Safari instead.', '呢個瀏覽器唔畀網頁用鏡頭。如果你喺其他 app 入面開條連結，請改用 Chrome 或者 Safari 開。']
+      : { NotAllowedError: ['Camera permission is blocked. Tap the icon beside the web address, allow Camera, then reload. If it is not listed, allow Camera for this browser in the phone’s own settings. Links opened inside another app may never allow it: use Chrome or Safari.', '未獲准使用鏡頭。撳網址隔籬嘅圖示，允許相機，再重新載入。如果搵唔到，就喺電話嘅設定度允許呢個瀏覽器用相機。喺其他 app 入面開嘅連結未必用到鏡頭，請用 Chrome 或者 Safari。'],
+        NotFoundError: ['No camera was found on this device.', '呢部機搵唔到鏡頭。'],
+        NotReadableError: ['Another app is using the camera. Close it and try again.', '有其他 app 用緊鏡頭。閂咗佢再試。'] }[e?.name] || ['The camera did not start. Reload the page and try again.', '鏡頭開唔到。重新載入呢頁再試。'];
+    msg = [`${why[0]} You can still enter plays by hand. (${e?.name || 'Error'})`, `${why[1]}你仍然可以手動輸入。（${e?.name || 'Error'}）`];
   }
   say();
 }
@@ -227,7 +235,7 @@ function look(v, t) {
   // an unread card that stays on the table must not go unnoticed: it would make the count wrong
   unclear = cards.some(c => !c.ok && !gone.has(c.id)) ? Math.min(unclear + 1, 20) : Math.max(0, unclear - .5); say(); // slow to fade: glare makes a card flicker in and out
   if (!hit) return;
-  if (S.stage === 'draw') { if (hit.cards.length === 1) S.special = hit.cards[0]; else msg = 'Show only the drawn card.'; }
+  if (S.stage === 'draw') { if (hit.cards.length === 1) S.special = hit.cards[0]; else msg = ['Show only the drawn card.', '枱面淨係放抽中嗰張牌。']; }
   else if (completes(S.plays, spots, hit, S.special)) {
     const p = S.plays.at(-1); p.cards = [...p.cards, ...hit.cards].sort((a, b) => a - b); spots.push(...hit.spots);
   } else {
@@ -247,7 +255,7 @@ function overlay(cards) {
 // ---- corrections
 function openEdit(i, special) {
   const p = S.plays[i]; edit = { i, special, who: p ? p.who : S.plays.length ? (S.plays.at(-1).who + 1) % 4 : 0, cards: p ? [...p.cards] : special && S.special !== null ? [S.special] : [] };
-  $('eTitle').textContent = special ? 'Drawn card' : p ? 'Correct this play' : 'Add a play';
+  $('eTitle').textContent = special ? L('Drawn card', '抽中嘅牌') : p ? L('Correct this play', '改呢手牌') : L('Add a play', '加一手牌');
   $('eDel').hidden = $('eUp').hidden = $('eDown').hidden = !p; $('eUp').disabled = i === 0; $('eDown').disabled = i === S.plays.length - 1;
   drawEdit(); $('edit').showModal();
 }
@@ -274,9 +282,9 @@ $('stage').onclick = e => {
   if (a === 'learn' && found.length === 13) {
     const pics = found.map(c => straighten(still, c.corners)); found = [];
     const same = SUITS.find(s => s !== suit && known(s) && pics.filter((p, k) => likeness(p, deck[LINE[k] * 4 + s], 3) > .965).length > 6);
-    if (same !== undefined) { msg = `These look like the ${SUITNAME[same]} you already saved. Lay out the ${SUITNAME[suit]}.`; return draw(); }
+    if (same !== undefined) { msg = [`These look like the ${EN[same]} you already saved. Lay out the ${EN[suit]}.`, `呢啲似係已經儲存咗嘅${ZH[same]}。請排${ZH[suit]}。`]; return draw(); }
     deck.memo = null; pics.forEach((p, k) => { deck[LINE[k] * 4 + suit] = p; });
-    try { localStorage.setItem(KEY + '-deck', JSON.stringify(deck.map(d => d && pack(d)))); } catch { msg = 'This browser would not save the deck, so keep this page open.'; }
+    try { localStorage.setItem(KEY + '-deck', JSON.stringify(deck.map(d => d && pack(d)))); } catch { msg = ['This browser would not save the deck, so keep this page open.', '呢個瀏覽器儲存唔到副牌，請唔好閂咗呢頁。']; }
     suit = SUITS.find(s => !known(s)) ?? suit; found = [];
   }
   if (a === 'skip') { S.byHand = true; return resume(); }
@@ -291,24 +299,36 @@ $('stage').onclick = e => {
   if (a === 'hold') S.held = i;
   if (a === 'score') {
     const st = state(); if (problem(st)) return draw();
-    const r = { special: S.special, counts: st.left, held: holder(st), lateBy: st.late ? st.playedBy : -1 };
+    const r = { special: S.special, counts: st.left, held: holder(st), lateBy: st.late ? st.playedBy : -1, hell: S.hell };
     S.rounds.push(r); scores(r).forEach((x, k) => S.totals[k] += x.total); S.back = 'done'; return go('done');
   }
   if (a === 'undo') { scores(S.rounds.pop()).forEach((x, k) => S.totals[k] -= x.total); S.back = 'play'; paused = true; return go('play'); }
-  if (a === 'next') { if (ended()) S = { ...newMatch(S.mode, S.names, S.seats), byHand: S.byHand }; S.special = null; S.plays = []; S.held = null; S.back = 'draw'; return go('draw'); }
+  if (a === 'next') { if (ended()) S = { ...newMatch(S.mode, S.names, S.seats), byHand: S.byHand, hell: S.hell }; S.special = null; S.plays = []; S.held = null; S.back = 'draw'; return go('draw'); }
   draw();
 };
 $('o').onclick = e => { if (S.stage !== 'seats' || S.seats.length > 3) return; const r = $('o').getBoundingClientRect(); S.seats.push({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); draw(); overlay([]); };
 $('camBtn').onclick = startCamera; $('stopBtn').onclick = stopCamera;
-$('helpBtn').onclick = () => $('help').showModal(); $('helpClose').onclick = () => $('help').close();
+$('helpBtn').onclick = () => { document.querySelectorAll('#help details')[yue ? 1 : 0].open = true; $('help').showModal(); }; $('helpClose').onclick = () => $('help').close();
 $('learnBtn').onclick = () => go('learn');
 $('seatBtn').onclick = () => { S.seats = []; go('seats'); };
-const names = () => [0, 1, 2, 3].map(i => $('p' + i).value.trim() || `Player ${i + 1}`);
-$('setBtn').onclick = () => { S.names.forEach((n, i) => $('p' + i).value = n); $('setup').showModal(); };
+const names = () => [0, 1, 2, 3].map(i => $('p' + i).value.trim() || L('Player ', '玩家 ') + (i + 1));
+$('setBtn').onclick = () => { S.names.forEach((n, i) => $('p' + i).value = n); showMode(); $('setup').showModal(); };
 $('keep').onclick = () => { S.names = names(); $('setup').close(); draw(); };
-$('setup').onclick = e => { const m = e.target.dataset.new; if (m) { S = { ...newMatch(m, names(), S.seats), byHand: S.byHand }; $('setup').close(); resume(); } };
+const showMode = () => { for (const b of document.querySelectorAll('[data-hell]')) { const on = !!S.hell === (b.dataset.hell === '1'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };
+$('setup').onclick = e => { const h = e.target.closest('[data-hell]'); if (h) { S.hell = h.dataset.hell === '1'; showMode(); return draw(); }
+  const m = e.target.dataset.new; if (m) { S = { ...newMatch(m, names(), S.seats), byHand: S.byHand, hell: S.hell }; $('setup').close(); resume(); } };
+
+function setLang(zh) {
+  yue = zh; document.documentElement.lang = L('en', 'zh-HK'); $('langBtn').textContent = L('廣東話', 'English'); $('langBtn').lang = L('zh-HK', 'en');
+  ORD = L(['', '1st', '2nd', '3rd', '4th'], ['', '第一名', '第二名', '第三名', '第四名']); SUITNAME = L(EN, ZH);
+  MODE = L(['', 'Don’t win', 'Win or fall back', 'Avoid the middle', 'Don’t be last'], ['', '唔好贏', '要贏就贏，唔係就退', '避開中間', '唔好包尾']);
+  for (const e of document.querySelectorAll('[data-yue]')) { e.dataset.en ??= e.textContent; e.textContent = L(e.dataset.en, e.dataset.yue); }
+}
+$('langBtn').onclick = () => { setLang(!yue); try { localStorage.setItem(KEY + '-lang', L('en', 'yue')); } catch {} S.names = S.names.map(n => n.replace(/^(Player|玩家) ([1-4])$/, L('Player', '玩家') + ' $2')); draw(); };
 
 function start(d) {
+  let pref = null; try { pref = localStorage.getItem(KEY + '-lang'); } catch {}
+  setLang(pref ? pref === 'yue' : /^(yue|zh-(hant-)?(hk|mo))/i.test(navigator.language)); S.names = [1, 2, 3, 4].map(i => L('Player ', '玩家 ') + i);
   let old = d?.plays ? d : null;
   if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
   try { const k = JSON.parse(localStorage.getItem(KEY + '-deck')); if (k?.length === 52) deck = k.map(x => x && unpack(x)); } catch {}
