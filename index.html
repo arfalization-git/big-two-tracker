@@ -4,41 +4,44 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Big Two live tracker</title>
-<meta name="claude:search" content="A live camera scorekeeper for four people playing Big Two (Deuces, Choh Dai Di) with real cards. A phone above the table learns the deck once, then follows who plays which card, counts cards left, watches the drawn card and scores each round. Red card-table look, with a play list to correct by tap.">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@500;700;800&display=swap">
+<meta name="claude:search" content="A live camera scorekeeper for four people playing Big Two (Deuces, Choh Dai Di) with real cards. A phone above the table learns the deck once, then follows who plays which card, counts cards left, watches the drawn card and scores each round. Dark line-art look with coordinate tags, and a play list to correct by tap.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
 <style>
-:root{color-scheme:dark;--felt:#8c1c2e;--deep:#64111f;--ivory:#fff8ea;--ink:#251316;--red:#c4162f;--mint:#8fe3cf;--soft:#f3cfc9}
-body.hell{--felt:#2b0408;--deep:#4d0a12}
+:root{color-scheme:dark;--bg:#081114;--pane:#0c191dee;--card:#0d1b1f;--ink:#e6fbfa;--soft:#93b9bd;--dim:#2f5158;--line:#4df0dc;--on:#04211e;--red:#ff7468;--warn:#ffd36b;--grid:#4df0dc12;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--font:"Chakra Petch",system-ui,sans-serif}
+body.hell{--bg:#140506;--pane:#210a0cee;--card:#1f0a0c;--ink:#fff0ed;--soft:#dba59d;--dim:#6b2a28;--line:#ff5f4c;--on:#240402;--grid:#ff5f4c14}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--felt);color:var(--ivory);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:linear-gradient(var(--grid) 1px,#0000 1px) 0 0/40px 40px,linear-gradient(90deg,var(--grid) 1px,#0000 1px) 0 0/40px 40px,var(--bg);color:var(--ink);font:500 16px/1.45 var(--font);overflow-x:clip}
 main{max-width:1100px;margin:auto;padding:12px 16px 32px;display:grid;gap:14px}
-h1,h2{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.05;margin:0}h1{font-size:22px;margin-right:auto}h2{font-size:28px}
+h1,h2{font-family:var(--font);font-weight:700;line-height:1.1;margin:0}h1{font-size:22px;margin-right:auto}h2{font-size:28px}
 p{margin:0}header,.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-button{font:700 16px/1.2 Figtree,system-ui,sans-serif;min-height:48px;padding:8px 14px;border:0;border-radius:10px;background:var(--deep);color:var(--ivory);cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
-.go{background:var(--mint)!important;color:#0d2b25!important}.wide{width:100%}.on{box-shadow:inset 0 0 0 3px var(--mint)}[hidden]{display:none!important}
-#board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--deep);border-radius:12px;overflow:hidden}
-#board div{padding:8px 4px;text-align:center}#board b{display:block;font:400 26px/1.1 Caprasimo,Georgia,serif}#board span{display:block;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+button{font:700 16px/1.2 var(--font);min-height:48px;padding:8px 14px;border:1px solid var(--dim);border-radius:2px;background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+.go{background:var(--line)!important;border-color:var(--line);color:var(--on)!important}.wide{width:100%}.on{border-color:var(--line);box-shadow:inset 0 0 0 2px var(--line)}[hidden]{display:none!important}
+.xy{display:inline-block;font:500 13px/1.2 var(--mono);color:var(--line);white-space:nowrap}
+#board,#cam{position:relative;border:1px solid var(--dim)}
+#board::before,#cam::before{content:"";position:absolute;inset:-1px;border:2px solid var(--line);pointer-events:none;--k:linear-gradient(#000,#000);-webkit-mask:var(--k) 0 0/12px 12px no-repeat,var(--k) 100% 0/12px 12px no-repeat,var(--k) 0 100%/12px 12px no-repeat,var(--k) 100% 100%/12px 12px no-repeat;mask:var(--k) 0 0/12px 12px no-repeat,var(--k) 100% 0/12px 12px no-repeat,var(--k) 0 100%/12px 12px no-repeat,var(--k) 100% 100%/12px 12px no-repeat}
+#board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--pane)}
+#board div{padding:8px 4px;text-align:center}#board div+div{border-left:1px solid var(--dim)}#board b{display:block;font:700 28px/1.1 var(--font)}#board span{display:block;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#board .xy{font-size:13px;color:var(--line)}
 #cols{display:grid;gap:14px;align-items:start}#stage{display:grid;gap:14px}
 @media(max-width:480px){h1{width:calc(100% - 110px)}header{gap:6px}header button{padding:8px 11px}}
 @media(min-width:820px){#cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
-#cam{position:relative;background:#2c050d;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
+#cam{background:#000;aspect-ratio:16/9;display:grid;place-items:center}#cam::before{z-index:1}
 #cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%}#cam canvas{touch-action:manipulation}#camBtn{position:relative;z-index:1}
-#say{font-weight:700;min-height:24px}.warn{background:var(--ivory);color:#8d0f22;border-radius:10px;padding:12px 14px;font-weight:700}
+#say{font-weight:700;min-height:24px;margin-top:6px}.warn{border:1px solid var(--warn);color:var(--warn);padding:12px 14px;font-weight:700}
 ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 ol button{width:100%;display:flex;gap:10px;align-items:center;text-align:left}ol button b{width:5.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-ol small{color:#ffd9d2;font-size:14px;margin-left:auto;text-align:right}
-.c{display:inline-block;background:var(--ivory);color:var(--ink);border-radius:6px;padding:3px 6px;font-weight:800;margin-right:3px}.r{color:var(--red)!important}
+ol small{color:var(--warn);font-size:14px;margin-left:auto;text-align:right}
+.c{display:inline-block;background:var(--card);color:var(--ink);border:1px solid currentColor;border-radius:3px;padding:2px 6px;font-weight:700;margin-right:3px}.r{color:var(--red)!important}
 .soft{font-size:14px;color:var(--soft)}
-table{width:100%;border-collapse:collapse}th,td{padding:9px 5px;text-align:right;border-bottom:1px solid #a94656;font-variant-numeric:tabular-nums}th{font-size:14px}td small{display:block}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 5px;text-align:right;border-bottom:1px solid var(--dim);font-variant-numeric:tabular-nums}th{font-size:14px;color:var(--soft)}td small{display:block;color:var(--soft)}
 th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
-dialog{border:0;border-radius:16px;padding:18px;width:min(460px,calc(100vw - 16px));max-height:calc(100% - 16px);background:var(--ivory);color:var(--ink);color-scheme:light}dialog::backdrop{background:#2c050dcc}
-dialog button{background:#ecdcc3;color:var(--ink)}dialog .on{background:var(--mint)}dialog .acts{margin-top:14px}
-dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px Figtree,system-ui,sans-serif;width:100%;min-height:44px;padding:0 12px;border:2px solid #c9b291;border-radius:10px;background:#fff;color:var(--ink)}
-.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:12px}.grid button{padding:0;min-height:44px;font-size:15px;background:#fff}.grid .on{background:var(--mint)}
-#help summary{font-weight:800;font-size:18px;min-height:48px;display:flex;align-items:center;cursor:pointer}#help summary::before{content:"+";width:1.2em}#help [open]>summary::before{content:"−"}
-#help summary:focus-visible{outline:3px solid #0d6b5a;outline-offset:2px}#help h3{margin:14px 0 4px;font-size:17px}#help ol,#help ul{display:block;list-style:revert;padding-left:22px}#help li{margin:6px 0}#help details{border-bottom:1px solid #c9b291}#help .acts{position:sticky;bottom:-18px;background:var(--ivory);padding:10px 0;margin-bottom:-10px}
-:lang(zh-HK) h1,:lang(zh-HK) h2,h2 :lang(zh-HK){font-family:Figtree,system-ui,sans-serif;font-weight:800}
+dialog{border:1px solid var(--line);padding:18px;width:min(460px,calc(100vw - 16px));max-height:calc(100% - 16px);background:var(--bg);color:var(--ink)}dialog::backdrop{background:#000b}
+dialog .on,.grid .on{background:var(--line);color:var(--on)!important}dialog .acts{margin-top:14px}
+dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px var(--font);width:100%;min-height:44px;padding:0 12px;border:1px solid var(--soft);border-radius:2px;background:var(--card);color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:12px}.grid button{padding:0;min-height:44px;font-size:15px}
+#help summary{font-weight:700;font-size:18px;min-height:48px;display:flex;align-items:center;cursor:pointer}#help summary::before{content:"+";width:1.2em;color:var(--line)}#help [open]>summary::before{content:"−"}
+#help summary:focus-visible{outline:2px solid var(--ink);outline-offset:2px}#help h3{margin:14px 0 4px;font-size:17px}#help ol,#help ul{display:block;list-style:revert;padding-left:22px}#help li{margin:6px 0}#help details{border-bottom:1px solid var(--dim)}#help .acts{position:sticky;bottom:-18px;background:var(--bg);padding:10px 0;margin-bottom:-10px}
 </style>
 </head>
 <body>
@@ -80,6 +83,7 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px F
  <li>The drawn card’s suit sets who takes +20: ♠︎ 1st place, ♥︎ 2nd, ♣︎ 3rd, ♦︎ 4th. Tied players share a place.</li>
  <li>Still holding the drawn card: +20 before multiplying. Played it when an opponent had 5 cards or fewer: −10.</li>
  <li><b>Hell mode</b> (choose it under Players): the +20 for position is multiplied too, so one bad round can cost up to 159 points.</li>
+ <li>Coordinate tags: beside a player, X is cards left and Y is their current place. On the drawn card, X is its number and Y the place that takes +20.</li>
  <li>If the next player has one card left, a single must be your highest card, and you may not pass if it can beat the table. The app does not check this.</li>
  <li>The match ends after 10 rounds, or when someone reaches 200, whichever you chose.</li></ul>
 </details>
@@ -101,6 +105,7 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px F
  <li>抽中張牌嘅花色決定邊個加 20 分：♠︎ 葵扇係第一名，♥︎ 紅心係第二名，♣︎ 梅花係第三名，♦︎ 階磚係第四名。剩牌一樣多就同名次，一齊加。</li>
  <li>完局時抽中嗰張牌仲喺手：先加 20 分，再計倍數。如果出嗰張牌嗰陣，有對手剩 5 張或以下：減 10 分。</li>
  <li><b>地獄模式</b>（喺「玩家」度揀）：名次加嗰 20 分都要計倍數，一局最多可以輸 159 分。</li>
+ <li>座標標籤：玩家旁邊嘅 X 係剩牌數目，Y 係而家嘅名次。抽中嗰張牌嘅 X 係牌嘅數字，Y 係要加 20 分嘅名次。</li>
  <li>下家剩一張牌嗰陣，出單張一定要出最大嗰張；如果大得過枱面，就唔可以 pass。呢條規則個 app 唔會幫你檢查。</li>
  <li>打夠 10 局，或者有人去到 200 分就完，睇你揀邊種玩法。</li></ul>
 </details>
@@ -126,7 +131,8 @@ const learned = () => deck.filter(Boolean).length, known = s => LINE.every(r => 
 const state = () => replay(S.plays, S.special), scores = r => tally(r.counts, r.special, r.held, r.lateBy, r.hell);
 const ended = () => S.mode === '10' ? S.rounds.length >= 10 : Math.max(...S.totals) >= 200;
 const working = (x, hell) => { const all = [x.cards, x.hold && 20, hell && x.pen].filter((n, i) => !i || n); return (all.length > 1 && x.mult > 1 ? `(${all.join(' + ')})` : all.join(' + ')) + (x.mult > 1 ? ` × ${x.mult}` : '') + (x.pen && !hell ? ' + 20' : '') + (x.late ? ' − 10' : ''); };
-const hero = c => `<div><h2>${chip(c)} ${MODE[targetOf(c)]}</h2><p>${L(`${ORD[targetOf(c)]} place takes +20. ×2 from ${nOf(c)}, ×3 from ${nOf(c) + 3} cards left.`, `${ORD[targetOf(c)]}加 20 分。剩 ${nOf(c)} 張起 ×2，${nOf(c) + 3} 張起 ×3。`)}</p>${S.hell ? `<p><b>${L('Hell mode: the +20 is multiplied too.', '地獄模式：加嗰 20 分都要計倍數。')}</b></p>` : ''}</div>`;
+const xy = (x, y) => `<span class="xy">X${String(x).padStart(2, 0)} Y${y}</span>`; // cards left, place
+const hero = c => `<div><h2>${chip(c)} ${MODE[targetOf(c)]}</h2>${xy(nOf(c), targetOf(c))}<p>${L(`${ORD[targetOf(c)]} place takes +20. ×2 from ${nOf(c)}, ×3 from ${nOf(c) + 3} cards left.`, `${ORD[targetOf(c)]}加 20 分。剩 ${nOf(c)} 張起 ×2，${nOf(c) + 3} 張起 ×3。`)}</p>${S.hell ? `<p><b>${L('Hell mode: the +20 is multiplied too.', '地獄模式：加嗰 20 分都要計倍數。')}</b></p>` : ''}</div>`;
 
 /** Why the round can't be scored yet, or ''. */
 function problem(st) {
@@ -166,8 +172,8 @@ const VIEW = {
 };
 function draw() {
   save(); document.body.classList.toggle('hell', !!S.hell);
-  const st = S.stage === 'play' ? state() : null;
-  $('board').innerHTML = S.names.map((n, i) => `<div><span>${esc(n)}</span><b>${S.totals[i]}</b>${st ? `<span>${L(`${Math.max(0, st.left[i])} left`, `剩 ${Math.max(0, st.left[i])} 張`)}</span>` : ''}</div>`).join('');
+  const st = S.stage === 'play' ? state() : null, left = st?.left.map(n => Math.max(0, n)), pos = st && places(left);
+  $('board').innerHTML = S.names.map((n, i) => `<div><span>${esc(n)}</span><b>${S.totals[i]}</b>${st ? `<span>${L(`${left[i]} left`, `剩 ${left[i]} 張`)}</span>${xy(left[i], pos[i])}` : ''}</div>`).join('');
   $('stage').innerHTML = VIEW[S.stage](); say();
 }
 function say() {
@@ -246,10 +252,15 @@ function look(v, t) {
 }
 function overlay(cards) {
   const c = $('o'), g = c.getContext('2d'), z = c.width / 960; g.clearRect(0, 0, c.width, c.height);
-  g.lineWidth = 4 * z; g.font = `bold ${26 * z}px Figtree, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const font = n => g.font = `bold ${n * z}px 'JetBrains Mono', monospace`; g.lineWidth = 3 * z; font(26); g.textAlign = 'center'; g.textBaseline = 'middle';
   const tag = (t, x, y, col) => { const w = g.measureText(t).width + 14 * z; g.fillStyle = '#000c'; g.fillRect(x - w / 2, y - 17 * z, w, 34 * z); g.fillStyle = col; g.fillText(t, x, y); };
-  if (S.stage === 'seats' || S.stage === 'play') S.seats.forEach((s, i) => cards.some(k => Math.hypot(k.x - s.x * c.width, k.y - s.y * c.height) < 70 * z) || tag(S.names[i], s.x * c.width, s.y * c.height, '#fff8ea'));
-  for (const k of cards) { const col = k.ok ? '#8fe3cf' : '#ffd36b'; g.strokeStyle = col; g.beginPath(); k.corners.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.stroke(); tag(k.label, k.x, k.y, col); }
+  const at = (x, y, dy, col) => { font(15); tag(`${Math.round(x / z)},${Math.round(y / z)}`, x, y + dy * z, col); font(26); }; // position in the picture
+  const mark = (t, x, y) => { g.strokeStyle = '#e6fbfa'; g.beginPath(); for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { g.moveTo(x + a * 20 * z, y + b * 20 * z); g.lineTo(x + a * 60 * z, y + b * 60 * z); } g.stroke(); tag(t, x, y, '#e6fbfa'); at(x, y, 34, '#e6fbfa'); };
+  if (S.stage === 'seats' || S.stage === 'play') S.seats.forEach((s, i) => cards.some(k => Math.hypot(k.x - s.x * c.width, k.y - s.y * c.height) < 70 * z) || mark(S.names[i], s.x * c.width, s.y * c.height));
+  for (const k of cards) { const col = k.ok ? '#4df0dc' : '#ffd36b'; g.strokeStyle = col; g.beginPath();
+    const box = k.corners.map(([x, y]) => [k.x + (x - k.x) * 1.12, k.y + (y - k.y) * 1.12]); // just outside the card, so it shows on white
+    box.forEach(([x, y], i) => { const [p, n] = [box[(i + 3) % 4], box[(i + 1) % 4]]; g.moveTo(x + (p[0] - x) * .3, y + (p[1] - y) * .3); g.lineTo(x, y); g.lineTo(x + (n[0] - x) * .3, y + (n[1] - y) * .3); });
+    g.stroke(); tag(k.label, k.x, k.y, col); at(k.x, k.y, 32, col); }
 }
 
 // ---- corrections
