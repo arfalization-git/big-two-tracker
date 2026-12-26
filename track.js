@@ -28,12 +28,14 @@ function tally(counts, special, held, lateBy, hell = false) {
   });
 }
 
-/** notes[i] is '' or [English, Cantonese]. Everything that follows from the list of plays, so correcting one play corrects the rest. play: {who, cards} */
-function replay(plays, special) {
+/** notes[i] is '' or [English, Cantonese]. Everything that follows from the list of plays, so correcting one play corrects the rest. play: {who, cards}
+ *  starter: who won the round before and so starts, or null when 3♦ starts. */
+function replay(plays, special, starter = null) {
   const left = [13, 13, 13, 13], notes = []; let table = null, by = null, playedBy = null, late = false;
   plays.forEach((p, i) => {
     const k = classify(p.cards), lead = !table || p.who === by; let note = '';
     if (!k) note = [`${p.cards.length} cards that don’t make a combination`, `呢 ${p.cards.length} 張牌砌唔成一手`];
+    else if (!i && starter !== null) { if (p.who !== starter) note = ['the winner of the last round should start', '應該由上局贏家先出']; }
     else if (!i && !p.cards.includes(0)) note = ['the first play should include 3♦', '第一手應該有 3♦'];
     else if (!lead && k.n !== table.n) note = [`should be ${table.n} card${table.n > 1 ? 's' : ''}`, `應該出 ${table.n} 張牌`];
     else if (!lead && k.v <= table.v) note = ['doesn’t beat the play before', '大唔過上一手'];
@@ -47,11 +49,12 @@ function replay(plays, special) {
 }
 
 /** Most likely player: whose spot is nearest, weighed against turn order and whether the play would be legal for them. */
-function whoPlayed(plays, cards, x, y, seats, special) {
-  const { table, by, left } = replay(plays, special), k = classify(cards);
+function whoPlayed(plays, cards, x, y, seats, special, starter = null) {
+  const { table, by, left } = replay(plays, special, starter), k = classify(cards);
   const d = seats.map(s => Math.hypot(s.x - x, s.y - y)), far = Math.max(...d) || 1;
   const cost = d.map((v, i) => {
     let c = v / far;
+    if (by === null && starter !== null && i !== starter) c += .5;
     if (by !== null) {
       const passes = (i - by + 3) % 4; c += passes * .1; // the same player again means three passes
       if (passes < 3 && k && (k.n !== table.n || k.v <= table.v)) c += .5;
@@ -90,9 +93,9 @@ class Watcher {
   }
 }
 /** True when new cards finish the last play: that play was wrong as it stood, they lie beside it, and together they fit. */
-function completes(plays, spots, hit, special) {
+function completes(plays, spots, hit, special, starter = null) {
   const last = plays.at(-1); if (!last || !spots.length || last.cards.length + hit.cards.length > 5) return false;
   const near = hit.spots.some(a => spots.some(b => Math.hypot(a.x - b.x, a.y - b.y) < a.size * 2)), joined = [...plays.slice(0, -1), { ...last, cards: [...last.cards, ...hit.cards] }];
-  return near && !!replay(plays, special).notes.at(-1) && (!replay(joined, special).notes.at(-1) || joined.at(-1).cards.length < 5 && last.cards.length > 1);
+  return near && !!replay(plays, special, starter).notes.at(-1) && (!replay(joined, special, starter).notes.at(-1) || joined.at(-1).cards.length < 5 && last.cards.length > 1);
 }
 if (typeof module !== 'undefined') module.exports = { completes, RANK, SUIT, cardName, classify, tally, replay, whoPlayed, Watcher, nOf, targetOf };

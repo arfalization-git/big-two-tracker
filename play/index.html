@@ -123,7 +123,7 @@ td:last-child{font-weight:700}
   <li><b>Coordinate tags:</b> beside a player, X is cards left and Y is their current place. On the drawn card, X is its number and Y the place that takes +20 (both hidden with the card). A matching Y means you are in the penalty place; double starts when your X reaches the card’s X.</li>
   <li><b>Tied players share a position</b> and the next one is skipped: 1, 2, 2, 4.</li>
  </ul>
- <p><b>Playing cards:</b> 3 is lowest and 2 is highest; suits rank ♦ ♣ ♥ ♠. Play a single, pair, triple or five cards, and beat the table with the same number of cards. Five-card hands rank straight, flush, full house, four of a kind, straight flush. Straights run from A-2-3-4-5 (lowest) to 10-J-Q-K-A (highest); J-Q-K-A-2 doesn’t count. Flushes compare their highest card. Whoever has 3♦ starts each round and must play it. After passing, you may play again if the turn comes back to you.</p>
+ <p><b>Playing cards:</b> 3 is lowest and 2 is highest; suits rank ♦ ♣ ♥ ♠. Play a single, pair, triple or five cards, and beat the table with the same number of cards. Five-card hands rank straight, flush, full house, four of a kind, straight flush. Straights run from A-2-3-4-5 (lowest) to 10-J-Q-K-A (highest); J-Q-K-A-2 doesn’t count. Flushes compare their highest card. Whoever has 3♦ starts the first round and must play it; after that, the winner of the last round starts with any play. After passing, you may play again if the turn comes back to you.</p>
  </div>
  <div data-lang="zh">
  <p>盡快出晒啲牌，但要留意抽中嗰張牌。<b>總分最低嗰個贏。</b></p>
@@ -138,7 +138,7 @@ td:last-child{font-weight:700}
   <li><b>座標標籤：</b>玩家旁邊嘅 X 係剩牌數目，Y 係而家嘅名次。抽中嗰張牌嘅 X 係牌嘅數字，Y 係要加 20 分嘅名次（收起張牌就睇唔到）。Y 一樣即係你而家正正喺受罰嘅名次；你嘅 X 去到嗰張牌嘅 X，就開始計雙倍。</li>
   <li><b>剩牌一樣多就同名次，</b>下一個名次會跳過：1、2、2、4。</li>
  </ul>
- <p><b>出牌：</b>3 最細，2 最大；花色由細到大係 ♦ ♣ ♥ ♠。可以出單張、一對、三條或者五張牌，要用同樣張數大過枱面。五張牌由細到大：蛇、花、俘虜、四條、同花順。蛇由 A-2-3-4-5（最細）到 10-J-Q-K-A（最大），J-Q-K-A-2 唔算。花就鬥最大嗰張。每局由揸住 3♦ 嘅人先出，而且一定要出 3♦。Pass 咗之後，再輪到你仍然可以出牌。</p>
+ <p><b>出牌：</b>3 最細，2 最大；花色由細到大係 ♦ ♣ ♥ ♠。可以出單張、一對、三條或者五張牌，要用同樣張數大過枱面。五張牌由細到大：蛇、花、俘虜、四條、同花順。蛇由 A-2-3-4-5（最細）到 10-J-Q-K-A（最大），J-Q-K-A-2 唔算。花就鬥最大嗰張。第一局由揸住 3♦ 嘅人先出，而且一定要出 3♦；之後每局由上局贏家先出，出乜都得。Pass 咗之後，再輪到你仍然可以出牌。</p>
  </div>
  <button class="go" id="rClose" data-yue="返去打牌">Back to the game</button></dialog>
 
@@ -165,10 +165,11 @@ function classify(cards) {
   return straight ? { n, v: high, name: 'Straight' } : null;
 }
 
-function deal(hell = false) {
+/** starter: who won the round before and so leads anything; without one, 3♦ starts and must be played. */
+function deal(hell = false, starter = -1) {
   const d = shuffle([...Array(52).keys()]), hands = [0, 1, 2, 3].map(i => d.slice(i * 13, i * 13 + 13).sort(num));
-  const turn = hands.findIndex(h => h.includes(0));
-  return { hell, hands, special: Math.random() * 52 | 0, turn, owner: turn, last: null, first: true, over: false, playedBy: null, late: false, acts: [null, null, null, null],
+  const turn = starter < 0 ? hands.findIndex(h => h.includes(0)) : starter;
+  return { hell, hands, special: Math.random() * 52 | 0, turn, owner: turn, last: null, first: starter < 0, over: false, playedBy: null, late: false, acts: [null, null, null, null],
     id: 'r' + Math.random().toString(36).slice(2, 9), peeks: [0, 0, 0, 0] }; // peeks: times each player paid 10 points to see the drawn card again
 }
 const nextHasOne = (R, p) => R.hands[(p + 1) % 4].length === 1;
@@ -377,6 +378,7 @@ function controls() {
   else if (R.first) s = L('You start. Your first play must include 3♦.', '你先出，第一手一定要有 3♦。');
   else if (nextHasOne(R, 0) && R.last?.n === 1 && !canPass(R, 0)) s = L(`${who(1)} has one card: you must play your highest.`, `${who(1)}剩一張牌：你一定要出最大嗰張。`);
   else if (nextHasOne(R, 0) && !R.last) s = L(`${who(1)} has one card: lead a combination, or your highest single.`, `${who(1)}剩一張牌：出一對、三條、五張，或者最大嗰張單張。`);
+  else if (R.hands.every(h => h.length === 13) && !R.last) s = L('You won the last round, so you start: play anything.', '你上局贏咗，今局由你先出，出乜都得。');
   else s = R.last ? L('Your turn: beat the table or pass.', '輪到你：大過枱面，或者 pass。') : L('Your lead: play anything.', '你先出，出乜都得。');
   $('say').textContent = s;
 }
@@ -406,7 +408,7 @@ document.addEventListener('click', e => { if (e.target.closest('[data-hell]')) {
 $('newBtn').onclick = () => { hell = !!G.R.hell; showHell(); $('start').showModal(); };
 $('cancel').onclick = () => $('start').close();
 $('start').onclick = e => { const m = e.target.dataset.mode; if (m) newMatch(m); };
-$('next').onclick = () => { if (ended()) return newMatch(G.mode, G.R.hell); G.round++; G.scored = false; G.R = deal(G.R.hell); if (T) T.seq++; begin(); };
+$('next').onclick = () => { if (ended()) return newMatch(G.mode, G.R.hell); G.round++; G.scored = false; G.R = deal(G.R.hell, G.R.owner); if (T) T.seq++; begin(); };
 $('result').oncancel = e => e.preventDefault();
 
 

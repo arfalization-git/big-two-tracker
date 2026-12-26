@@ -3,12 +3,15 @@
 // shortcut: needs each card fully visible, overlapping cards merge into one shape; add corner matching for fanned plays
 const CW = 60, CH = 84;
 
-/** Tries several brightness levels, because a lamp's reflection can touch a card at one level and not at another. */
+/** Tries several brightness levels, because a lamp's reflection can touch a card at one level and not at another.
+ *  The result's .cut lists card-like shapes that run off the edge of the picture. */
 function findCards(img) {
   const all = [];
   for (const level of [110, 125, 140, 155, 170, 185, 200]) all.push(...findAt(img, level));
   all.sort((a, b) => b.fit - a.fit); // most rectangular version of each card wins
-  return all.filter((c, i) => !all.slice(0, i).some(o => Math.hypot(o.x - c.x, o.y - c.y) < Math.sqrt(o.area) * .6));
+  const once = a => a.filter((c, i) => !a.slice(0, i).some(o => Math.hypot(o.x - c.x, o.y - c.y) < Math.sqrt(o.area) * .6)), whole = once(all.filter(c => !c.cut));
+  whole.cut = once(all.filter(c => c.cut)).filter(c => !whole.some(o => Math.hypot(o.x - c.x, o.y - c.y) < Math.sqrt(o.area) * .6));
+  return whole;
 }
 function findAt({ data, width: W, height: H }, level, minArea = 0.0015, maxArea = 0.03) {
   const N = W * H, mask = new Uint8Array(N), seen = new Uint8Array(N), out = [];
@@ -31,7 +34,8 @@ function findAt({ data, width: W, height: H }, level, minArea = 0.0015, maxArea 
       }
       if (rim) pts.push([x, y]);
     }
-    if (edge || n < N * minArea * 0.4) continue;
+    if (n < N * minArea * 0.4) continue;
+    if (edge) { const h = hull(pts), a = areaOf(h), b = h.length > 3 && smallestBox(h); if (b && a > N * minArea * .5 && a < N * maxArea && a / b.A > .84 && n / a > .6) out.push({ ...middle(boxCorners(b)), corners: boxCorners(b), area: a, fit: a / b.A, cut: true }); continue; }
     const q = quad(pts); if (!q) continue;
     if (q.area < N * minArea || q.area > N * maxArea) continue;
     out.push({ ...q, solid: n / q.area });
@@ -46,20 +50,26 @@ function hull(p) {
 }
 const areaOf = h => Math.abs(h.reduce((s, a, i) => { const b = h[(i + 1) % h.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0)) / 2;
 
-/** Four corners of a card-shaped blob, or null. */
-function quad(pts) {
-  const h = hull(pts); if (h.length < 4) return null;
+function smallestBox(h) {
   let best = null;
-  for (let i = 0; i < h.length; i++) { // smallest rectangle around the shape
+  for (let i = 0; i < h.length; i++) {
     const a = h[i], b = h[(i + 1) % h.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]), ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
     const us = h.map(p => p[0] * ux + p[1] * uy), vs = h.map(p => -p[0] * uy + p[1] * ux), u0 = Math.min(...us), u1 = Math.max(...us), v0 = Math.min(...vs), v1 = Math.max(...vs), A = (u1 - u0) * (v1 - v0);
     if (!best || A < best.A) best = { A, ux, uy, u0, u1, v0, v1 };
   }
-  const { ux, uy, u0, u1, v0, v1 } = best, w = u1 - u0, k = v1 - v0, ratio = Math.max(w, k) / Math.min(w, k), area = areaOf(h);
+  return best;
+}
+const boxCorners = ({ ux, uy, u0, u1, v0, v1 }) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => [u * ux - v * uy, u * uy + v * ux]);
+const middle = c => ({ x: c.reduce((s, p) => s + p[0], 0) / 4, y: c.reduce((s, p) => s + p[1], 0) / 4 });
+
+/** Four corners of a card-shaped blob, or null. */
+function quad(pts) {
+  const h = hull(pts); if (h.length < 4) return null;
+  const best = smallestBox(h), { u0, u1, v0, v1 } = best, w = u1 - u0, k = v1 - v0, ratio = Math.max(w, k) / Math.min(w, k), area = areaOf(h);
   if (ratio < 1.15 || ratio > 1.75 || area / best.A < 0.86) return null; // not a card-like rectangle
-  let c = [[u0, v0], [u1, v0], [u1, v1], [u0, v1]].map(([u, v]) => { const t = [u * ux - v * uy, u * uy + v * ux]; return h.reduce((m, p) => Math.hypot(p[0] - t[0], p[1] - t[1]) < Math.hypot(m[0] - t[0], m[1] - t[1]) ? p : m); });
+  let c = boxCorners(best).map(t => h.reduce((m, p) => Math.hypot(p[0] - t[0], p[1] - t[1]) < Math.hypot(m[0] - t[0], m[1] - t[1]) ? p : m));
   if (w > k) c = [c[1], c[2], c[3], c[0]]; // short side first
-  return { corners: c, area, fit: area / best.A, x: c.reduce((s, p) => s + p[0], 0) / 4, y: c.reduce((s, p) => s + p[1], 0) / 4 };
+  return { corners: c, area, fit: area / best.A, ...middle(c) };
 }
 
 /** Straightened card as two CW x CH channels: brightness and redness. */

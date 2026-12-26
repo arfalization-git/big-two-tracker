@@ -34,6 +34,7 @@ ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 ol button{width:100%;display:flex;gap:10px;align-items:center;text-align:left}ol button b{width:5.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ol small{color:var(--warn);font-size:14px;margin-left:auto;text-align:right}
 .c{display:inline-block;background:var(--card);color:var(--ink);border:1px solid currentColor;border-radius:3px;padding:2px 6px;font-weight:700;margin-right:3px}.r{color:var(--red)!important}
+.watch #cam,.watch #privacy,.watch #setBtn,.watch #learnBtn,.watch #seatBtn{display:none}.watch ol button{opacity:1}.code{font:500 34px/1.2 var(--mono);color:var(--line);letter-spacing:.12em}#say.alert{border:1px solid var(--warn);color:var(--warn);padding:12px 14px}
 .soft{font-size:14px;color:var(--soft)}
 table{width:100%;border-collapse:collapse}th,td{padding:9px 5px;text-align:right;border-bottom:1px solid var(--dim);font-variant-numeric:tabular-nums}th{font-size:14px;color:var(--soft)}td small{display:block;color:var(--soft)}
 th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
@@ -47,13 +48,13 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
 </head>
 <body>
 <main>
- <header><h1 data-yue="鋤大弟記分">Big Two tracker</h1><button id="langBtn"></button><a class="go" id="gameLink" href="https://arfalization-git.github.io/big-two-tracker/play/" data-yue="網上玩">Play online</a><button id="setBtn" data-yue="玩家">Players</button><button id="learnBtn" data-yue="教牌">Deck</button><button id="seatBtn" data-yue="座位">Seats</button><button id="helpBtn">Help <span lang="zh-HK">說明</span></button></header>
+ <header><h1 data-yue="鋤大弟記分">Big Two tracker</h1><button id="langBtn"></button><a class="go" id="gameLink" href="https://arfalization-git.github.io/big-two-tracker/play/" data-yue="網上玩">Play online</a><button id="setBtn" data-yue="玩家">Players</button><button id="learnBtn" data-yue="教牌">Deck</button><button id="seatBtn" data-yue="座位">Seats</button><button id="shareBtn" data-yue="分享分數">Share scores</button><button id="helpBtn">Help <span lang="zh-HK">說明</span></button></header>
  <section id="board" aria-label="Scores"></section>
  <div id="cols">
   <div><div id="cam"><video id="v" playsinline muted></video><canvas id="o"></canvas><button id="camBtn" class="go" data-yue="開鏡頭">Start camera</button></div><p id="say" role="status"></p></div>
   <section id="stage"></section>
  </div>
- <p class="soft"><span data-yue="鏡頭影到嘅畫面只會留喺呢部機，唔會儲存；只有 52 張牌嘅細圖會留低，用嚟認牌。">The camera picture stays on this device and is not saved, except small pictures of your 52 cards used to recognise them.</span> <button id="stopBtn" data-yue="熄鏡頭" hidden>Stop camera</button></p>
+ <p class="soft" id="privacy"><span data-yue="鏡頭影到嘅畫面只會留喺呢部機，唔會儲存；只有 52 張牌嘅細圖會留低，用嚟認牌。">The camera picture stays on this device and is not saved, except small pictures of your 52 cards used to recognise them.</span> <button id="stopBtn" data-yue="熄鏡頭" hidden>Stop camera</button></p>
 </main>
 <dialog id="setup"><h2 data-yue="玩家（跟出牌次序）">Players in turn order</h2>
  <label for="p0" data-yue="玩家 1">Player 1</label><input id="p0" maxlength="12" autocomplete="off"><label for="p1" data-yue="玩家 2（玩家 1 嘅下家）">Player 2, plays after player 1</label><input id="p1" maxlength="12" autocomplete="off">
@@ -64,6 +65,9 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
 <dialog id="edit"><h2 id="eTitle"></h2><div class="acts" id="eWho"></div><div class="grid" id="eCards"></div>
  <div class="acts"><button class="go" id="eSave" data-yue="儲存">Save</button><button id="eUp" data-yue="移前">Move earlier</button><button id="eDown" data-yue="移後">Move later</button><button id="eDel" data-yue="刪除呢手牌">Delete play</button><button id="eNo" data-yue="取消">Cancel</button></div></dialog>
 
+<dialog id="share"><h2 data-yue="即時分享分數">Share scores live</h2><p id="shareSay" aria-live="polite" style="margin-top:10px"></p><div class="acts" id="shareActs"></div>
+ <div id="watchBox"><label for="watchCode" data-yue="想睇另一部機嘅分數？輸入枱號">Follow another device? Enter its code</label><input id="watchCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="acts"><button id="watchGo" data-yue="睇分數">Follow</button></div></div>
+ <p class="soft" style="margin-top:14px" data-yue="只會傳送名、分數、出過嘅牌同提示，唔會傳送鏡頭畫面。有枱號嘅人都睇到。資料直接喺啲機之間傳送，免費嘅 PeerJS 服務只係幫手接通。">Only names, scores, plays and warnings are sent, never the camera picture. Anyone with the code can follow. Devices connect directly; the free PeerJS service only introduces them.</p><div class="acts"><button id="shareClose" data-yue="關閉">Close</button></div></dialog>
 <dialog id="help" aria-label="Help 說明">
 <h2>How to use <span lang="zh-HK">使用說明</span></h2>
 <details name="lang"><summary>English</summary>
@@ -72,12 +76,15 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <li>Tap <b>Players</b> and enter the names in turn order.</li>
  <li>Tap <b>Start camera</b> and allow the camera.</li>
  <li>Teach it your deck, one suit at a time: lay out A, 2, 3 … J, Q, K in rows with gaps. When it finds 13 cards and the labels are right, tap <b>Save</b>.</li>
+ <li>Optional: tap <b>Share scores</b>, then <b>Start sharing</b>, and send the link or read out the code. Other phones then show the scores, plays and warnings live.</li>
  <li>On the picture, tap where each player puts down cards, in turn order. Do not move the phone after this.</li></ol>
  <h3>Each round</h3>
  <ol><li>Shuffle, draw one card and show it to the camera.</li>
  <li>Everyone remembers it. Put it back, deal 13 cards each, then tap <b>Hide it and start play</b>. To see it again, tap <b>Look again</b> and choose who takes the +10.</li>
+ <li>In the first round, whoever has 3♦ starts and must play it. After that, the winner of the last round starts with any play.</li>
  <li>Put your cards in front of you, face up and side by side. Cards must not touch or overlap. Wait about 2 seconds for each play to appear in the list.</li>
  <li>Something wrong? Tap the play to correct it, or tap <b>Add a play</b>. A yellow outline means the card could not be read.</li>
+ <li>A warning appears when a card is partly outside the picture: move it fully into view. The camera cannot know about a card that is completely outside, so check that each play reaches the list.</li>
  <li>When someone runs out of cards, check the cards left, then tap <b>Score this round</b>.</li></ol>
  <h3>Scoring: lowest total wins</h3>
  <ul><li>One point for each card left. The drawn card’s number sets the multiplier: ×2 from that many cards left, ×3 from 3 more. J, Q and K count as 10, A as 1.</li>
@@ -95,12 +102,15 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <li>撳 <b>玩家</b>，跟出牌次序輸入名。</li>
  <li>撳 <b>開鏡頭</b>，再允許使用相機。</li>
  <li>教佢認你副牌，每次一種花色：由 A、2、3 … J、Q、K 順序排開，牌同牌之間留啲空位。搵到 13 張，而且畫面上嘅標示啱晒，就撳 <b>儲存</b>。</li>
+ <li>可以撳 <b>分享分數</b>，再撳 <b>開始分享</b>，將連結傳畀朋友，或者讀個枱號出嚟。其他電話就會即時見到分數、出牌同警告。</li>
  <li>喺畫面上面，跟出牌次序撳每位玩家放牌嘅位置。之後唔好再郁部電話。</li></ol>
  <h3>每一局</h3>
  <ol><li>洗牌之後抽一張牌，畀鏡頭影到。</li>
  <li>大家記住張牌。將佢放返入副牌，每人派 13 張，然後撳 <b>收起張牌，開始打牌</b>。想再睇，撳 <b>再睇一次</b>，再揀邊個加 10 分。</li>
+ <li>第一局由有 3♦ 嗰位先出，而且一定要出 3♦。之後每局由上局贏家先出，出乜都得。</li>
  <li>出牌時，將啲牌打開並排放喺自己前面，唔好掂到或者疊住。每次等大約 2 秒，等佢出現喺紀錄度。</li>
  <li>認錯咗？撳嗰一手牌就可以改，或者撳 <b>加一手牌</b>。黃色框即係認唔到嗰張牌。</li>
+ <li>有張牌超出畫面少少，就會出警告：將成張牌移返入畫面。如果張牌完全喺畫面外面，鏡頭係唔會知嘅，所以要睇住每手牌有冇出現喺紀錄度。</li>
  <li>有人出晒牌之後，核對每人剩低幾多張，再撳 <b>計呢局分</b>。</li></ol>
  <h3>計分：總分最低嗰個贏</h3>
  <ul><li>每剩一張牌計 1 分。抽中張牌嘅數字決定倍數：剩牌數目去到嗰個數就 ×2，再多 3 張就 ×3。J、Q、K 當 10，A 當 1。</li>
@@ -114,8 +124,8 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
 </details>
 <div class="acts"><button class="go" id="helpClose">Close <span lang="zh-HK">關閉</span></button></div></dialog>
 
-<script src="card-vision.js?v=2"></script>
-<script src="track.js?v=2"></script>
+<script src="card-vision.js?v=3"></script>
+<script src="track.js?v=3"></script>
 <script>
 {
 const $ = id => document.getElementById(id), KEY = 'big2-tracker-v1', WIDE = 960;
@@ -126,12 +136,16 @@ const LINE = [11, 12, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // A, 2, 3 ... K
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), chip = c => `<span class="c ${su(c) % 2 ? '' : 'r'}">${cardName(c)}\uFE0E</span>`;
 const btn = (a, text, cls = '', off = false) => `<button data-a="${a}" class="${cls}" ${off ? 'disabled' : ''}>${text}</button>`;
 const newMatch = (mode, names, seats) => ({ mode, names, seats, totals: [0, 0, 0, 0], rounds: [], stage: 'draw', special: null, plays: [], held: null, looks: [0, 0, 0, 0], look: '' }); // look: '', 'who' (asking who pays) or 'show'
+const net = { code: '', peer: null, conn: null, conns: new Set(), heard: 0, dialled: 0, timer: 0, lib: null, note: null, warn: null, told: 'null', last: '', copied: false };
 let S = newMatch('200', ['Player 1', 'Player 2', 'Player 3', 'Player 4'], []);
-let deck = Array(52).fill(null), suit = 3, found = [], stream = null, edit = null, paused = false, msg = '', cache = [], watcher = new Watcher(), timer = 0, still = null, spots = [], unclear = 0;
+let deck = Array(52).fill(null), suit = 3, found = [], stream = null, edit = null, paused = false, msg = '', cache = [], watcher = new Watcher(), timer = 0, still = null, spots = [], unclear = 0, cutFor = 0, ignore = [], ignoreUntil = 0;
 
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const cleanCode = t => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+const guest = window.claude ? '' : cleanCode(new URLSearchParams(location.search).get('watch')); // this page only follows another device's scores
+const save = () => { if (guest) return; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const learned = () => deck.filter(Boolean).length, known = s => LINE.every(r => deck[r * 4 + s]);
-const state = () => replay(S.plays, S.special), scores = r => tally(r.counts, r.special, r.held, r.lateBy, r.hell).map((x, i) => { const peek = 10 * (r.looks?.[i] || 0); return { ...x, peek, total: x.total + peek }; });
+const starter = () => S.rounds.length ? S.rounds.at(-1).counts.indexOf(0) : null; // last round's winner starts; 3♦ starts the first round
+const state = () => replay(S.plays, S.special, starter()), scores = r => tally(r.counts, r.special, r.held, r.lateBy, r.hell).map((x, i) => { const peek = 10 * (r.looks?.[i] || 0); return { ...x, peek, total: x.total + peek }; });
 const ended = () => S.mode === '10' ? S.rounds.length >= 10 : Math.max(...S.totals) >= 200;
 const working = (x, hell) => { const all = [x.cards, x.hold && 20, hell && x.pen].filter((n, i) => !i || n); return (all.length > 1 && x.mult > 1 ? `(${all.join(' + ')})` : all.join(' + ')) + (x.mult > 1 ? ` × ${x.mult}` : '') + (x.pen && !hell ? ' + 20' : '') + (x.peek ? ` + ${x.peek}${L(' for looking', '（睇牌）')}` : '') + (x.late ? ' − 10' : ''); };
 const xy = (x, y) => `<span class="xy">X${String(x).padStart(2, 0)} Y${y}</span>`; // cards left, place
@@ -151,7 +165,11 @@ function holder(st) {
   return can.length === 1 ? can[0] : S.held !== null && st.left[S.held] > 0 ? S.held : null;
 }
 
+const starts = () => S.plays.length ? '' : `<p><b>${starter() === null ? L('Whoever has 3♦ starts and must play it.', '邊個有 3♦ 就先出，而且一定要出 3♦。') : L(`${esc(S.names[starter()])} won the last round and starts, with any play.`, `${esc(S.names[starter()])} 上局贏咗，今局先出，出乜都得。`)}</b></p>`;
+const playList = st => `${starts()}<ol>${S.plays.map((p, i) => `<li><button data-a="edit${i}" ${guest ? 'disabled' : ''}><b>${esc(S.names[p.who])}</b><span>${p.cards.map(chip).join('')}</span>${st.notes[i] ? `<small>${L('Check: ', '請檢查：')}${esc(L(...st.notes[i]))}</small>` : ''}</button></li>`).reverse().join('')}</ol>`;
+const guestPlay = () => { const st = state(); return `${st.out >= 0 ? hero(S.special) + `<p><b>${L('Someone is out of cards. The round is about to be scored.', '有人出晒牌，準備計分。')}</b></p>` : `<div><h2>${L('The drawn card is hidden', '抽中嘅牌已經收起')}</h2></div>`}${playList(st)}`; };
 const VIEW = {
+  wait: () => '',
   learn: () => `<div>${L(`<h2>Teach it your deck</h2><p>Lay all 13 ${SUITNAME[suit]} face up in rows, <b>A, 2, 3 … J, Q, K</b>, left to right as seen on this screen. Leave a gap between cards and avoid lamp glare.</p>`, `<h2>教佢認牌</h2><p>將 13 張${SUITNAME[suit]}打開排成幾行，次序係 <b>A、2、3 … J、Q、K</b>，以畫面睇到嘅由左至右為準。牌同牌之間留啲空位，避開燈光反射。</p>`)}</div>
    <div class="acts">${SUITS.map(s => btn('suit' + s, `${SUIT[s]}\uFE0E ${known(s) ? L('done', '搞掂') : L('to do', '未教')}`, s === suit ? 'on' : '')).join('')}</div>
    ${btn('learn', L(`Save these ${SUITNAME[suit]}`, `儲存呢 13 張${SUITNAME[suit]}`), 'go wide')}<p class="soft">${L('Check that each label on the picture matches its card before saving.', '儲存之前，睇清楚畫面上每個標示啱唔啱嗰張牌。')}</p>
@@ -160,7 +178,7 @@ const VIEW = {
    <div class="acts">${btn('reseat', L('Start again', '重新標記'), '', !S.seats.length)}${btn('seated', L('Seats are right', '座位啱晒'), 'go', S.seats.length < 4)}</div>`,
   draw: () => S.special === null ? `<div>${L(`<h2>Round ${S.rounds.length + 1}</h2><p>Lay the drawn card face up on the table and hold still for a second.</p>`, `<h2>第 ${S.rounds.length + 1} 局</h2><p>將抽中嘅牌打開放喺枱面，等一秒唔好郁。</p>`)}</div>${btn('pick', L('Choose it by hand', '自己揀牌'), 'wide')}`
    : `${hero(S.special)}<p>${L('Remember it: it is hidden once play starts, and looking again costs 10 points. Put it back in the deck, deal, and clear the table of face-up cards.', '記住佢：開始打牌就會收起，想再睇要加 10 分。將張牌放返入副牌再派牌，枱面唔好留低打開咗嘅牌。')}</p>${btn('play', L('Hide it and start play', '收起張牌，開始打牌'), 'go wide')}${btn('pick', L('Wrong card? Change it', '認錯牌？撳呢度改'), 'wide')}`,
-  play: () => { const st = state(), bad = problem(st), ask = st.playedBy === null && st.out >= 0 && holder(st) === null || S.held !== null && st.playedBy === null;
+  play: () => { if (guest) return guestPlay(); const st = state(), bad = problem(st), ask = st.playedBy === null && st.out >= 0 && holder(st) === null || S.held !== null && st.playedBy === null;
    const where = st.playedBy === null ? L('Not played yet.', '抽中嗰張牌未出。') : L(`Played by ${esc(S.names[st.playedBy])}${st.late ? ', late (−10)' : ', early'}.`, `${esc(S.names[st.playedBy])} 已經出咗${st.late ? '，夠遲（−10）' : '，太早，冇得減分'}。`);
    const over = st.out >= 0, hidden = S.look === 'who' ? `<div><h2>${L('Who wants to look?', '邊個想睇？')}</h2><p>${L('That player takes +10. Everyone else, look away.', '嗰位玩家加 10 分，其他人唔好望。')}</p></div><div class="acts">${S.names.map((n, i) => btn('pay' + i, esc(n))).join('')}${btn('hide', L('Cancel', '取消'))}</div>`
     : `<div><h2>${L('The drawn card is hidden', '抽中嘅牌已經收起')}</h2></div>${btn('ask', L('Look again: +10', '再睇一次：+10 分'), 'wide')}`;
@@ -169,7 +187,7 @@ const VIEW = {
    ${st.out >= 0 && bad ? `<p class="warn">${esc(bad)}</p>` : ''}${st.out >= 0 ? btn('score', L('Score this round', '計呢局分'), 'go wide', !!bad) : ''}
    <div class="acts">${btn('add', L('Add a play', '加一手牌'))}${btn('pause', paused ? L('Resume watching', '繼續睇牌') : L('Pause watching', '暫停睇牌'))}</div>
    <p class="soft">${S.plays.length ? L('Latest first. Tap a play to correct it.', '最新嗰手排最先。撳一手牌就可以改。') : L('Lay each card side by side with a gap, in front of you.', '出牌時將啲牌並排放喺自己前面，中間留空位。')}</p>
-   <ol>${S.plays.map((p, i) => `<li><button data-a="edit${i}"><b>${esc(S.names[p.who])}</b><span>${p.cards.map(chip).join('')}</span>${st.notes[i] ? `<small>${L('Check: ', '請檢查：')}${esc(L(...st.notes[i]))}</small>` : ''}</button></li>`).reverse().join('')}</ol>`; },
+   ${playList(st)}`; },
   done: () => { const r = S.rounds.at(-1), best = Math.min(...S.totals), win = S.names.filter((_, i) => S.totals[i] === best), end = ended();
    return `<div><h2>${end ? L(`${win.map(esc).join(' and ')} ${win.length > 1 ? 'share the win' : 'wins'}`, `${win.map(esc).join('、')} ${win.length > 1 ? '並列第一' : '贏咗'}`) : L(`Round ${S.rounds.length} scored`, `第 ${S.rounds.length} 局計完分`)}</h2><p>${L(`${chip(r.special)} was drawn: ${ORD[targetOf(r.special)]} place took +20.`, `抽中 ${chip(r.special)}：${ORD[targetOf(r.special)]}加 20 分。`)}</p></div>
    <table><thead><tr>${L('<th>Player</th><th>Working</th><th>Round</th><th>Total</th>', '<th>玩家</th><th>計法</th><th>今局</th><th>總分</th>')}</tr></thead><tbody>${scores(r).map((x, i) => [x, i]).sort((a, b) => a[0].pos - b[0].pos).map(([x, i]) => `<tr><td><b>${esc(S.names[i])}</b><small>${ORD[x.pos]}${L(`, ${x.cards} left`, `，剩 ${x.cards} 張`)}</small></td><td>${working(x, r.hell)}</td><td>${x.total}</td><td><b>${S.totals[i]}</b></td></tr>`).join('')}</tbody></table>
@@ -179,17 +197,25 @@ function draw() {
   save(); document.body.classList.toggle('hell', !!S.hell);
   const st = S.stage === 'play' ? state() : null, left = st?.left.map(n => Math.max(0, n)), pos = st && places(left);
   $('board').innerHTML = S.names.map((n, i) => `<div><span>${esc(n)}</span><b>${S.totals[i]}</b>${st && S.looks[i] ? `<span>+${10 * S.looks[i]}${L(' for looking', '（睇牌）')}</span>` : ''}${st ? `<span>${L(`${left[i]} left`, `剩 ${left[i]} 張`)}</span>${xy(left[i], pos[i])}` : ''}</div>`).join('');
-  $('stage').innerHTML = VIEW[S.stage](); say();
+  $('stage').innerHTML = guest && ['learn', 'seats'].includes(S.stage) ? `<h2>${L('The tracker is being set up', '記分嗰部機設定緊')}</h2>` : VIEW[S.stage]();
+  if (guest) for (const b of $('stage').querySelectorAll('[data-a]')) if (!b.closest('ol')) b.remove();
+  say(); cast();
 }
+/** What the players must fix on the table now, as [English, Cantonese], or null. */
+const trouble = () => !stream || S.stage === 'play' && paused ? null
+  : cutFor > 8 ? ['A card is partly outside the camera picture and is not counted. Move it fully into view.', '有張牌超出咗鏡頭範圍，未計到。請將成張牌移返入畫面。']
+  : S.stage === 'play' && unclear > 10 ? ['Can’t read the card in yellow. Straighten it or move it out of the glare, or tap its play to add it.', '認唔到黃色框嗰張牌。擺正佢或者避開反光，又或者撳返嗰手牌加入去。'] : null;
 function say() {
-  let t = msg && L(...msg);
+  const bad = guest ? net.warn : trouble(), key = JSON.stringify(bad); if (!guest && key !== net.told) { net.told = key; cast(); }
+  $('say').classList.toggle('alert', !!bad);
+  let t = guest ? guestSay() : bad ? L(...bad) + (S.stage === 'learn' ? L(` (${found.length} of 13 found)`, `（搵到 ${found.length}／13 張）`) : '') : msg && L(...msg);
   if (!t && !stream) t = L('The camera is off.', '鏡頭未開。');
   else if (!t && S.stage === 'learn') t = L(`${found.length} of 13 cards found.`, `搵到 ${found.length} 張，要有 13 張。`);
-  else if (!t && S.stage === 'play') t = paused ? L('Watching is paused.', '已經暫停睇牌。') : unclear > 10 ? L('Can’t read the card in yellow. Straighten it or move it out of the glare, or tap its play to add it.', '認唔到黃色框嗰張牌。擺正佢或者避開反光，又或者撳返嗰手牌加入去。') : L('Watching the table.', '睇緊枱面。');
+  else if (!t && S.stage === 'play') t = paused ? L('Watching is paused.', '已經暫停睇牌。') : L('Watching the table.', '睇緊枱面。');
   if ($('say').textContent !== t) $('say').textContent = t;
   const b = $('stage').querySelector('[data-a=learn]'); if (b) b.disabled = found.length !== 13;
 }
-function go(stage) { S.stage = stage; msg = ''; found = []; cache = []; spots = []; watcher.reset(); draw(); }
+function go(stage) { S.stage = stage; msg = ''; found = []; cache = []; spots = []; cutFor = unclear = 0; ignore = []; ignoreUntil = stage === 'play' ? performance.now() + 2000 : 0; watcher.reset(); draw(); }
 const resume = () => go(learned() < 52 && !S.byHand ? 'learn' : S.seats.length < 4 && !S.byHand ? 'seats' : S.back || 'draw');
 
 // ---- camera
@@ -230,9 +256,13 @@ function look(v, t) {
   if (!watching) return overlay([]);
   wctx.drawImage(v, 0, 0, W, H);
   const img = wctx.getImageData(0, 0, W, H); let cards = findCards(img);
+  // pale things already at the edge when play starts (paper, a sleeve) are not cards
+  const near = (a, b) => Math.hypot(a.x - b.x, a.y - b.y) < Math.sqrt(a.area) * .5; let cut = cards.cut;
+  if (t < ignoreUntil) ignore.push(...cut.filter(c => !ignore.some(o => near(c, o))));
+  cut = cut.filter(c => !ignore.some(o => near(c, o))).map(c => ({ ...c, ok: false, label: L('OUT', '出界') })); cutFor = cut.length ? Math.min(cutFor + 1, 12) : Math.max(0, cutFor - 1);
   if (S.stage === 'learn') {
     found = readingOrder(cards); still = img; say();
-    return overlay(found.map((c, i) => ({ ...c, label: i < 13 ? RANK[LINE[i]] : '?', ok: found.length === 13 })));
+    return overlay([...found.map((c, i) => ({ ...c, label: i < 13 ? RANK[LINE[i]] : '?', ok: found.length === 13 })), ...cut]);
   }
   const gone = new Set(S.stage === 'play' ? S.plays.flatMap(p => p.cards) : []), next = [];
   cards = cards.slice(0, 30).map(c => {
@@ -241,17 +271,17 @@ function look(v, t) {
     if (r.ok) next.push({ id: r.id, ok: true, x: c.x, y: c.y, t: old ? old.t : t });
     return { ...c, size, id: r.id, ok: r.ok, weight: r.ok ? 1 : r.score > .62 && r.sure > .1 ? .35 : 0, label: r.ok ? cardName(r.id) : '?' };
   });
-  cache = next; overlay(cards);
+  cache = next; overlay([...cards, ...cut]);
   const hit = watcher.feed(cards.filter(c => c.weight), t, gone, cards.filter(c => !c.ok && !gone.has(c.id)));
   // an unread card that stays on the table must not go unnoticed: it would make the count wrong
   unclear = cards.some(c => !c.ok && !gone.has(c.id)) ? Math.min(unclear + 1, 20) : Math.max(0, unclear - .5); say(); // slow to fade: glare makes a card flicker in and out
   if (!hit) return;
   if (S.stage === 'draw') { if (hit.cards.length === 1) S.special = hit.cards[0]; else msg = ['Show only the drawn card.', '枱面淨係放抽中嗰張牌。']; }
-  else if (completes(S.plays, spots, hit, S.special)) {
+  else if (completes(S.plays, spots, hit, S.special, starter())) {
     const p = S.plays.at(-1); p.cards = [...p.cards, ...hit.cards].sort((a, b) => a - b); spots.push(...hit.spots);
   } else {
     spots = hit.spots; const seats = S.seats.map(s => ({ x: s.x * W, y: s.y * H }));
-    S.plays.push({ who: seats.length === 4 ? whoPlayed(S.plays, hit.cards, hit.x, hit.y, seats, S.special) : 0, cards: hit.cards });
+    S.plays.push({ who: seats.length === 4 ? whoPlayed(S.plays, hit.cards, hit.x, hit.y, seats, S.special, starter()) : 0, cards: hit.cards });
   }
   draw();
 }
@@ -325,7 +355,8 @@ $('stage').onclick = e => {
   if (a === 'next') { if (ended()) S = { ...newMatch(S.mode, S.names, S.seats), byHand: S.byHand, hell: S.hell }; S.special = null; S.plays = []; S.held = null; S.back = 'draw'; return go('draw'); }
   draw();
 };
-$('o').onclick = e => { if (S.stage !== 'seats' || S.seats.length > 3) return; const r = $('o').getBoundingClientRect(); S.seats.push({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); draw(); overlay([]); };
+$('o').onclick = e => { if (S.stage !== 'seats' || S.seats.length > 3) return; const r = $('o').getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height; S.seats.push({ x, y });
+  msg = Math.min(x, 1 - x) < .1 || Math.min(y, 1 - y) < .15 ? ['That seat is close to the edge of the picture. Cards there may fall outside: raise the phone, or tap Start again and mark it further in.', '呢個座位太貼近畫面邊，啲牌可能會出界。將電話擺高啲，或者撳「重新標記」再標入啲。'] : ''; draw(); overlay([]); };
 $('camBtn').onclick = startCamera; $('stopBtn').onclick = stopCamera;
 $('helpBtn').onclick = () => { document.querySelectorAll('#help details')[yue ? 1 : 0].open = true; $('help').showModal(); }; $('helpClose').onclick = () => $('help').close();
 $('learnBtn').onclick = () => go('learn');
@@ -337,21 +368,89 @@ const showMode = () => { for (const b of document.querySelectorAll('[data-hell]'
 $('setup').onclick = e => { const h = e.target.closest('[data-hell]'); if (h) { S.hell = h.dataset.hell === '1'; showMode(); return draw(); }
   const m = e.target.dataset.new; if (m) { S = { ...newMatch(m, names(), S.seats), byHand: S.byHand, hell: S.hell }; $('setup').close(); resume(); } };
 
+// ---- live scores on other devices. This page sends its state to every page that follows its code; followers only listen.
+const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', HASH = 'sha256-rV2IcNHjiZFPnLqNNb4xPEMnxp7goiHkgum/diETb+U=', LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const store = (k, v) => { try { return v === undefined ? localStorage.getItem(KEY + k) : v === null ? localStorage.removeItem(KEY + k) : localStorage.setItem(KEY + k, v); } catch { return null; } };
+function packet() { // the hidden card stays on this device until the round is over
+  const { mode, names, totals, rounds, stage, plays, looks, hell, special } = S;
+  return { mode, names, totals, rounds, stage, plays, looks, hell, special: stage === 'play' && state().out < 0 ? null : special, warn: trouble() };
+}
+function cast() { if (net.code && !guest) { const p = packet(); for (const c of net.conns) if (c.open) c.send(p); } }
+/** Only known fields, as plain numbers and short texts: they come from someone else's page. */
+function clean(o) {
+  const four = f => [0, 1, 2, 3].map(f), list = (a, n) => Array.isArray(a) ? a.slice(0, n) : [], int = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+n) || 0));
+  const rounds = list(o.rounds, 500).map(r => ({ special: int(r.special, 0, 51), counts: four(i => int(r.counts?.[i], 0, 13)), held: int(r.held, -1, 3), lateBy: int(r.lateBy, -1, 3), hell: !!r.hell, looks: four(i => int(r.looks?.[i], 0, 99)) }));
+  return { ...newMatch(o.mode === '10' ? '10' : '200', four(i => String(o.names?.[i] ?? '').slice(0, 12)), []), totals: four(i => int(o.totals?.[i], -9999, 9999)), rounds, hell: !!o.hell, looks: four(i => int(o.looks?.[i], 0, 99)),
+    stage: ['learn', 'seats', 'draw', 'play'].includes(o.stage) || o.stage === 'done' && rounds.length ? o.stage : 'wait', special: o.special == null ? null : int(o.special, 0, 51),
+    plays: list(o.plays, 60).map(p => ({ who: int(p.who, 0, 3), cards: list(p.cards, 5).map(c => int(c, 0, 51)) })) };
+}
+function hear(o) {
+  net.heard = Date.now(); net.note = null; const key = JSON.stringify(o); if (key === net.last) return say();
+  try { const s = clean(o); net.warn = Array.isArray(o.warn) ? o.warn.slice(0, 2).map(x => String(x).slice(0, 300)) : null; S = s; net.last = key; draw(); } catch (e) { console.error(e); }
+}
+const live = () => Date.now() - net.heard < 10000;
+const guestSay = () => net.note ? L(...net.note) : !net.heard ? L(`Connecting to ${guest}…`, `連線緊，枱號 ${guest}…`) : !live() ? L('Connection lost. These scores may be old. Trying again…', '斷咗線，分數可能唔係最新。再試緊…') : net.warn ? L(...net.warn) : L(`Live from table ${guest}.`, `枱號 ${guest}，即時更新。`);
+function dial() { net.dialled = Date.now(); net.conn?.close(); const c = net.conn = net.peer.connect('big2-tracker-' + net.code, { serialization: 'json', reliable: true }); c?.on('data', o => { if (c === net.conn && o && typeof o === 'object') hear(o); }); }
+function makePeer() {
+  const p = net.peer = guest ? new Peer() : new Peer('big2-tracker-' + net.code);
+  p.on('open', () => { if (p !== net.peer) return; net.note = null; guest ? dial() : shareDraw(); });
+  p.on('connection', c => { if (guest || p !== net.peer || net.conns.size > 11) return c.close();
+    net.conns.add(c); const gone = () => { net.conns.delete(c); shareDraw(); }; c.on('open', () => { c.send(packet()); shareDraw(); }); c.on('close', gone); c.on('error', gone); });
+  p.on('error', e => { if (p !== net.peer || e.type === 'unavailable-id') return; // that one: this page just reloaded and the service still holds its old place
+    net.note = e.type === 'peer-unavailable' ? [`Table ${net.code} was not found. Check the code. Still trying…`, `搵唔到枱號 ${net.code}。睇清楚枱號。仲試緊…`] : ['No connection. Trying again…', '連唔到線，再試緊…']; if (guest) say(); else shareDraw(); });
+}
+async function beat() { // every 3 seconds: resend, and repair whatever is broken
+  if (!window.Peer) {
+    net.lib ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = PEERJS; s.integrity = HASH; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = no; document.head.append(s); });
+    try { await net.lib; } catch { net.lib = null; net.note = ['No connection. Trying again…', '連唔到線，再試緊…']; }
+    if (!window.Peer || !net.code) return guest ? say() : shareDraw();
+  }
+  if (!net.peer || net.peer.destroyed) makePeer();
+  else if (net.peer.disconnected) net.peer.reconnect();
+  else if (guest && net.peer.open && Date.now() - Math.max(net.heard, net.dialled) > 9000) dial();
+  guest ? say() : cast();
+}
+function online(code) { net.code = code; if (!guest) store('-code', code); clearInterval(net.timer); net.timer = setInterval(beat, 3000); beat(); shareDraw(); }
+function offline() { clearInterval(net.timer); net.code = ''; net.conns.clear(); net.peer?.destroy(); net.peer = net.note = null; store('-code', null); shareDraw(); }
+addEventListener('pagehide', () => net.peer?.destroy());
+function shareDraw() {
+  const on = net.code && !guest, ready = net.peer?.open, n = [...net.conns].filter(c => c.open).length;
+  if (!guest) $('shareBtn').textContent = on ? L(`Sharing: ${n}`, `分享緊：${n}`) : L('Share scores', '分享分數');
+  $('shareSay').innerHTML = !on ? L('Everyone can follow the scores and plays on their own phone. This device keeps the camera.', '每個人都可以喺自己部電話睇住分數同出牌。呢部機繼續負責鏡頭。')
+    : `<span class="code">${net.code}</span><br>${net.note ? L(...net.note) : !ready ? L('Connecting…', '連線緊…') : L(`${n} device${n === 1 ? '' : 's'} following. Keep this page open.`, `有 ${n} 部機睇緊。唔好閂呢頁。`)}`;
+  $('shareActs').innerHTML = on ? `<button class="go" data-s="link">${net.copied ? L('Link copied', '已複製連結') : L('Send the link', '傳送連結')}</button><button data-s="stop">${L('Stop sharing', '停止分享')}</button>` : `<button class="go" data-s="start">${L('Start sharing', '開始分享')}</button>`;
+  $('watchBox').hidden = !!on;
+}
+$('shareBtn').onclick = () => { if (guest) return location.assign(location.pathname); net.copied = false; shareDraw(); $('share').showModal(); };
+$('shareClose').onclick = () => $('share').close();
+$('shareActs').onclick = async e => {
+  const a = e.target.dataset.s; if (a === 'start') online([...crypto.getRandomValues(new Uint8Array(6))].map(x => LETTERS[x & 31]).join('')); if (a === 'stop') offline(); if (a !== 'link') return;
+  const url = `${location.origin}${location.pathname}?watch=${net.code}`;
+  if (navigator.share) return navigator.share({ title: L('Big Two scores', '鋤大弟分數'), url }).catch(() => {});
+  try { await navigator.clipboard.writeText(url); net.copied = true; shareDraw(); } catch { prompt(L('Copy this link', '複製呢條連結'), url); }
+};
+$('watchGo').onclick = () => { const c = cleanCode($('watchCode').value); if (c.length === 6) location.search = '?watch=' + c; else $('watchCode').focus(); };
+$('watchCode').onkeydown = e => { if (e.key === 'Enter') $('watchGo').click(); };
+
 function setLang(zh) {
   yue = zh; document.documentElement.lang = L('en', 'zh-HK'); $('langBtn').textContent = L('廣東話', 'English'); $('langBtn').lang = L('zh-HK', 'en');
   ORD = L(['', '1st', '2nd', '3rd', '4th'], ['', '第一名', '第二名', '第三名', '第四名']); SUITNAME = L(EN, ZH);
   MODE = L(['', 'Don’t win', 'Win or fall back', 'Avoid the middle', 'Don’t be last'], ['', '唔好贏', '要贏就贏，唔係就退', '避開中間', '唔好包尾']);
   for (const e of document.querySelectorAll('[data-yue]')) { e.dataset.en ??= e.textContent; e.textContent = L(e.dataset.en, e.dataset.yue); }
+  shareDraw(); if (guest) $('shareBtn').textContent = L('Stop following', '停止睇分數');
 }
 $('langBtn').onclick = () => { setLang(!yue); try { localStorage.setItem(KEY + '-lang', L('en', 'yue')); } catch {} S.names = S.names.map(n => n.replace(/^(Player|玩家) ([1-4])$/, L('Player', '玩家') + ' $2')); draw(); };
 
 function start(d) {
   let pref = null; try { pref = localStorage.getItem(KEY + '-lang'); } catch {}
   setLang(pref ? pref === 'yue' : /^(yue|zh-(hant-)?(hk|mo))/i.test(navigator.language)); S.names = [1, 2, 3, 4].map(i => L('Player ', '玩家 ') + i);
+  if (guest) { document.body.classList.add('watch'); S.stage = 'wait'; draw(); return online(guest); }
+  $('shareBtn').hidden = !!window.claude; // no direct connections inside Claude
   let old = d?.plays ? d : null;
   if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
   try { const k = JSON.parse(localStorage.getItem(KEY + '-deck')); if (k?.length === 52) deck = k.map(x => x && unpack(x)); } catch {}
   if (old?.plays) { S = JSON.parse(JSON.stringify(old)); S.looks ??= [0, 0, 0, 0]; S.look ??= ''; draw(); } else { resume(); $('setBtn').click(); }
+  const code = !window.claude && cleanCode(store('-code')); if (code) online(code);
 }
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => S);
