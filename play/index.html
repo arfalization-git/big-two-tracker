@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Big Two position control</title>
+<meta name="claude:search" content="A playable Big Two (Deuces, Choh Dai Di) card game against three computer players or online with friends in a live room, in English or Cantonese. Each round a random card sets which finishing position is penalised and when scores double or triple; the lowest total wins, with an optional harsher Hell mode. Dark line-art look with outlined cards and coordinate tags, running scores and a scoring breakdown after every round.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#081114;--pane:#0c191dee;--card:#0d1b1f;--ink:#e6fbfa;--soft:#93b9bd;--dim:#2f5158;--line:#4df0dc;--on:#04211e;--red:#ff7468;--warn:#ffd36b;--grid:#4df0dc12;--mono:"JetBrains Mono",ui-monospace,Consolas,monospace;--font:"Chakra Petch",system-ui,sans-serif}
+body.hell{--bg:#140506;--pane:#210a0cee;--card:#1f0a0c;--ink:#fff0ed;--soft:#dba59d;--dim:#6b2a28;--line:#ff5f4c;--on:#240402;--grid:#ff5f4c14}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:linear-gradient(var(--grid) 1px,#0000 1px) 0 0/40px 40px,linear-gradient(90deg,var(--grid) 1px,#0000 1px) 0 0/40px 40px,var(--bg);color:var(--ink);font:500 16px/1.45 var(--font);overflow-x:clip}
+main{min-height:100%;max-width:1040px;margin:auto;padding:12px 16px 20px;display:grid;grid-template-rows:auto auto 1fr auto;gap:14px}
+h1,h2,.big{font-family:var(--font);font-weight:700;line-height:1.05;margin:0}
+h1{font-size:24px}h2{font-size:30px}p{margin:0}
+header{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+header p{margin-right:auto;color:var(--soft)}
+button{font:700 16px var(--font);min-height:44px;padding:0 18px;border:1px solid var(--dim);border-radius:2px;background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--line)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+.go,button[data-hell][aria-pressed=true]{background:var(--line);border-color:var(--line);color:var(--on)}
+.foe,.me,dialog{position:relative;border:1px solid var(--dim);background:var(--pane)}
+.foe::before,.me::before{content:"";position:absolute;inset:-1px;border:2px solid var(--line);pointer-events:none;--k:linear-gradient(#000,#000);-webkit-mask:var(--k) 0 0/12px 12px no-repeat,var(--k) 100% 0/12px 12px no-repeat,var(--k) 0 100%/12px 12px no-repeat,var(--k) 100% 100%/12px 12px no-repeat;mask:var(--k) 0 0/12px 12px no-repeat,var(--k) 100% 0/12px 12px no-repeat,var(--k) 0 100%/12px 12px no-repeat,var(--k) 100% 100%/12px 12px no-repeat}
+.foe::before,.me::before{border-color:var(--dim)}.turn::before{border-color:var(--line)}
+.turn{border-color:var(--line)}
+.xy{display:inline-block;font:500 13px/1.2 var(--mono);color:var(--line);white-space:nowrap}
+#foes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.foe{padding:10px 12px}
+.foe b{font-size:18px}.foe small,.me small{font-size:14px;color:var(--soft)}
+.row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px;align-items:baseline}
+.backs{display:flex;height:34px;margin:6px 0}
+.backs i{flex:none;width:22px;height:32px;margin-right:-14px;border-radius:2px;border:1px solid var(--soft);background:linear-gradient(135deg,#0000 47%,var(--dim) 47% 53%,#0000 53%),var(--card)}
+.last{min-height:22px;font-size:15px;font-weight:700}
+#table{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:center}
+#drawn{display:flex;gap:16px;align-items:center}
+#drawn ul{margin:6px 0 0;padding:0;list-style:none;font-size:15px}
+.aim{position:relative;flex:none;padding:12px 16px;text-align:center}
+.aim::before,.aim::after{content:"";position:absolute;background:var(--line)}
+.aim::before{left:0;right:0;top:calc(50% - 10px);height:1px}.aim::after{top:0;bottom:30px;left:50%;width:1px}
+.aim .card{z-index:1;border-color:var(--line)}.aim .xy{margin-top:8px}
+#pile{min-height:170px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}
+#pile div{display:flex;gap:6px;justify-content:center}
+.card{position:relative;display:block;width:var(--w,64px);aspect-ratio:5/7;flex:none;padding:0;border:1px solid var(--soft);border-radius:4px;background:var(--card);color:var(--ink);text-align:left;font-weight:700;min-height:0}
+.card.r{color:var(--red)}
+.card span{position:absolute;left:8%;top:5%;font-size:calc(var(--w,64px)*.3);line-height:1;text-align:center}
+.card em{position:absolute;right:8%;bottom:4%;font:calc(var(--w,64px)*.6)/1 Georgia,serif;-webkit-text-stroke:1.3px currentColor;-webkit-text-fill-color:transparent}
+.me{padding:12px 14px}
+#say{min-height:46px;font-weight:700;margin:4px 0 0}
+#hand{display:flex;padding:18px 0 12px;--w:84px}
+.slot{flex:0 1 calc(var(--w) + 4px);height:calc(var(--w)*1.4)}
+.slot:last-child{flex-shrink:0}
+#hand .card{transition:transform .12s}
+#hand .card[aria-pressed=true]{transform:translateY(-16px);border-color:var(--line);box-shadow:0 0 0 2px var(--line)}
+.hot::after{content:"";position:absolute;inset:3px;border:1px dashed var(--warn);pointer-events:none}
+.acts{display:flex;flex-wrap:wrap;gap:10px}.acts .go{flex:1 1 140px}
+dialog{padding:22px;width:min(620px,calc(100vw - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);border-color:var(--line)}
+dialog::backdrop{background:#000b}
+dialog h2{margin-bottom:10px}dialog p,dialog ul{margin:0 0 12px}dialog ul{padding-left:20px}
+[data-hell]{margin-bottom:12px}
+label{font-weight:700;display:block}
+input{font:500 16px var(--font);width:100%;min-height:44px;padding:0 12px;margin:4px 0 14px;border:1px solid var(--soft);border-radius:2px;background:var(--card);color:var(--ink)}
+.fine{font-size:14px;margin:16px 0 0!important}
+#tables{list-style:none;padding:0}#tables li{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--dim);min-height:44px}
+table{width:100%;border-collapse:collapse;margin:0 0 16px}
+th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--dim);vertical-align:top}
+th{font-size:14px;color:var(--soft)}td small{display:block;font-size:14px;color:var(--soft)}
+td:nth-child(n+3),th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+td:last-child{font-weight:700}
+@media(max-width:640px){
+ main{padding:10px 16px 16px;gap:10px}#foes{gap:8px}.foe{padding:8px}.foe b{font-size:16px;line-height:1.3}
+ .backs i{width:16px;height:26px;margin-right:-11px}.backs{height:28px}
+ #table{grid-template-columns:minmax(0,1fr);gap:8px}#pile{min-height:130px}#drawn .card{--w:52px}h2{font-size:25px}
+ .aim{padding:6px 10px}.aim .xy{margin-top:5px}
+ #pile .card{--w:52px}
+ #hand{flex-wrap:wrap;gap:8px 4px;--w:calc((100vw - 86px)/7)}.slot,.slot:last-child{flex:none;width:var(--w)}
+ #hand .card[aria-pressed=true]{transform:translateY(-6px)}
+ h1{font-size:20px}header{gap:8px}h1{margin-right:auto}header p{order:8;flex:1 1 60%;font-size:14px;line-height:1.2}header button{padding:0 10px;font-size:14px}#langBtn{order:9;min-height:44px}
+ #hand{padding:8px 0 10px}#say{min-height:44px;margin:0;line-height:1.35;font-size:15px}.me{padding:10px 14px}
+ .me .acts{gap:6px;flex-wrap:nowrap}.me .acts button{padding:0 9px;font-size:14px;flex:1 1 auto}#pile{min-height:108px;gap:6px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+ <header><h1 data-yue="鋤大弟">Big Two</h1><p id="info"></p><button id="rulesBtn" data-yue="玩法">Rules</button><button id="netBtn">Online</button><button id="newBtn" data-yue="新一場">New match</button><button id="langBtn"></button></header>
+ <section id="foes" aria-label="Opponents" data-yue-label="對手"></section>
+ <section id="table"><div id="drawn"></div><div id="pile"></div></section>
+ <section class="me" id="me">
+  <div class="row"><b id="mine"></b><small id="now"></small></div>
+  <p id="say" aria-live="polite"></p>
+  <div id="hand" aria-label="Your hand" data-yue-label="你手牌"></div>
+  <div class="acts"><button class="go" id="play" data-yue="出牌">Play</button><button id="pass" data-yue="Pass">Pass</button><button id="hint" data-yue="提示">Suggest</button><button id="sort">By suit</button></div>
+ </section>
+</main>
+
+<dialog id="start"><h2 data-yue="新一場">New match</h2><p id="startNote">You against three bots. The lowest total wins.</p>
+ <p data-yue="地獄模式：名次加嗰 20 分都要計倍數，一局最多可以輸 159 分。">Hell mode multiplies the +20 for finishing position too, so a round can cost up to 159.</p><button data-hell aria-pressed="false">Hell mode: off</button>
+ <div class="acts"><button class="go" data-mode="200" data-yue="打到 200 分">Play to 200</button><button class="go" data-mode="10" data-yue="打 10 局">Play 10 rounds</button><button id="cancel" data-yue="取消">Cancel</button></div></dialog>
+<dialog id="result"><h2 id="rTitle"></h2><p id="rNote"></p><table><thead><tr><th data-yue="玩家">Player</th><th data-yue="計法">Working</th><th data-yue="今局">Round</th><th data-yue="總分">Total</th></tr></thead><tbody id="rows"></tbody></table><button class="go" id="next"></button></dialog>
+<dialog id="net"><h2 data-yue="同朋友玩">Play with friends</h2>
+ <label for="nick" data-yue="你個名">Your name</label><input id="nick" maxlength="16" autocomplete="off">
+ <p id="netSay" aria-live="polite"></p><ul id="tables"></ul>
+ <div id="codeBox" hidden><label for="code" data-yue="枱號">Table code</label><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
+ <button data-hell id="netHell" aria-pressed="false" hidden>Hell mode: off</button>
+ <div class="acts" id="netActs"></div>
+ <p class="fine" id="netFine"></p></dialog>
+<dialog id="rules"><h2 data-yue="玩法">Rules</h2>
+ <div data-lang="en">
+ <p>Get rid of your cards, but mind the drawn card. <b>The lowest total wins.</b></p>
+ <ul>
+  <li><b>The suit is the penalty position:</b> ♠ 1st, ♥ 2nd, ♣ 3rd, ♦ 4th. Finish there and take +20.</li>
+  <li><b>The number is N:</b> with N or more cards left your points double, with N+3 or more they triple. A is 1, 2 is 2, and J, Q, K count as 10.</li>
+  <li><b>Holding the drawn card at the end</b> adds 20 before multiplying.</li>
+  <li><b>Playing it late,</b> when any opponent has 5 or fewer cards, earns −10.</li>
+  <li><b>When the next player has one card left,</b> any single you play must be your highest, and you can't pass if it wins. If you have the lead, you may play a pair, triple or five cards instead.</li>
+  <li><b>Hell mode</b> (choose it in New match): the +20 for position is multiplied too, up to 159 points in a round.</li>
+  <li><b>Coordinate tags:</b> beside a player, X is cards left and Y is their current place. On the drawn card, X is its number and Y the place that takes +20. A matching Y means you are in the penalty place; double starts when your X reaches the card’s X.</li>
+  <li><b>Tied players share a position</b> and the next one is skipped: 1, 2, 2, 4.</li>
+ </ul>
+ <p><b>Playing cards:</b> 3 is lowest and 2 is highest; suits rank ♦ ♣ ♥ ♠. Play a single, pair, triple or five cards, and beat the table with the same number of cards. Five-card hands rank straight, flush, full house, four of a kind, straight flush. Straights run from A-2-3-4-5 (lowest) to 10-J-Q-K-A (highest); J-Q-K-A-2 doesn’t count. Flushes compare their highest card. Whoever has 3♦ starts each round and must play it. After passing, you may play again if the turn comes back to you.</p>
+ </div>
+ <div data-lang="zh">
+ <p>盡快出晒啲牌，但要留意抽中嗰張牌。<b>總分最低嗰個贏。</b></p>
+ <ul>
+  <li><b>花色決定邊個名次要罰：</b>♠ 第一名、♥ 第二名、♣ 第三名、♦ 第四名。完局時啱啱係嗰個名次就加 20 分。</li>
+  <li><b>數字決定倍數：</b>每剩一張牌計 1 分；剩牌數目去到嗰個數就 ×2，再多 3 張就 ×3。A 當 1，2 當 2，J、Q、K 當 10。</li>
+  <li><b>完局時抽中嗰張牌仲喺手：</b>先加 20 分，再計倍數。</li>
+  <li><b>遲啲先出嗰張牌：</b>出嗰陣有對手剩 5 張或以下，就減 10 分。</li>
+  <li><b>下家剩一張牌嗰陣：</b>出單張一定要出最大嗰張；如果大得過枱面，就唔可以 pass。輪到你先出嘅話，可以出一對、三條或者五張牌。</li>
+  <li><b>地獄模式</b>（喺「新一場」度揀）：名次加嗰 20 分都要計倍數，一局最多可以輸 159 分。</li>
+  <li><b>座標標籤：</b>玩家旁邊嘅 X 係剩牌數目，Y 係而家嘅名次。抽中嗰張牌嘅 X 係牌嘅數字，Y 係要加 20 分嘅名次。Y 一樣即係你而家正正喺受罰嘅名次；你嘅 X 去到嗰張牌嘅 X，就開始計雙倍。</li>
+  <li><b>剩牌一樣多就同名次，</b>下一個名次會跳過：1、2、2、4。</li>
+ </ul>
+ <p><b>出牌：</b>3 最細，2 最大；花色由細到大係 ♦ ♣ ♥ ♠。可以出單張、一對、三條或者五張牌，要用同樣張數大過枱面。五張牌由細到大：蛇、花、俘虜、四條、同花順。蛇由 A-2-3-4-5（最細）到 10-J-Q-K-A（最大），J-Q-K-A-2 唔算。花就鬥最大嗰張。每局由揸住 3♦ 嘅人先出，而且一定要出 3♦。Pass 咗之後，再輪到你仍然可以出牌。</p>
+ </div>
+ <button class="go" id="rClose" data-yue="返去打牌">Back to the game</button></dialog>
+
+<script id="engine">
+// Card = rank*4+suit; rank 0..12 = 3..A,2; suit 0..3 = diamond, club, heart, spade
+const RANK = ['3','4','5','6','7','8','9','10','J','Q','K','A','2'], SUIT = ['♦','♣','♥','♠'];
+const rk = c => c >> 2, su = c => c & 3, name = c => RANK[rk(c)] + SUIT[su(c)], num = (a, b) => a - b;
+const nOf = c => { const r = rk(c); return r === 11 ? 1 : r === 12 ? 2 : Math.min(r + 3, 10); };
+const targetOf = c => 4 - su(c);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function classify(cards) {
+  const c = [...cards].sort(num), n = c.length, r = c.map(rk), top = c[n - 1];
+  if (n === 1) return { n, v: top };
+  if (n === 2 || n === 3) return r.every(x => x === r[0]) ? { n, v: n === 2 ? top : r[0] } : null;
+  if (n !== 5) return null;
+  // A-2-3-4-5 is the lowest straight, then 2-3-4-5-6; both rank by their 5 or 6. J-Q-K-A-2 is not a straight
+  const low = { '0,1,2,11,12': 2, '0,1,2,3,12': 3 }[r.join()], high = low ? c[low] : top;
+  const straight = low || (r.every((x, i) => x === r[0] + i) && r[4] < 12), flush = c.every(x => su(x) === su(c[0]));
+  if (straight && flush) return { n, v: 400 + high, name: 'Straight flush' };
+  if (r[0] === r[3] || r[1] === r[4]) return { n, v: 300 + r[2], name: 'Four of a kind' };
+  if (r[0] === r[1] && r[3] === r[4] && (r[2] === r[1] || r[2] === r[3])) return { n, v: 200 + r[2], name: 'Full house' };
+  if (flush) return { n, v: 100 + top, name: 'Flush' };
+  return straight ? { n, v: high, name: 'Straight' } : null;
+}
+
+function deal(hell = false) {
+  const d = shuffle([...Array(52).keys()]), hands = [0, 1, 2, 3].map(i => d.slice(i * 13, i * 13 + 13).sort(num));
+  const turn = hands.findIndex(h => h.includes(0));
+  return { hell, hands, special: Math.random() * 52 | 0, turn, owner: turn, last: null, first: true, over: false, playedBy: null, late: false, acts: [null, null, null, null] };
+}
+const nextHasOne = (R, p) => R.hands[(p + 1) % 4].length === 1;
+const lowestFoe = (R, p) => Math.min(...R.hands.filter((_, i) => i !== p).map(h => h.length));
+const canPass = (R, p) => !!R.last && !(R.last.n === 1 && nextHasOne(R, p) && R.hands[p].at(-1) > R.last.v);
+
+/** Why this play is not allowed, as [English, Cantonese], or '' if it is. */
+function why(R, p, cards) {
+  const c = classify(cards), h = R.hands[p];
+  if (!c || !cards.every(x => h.includes(x)) || new Set(cards).size !== cards.length) return ['That is not a valid combination.', '呢啲牌唔可以咁出。'];
+  if (R.first && !cards.includes(0)) return ['The first play must include 3♦.', '第一手一定要有 3♦。'];
+  if (R.last && c.n !== R.last.n) return [`You need ${R.last.n} card${R.last.n > 1 ? 's' : ''} to follow.`, `要跟 ${R.last.n} 張牌。`];
+  if (R.last && c.v <= R.last.v) return ['That does not beat the table.', '大唔過枱面。'];
+  if (c.n === 1 && nextHasOne(R, p) && cards[0] !== h.at(-1)) return [`The next player has one card: a single must be your highest, ${name(h.at(-1))}.`, `下家剩一張牌：出單張一定要出最大嗰張 ${name(h.at(-1))}。`];
+  return '';
+}
+
+function apply(R, cards) {
+  const p = R.turn;
+  if (cards) {
+    if (cards.includes(R.special)) { R.playedBy = p; R.late = lowestFoe(R, p) <= 5; }
+    R.hands[p] = R.hands[p].filter(c => !cards.includes(c));
+    const k = classify(cards);
+    R.last = { n: k.n, v: k.v, cards: [...cards].sort(num), by: p }; R.owner = p; R.first = false;
+    if (!R.hands[p].length) R.over = true;
+  }
+  R.acts[p] = cards ? [...cards].sort(num) : 'pass';
+  if (!R.over) { R.turn = (p + 1) % 4; if (R.turn === R.owner) R.last = null; }
+  return R;
+}
+
+const places = counts => counts.map(c => 1 + counts.filter(o => o < c).length); // ties: 1,2,2,4
+function tally(counts, special, held, lateBy, hell = false) {
+  const N = nOf(special), pos = places(counts);
+  return counts.map((cards, i) => {
+    const mult = cards >= N + 3 ? 3 : cards && cards >= N ? 2 : 1, hold = held === i ? 20 : 0;
+    const pen = pos[i] === targetOf(special) ? 20 : 0, late = lateBy === i ? 10 : 0;
+    return { cards, mult, hold, pen, late, pos: pos[i], total: (cards + hold + (hell ? pen : 0)) * mult + (hell ? 0 : pen) - late };
+  });
+}
+const results = R => tally(R.hands.map(h => h.length), R.special, R.hands.findIndex(h => h.includes(R.special)), R.late ? R.playedBy : -1, R.hell);
+
+const byRank = h => { const d = new Map(); for (const c of h) d.has(rk(c)) ? d.get(rk(c)).push(c) : d.set(rk(c), [c]); return d; };
+function fives(h) {
+  if (h.length < 5) return [];
+  const d = byRank(h), out = [];
+  for (let s = -2; s < 8; s++) { // -2 is A-2-3-4-5, -1 is 2-3-4-5-6
+    const q = [0, 1, 2, 3, 4].map(i => (s + i + 13) % 13); if (!q.every(x => d.has(x))) continue;
+    const base = q.slice(0, 4).map(x => d.get(x)[0]), t = d.get(q[4]);
+    out.push([...base, t[0]]); if (t.length > 1) out.push([...base, t.at(-1)]);
+    for (let u = 0; u < 4; u++) { const f = q.map(x => x * 4 + u); if (f.every(c => h.includes(c))) out.push(f); }
+  }
+  for (let u = 0; u < 4; u++) { const f = h.filter(c => su(c) === u); if (f.length > 4) { out.push(f.slice(0, 5)); if (f.length > 5) out.push([...f.slice(0, 4), f.at(-1)]); } }
+  for (const [r, cs] of d) {
+    if (cs.length > 2) { const q = [...d].filter(([x, y]) => x !== r && y.length > 1).sort((a, b) => a[1].length - b[1].length || a[0] - b[0])[0]; if (q) out.push([...cs.slice(0, 3), ...q[1].slice(0, 2)]); }
+    if (cs.length === 4) out.push([...cs, h.filter(c => rk(c) !== r).sort((a, b) => d.get(rk(a)).length - d.get(rk(b)).length || a - b)[0]]);
+  }
+  return out;
+}
+function options(h, n) {
+  if (n === 5) return fives(h);
+  if (n === 1) return h.map(c => [c]);
+  const out = [];
+  for (const cs of byRank(h).values()) if (cs.length >= n) { out.push(cs.slice(-n)); if (cs.length > n) out.push(cs.slice(0, n)); }
+  return out;
+}
+function groups(h) {
+  let left = h; const out = [], cost = g => classify(g).v + (g.some(c => rk(c) === 12) ? 1000 : 0); // spend 2s last
+  for (let f; (f = fives(left)).length;) { const g = f.reduce((a, b) => cost(a) <= cost(b) ? a : b); out.push(g); left = left.filter(c => !g.includes(c)); }
+  for (const cs of byRank(left).values()) { out.push(cs.slice(0, 3)); if (cs.length === 4) out.push([cs[3]]); }
+  return out;
+}
+
+/** Fast rule-of-thumb player, used inside the bots' play-outs. Returns cards or null for pass. */
+function quick(R, p) {
+  const h = R.hands[p], low = lowestFoe(R, p), pass = canPass(R, p);
+  const mustDump = h.includes(R.special) && (low <= 5 || Math.random() < .4), saving = h.includes(R.special) && !mustDump;
+  const lowest = a => a.reduce((x, y) => Math.min(...x) <= Math.min(...y) ? x : y);
+  let mv;
+  if (!R.last) {
+    let gs = groups(h);
+    if (R.first) return gs.find(g => g.includes(0));
+    if (nextHasOne(R, p)) { const m = gs.filter(g => g.length > 1); gs = m.length ? m : [[h.at(-1)]]; }
+    if (saving) { const o = gs.filter(g => !g.includes(R.special)); if (o.length) gs = o; }
+    mv = (mustDump && gs.find(g => g.includes(R.special))) || lowest(gs);
+    return targetOf(R.special) === 1 && mv.length === h.length && h.length > 1 ? [h.at(-1)] : mv;
+  }
+  const legal = options(h, R.last.n).filter(c => !why(R, p, c));
+  if (!legal.length) return null;
+  if (!pass) return legal[0];
+  const ok = legal.filter(c => !(saving && c.includes(R.special)) && !(targetOf(R.special) === 1 && c.length === h.length));
+  if (!ok.length) return null;
+  const weakest = a => a.reduce((x, y) => classify(x).v <= classify(y).v ? x : y);
+  const dump = mustDump && ok.filter(c => c.includes(R.special));
+  if (dump && dump.length) return weakest(dump);
+  const keys = groups(h).filter(g => g.length === R.last.n).map(g => g.join()), nat = ok.filter(c => keys.includes(c.join()));
+  return nat.length ? weakest(nat) : low <= 5 || Math.random() < .4 ? weakest(ok) : null;
+}
+
+function moves(R, p) {
+  const h = R.hands[p], raw = R.last ? options(h, R.last.n) : [...groups(h), ...options(h, 5), ...options(h, 3), ...options(h, 2), [h[0]], [h.at(-1)], ...(h.includes(R.special) ? [[R.special]] : [])];
+  const seen = new Set(), out = raw.filter(c => { const k = [...c].sort(num).join(); return !seen.has(k) && seen.add(k) && !why(R, p, c); });
+  if (canPass(R, p)) out.push(null);
+  return out;
+}
+
+/** Tries every sensible move against random deals of the cards it cannot see, and keeps the best average. */
+function think(R, p, deals = 60, ms = 350) {
+  const ms0 = Date.now(), all = moves(R, p), sum = all.map(() => 0);
+  if (all.length < 2) return all[0] ?? null;
+  for (let d = 0; d < deals && (d < 4 || Date.now() - ms0 < ms); d++) {
+    const pool = shuffle(R.hands.flatMap((h, i) => i === p ? [] : h));
+    const hands = R.hands.map((h, i) => i === p ? h : pool.splice(0, h.length).sort(num));
+    all.forEach((mv, k) => {
+      const S = { ...R, hands: [...hands], acts: [] };
+      apply(S, mv);
+      while (!S.over) apply(S, quick(S, S.turn));
+      const t = results(S).map(x => x.total);
+      sum[k] += t[p] - .1 * t.reduce((a, b) => a + b);
+    });
+  }
+  return all[sum.indexOf(Math.min(...sum))];
+}
+</script>
+
+<script>
+{
+const $ = id => document.getElementById(id), BOTS = ['You', 'Ada', 'Ben', 'Cleo'], KEY = 'big2-position-v1';
+let yue = false, ORD, MODE;
+const L = (en, zh) => yue ? zh : en;
+const COMBO = { Straight: '蛇', Flush: '花', 'Full house': '俘虜', 'Four of a kind': '四條', 'Straight flush': '同花順' };
+const g = s => s + '\uFE0E'; // text-style suit, never emoji
+const face = c => `<span>${RANK[rk(c)]}<br>${g(SUIT[su(c)])}</span><em aria-hidden="true">${g(SUIT[su(c)])}</em>`;
+const card = (c, w) => `<div class="card ${su(c) % 2 ? '' : 'r'}" ${w ? `style="--w:${w}px"` : ''} role="img" aria-label="${name(c)}">${face(c)}</div>`;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), nameIn = s => yue ? s.replace(' (bot)', '(電腦)').replace(' (away)', '(離開咗)') : s, who = i => i ? nameIn((G.names || BOTS)[i]) : L('You', '你');
+const xy = (x, y) => `<span class="xy">X${String(x).padStart(2, 0)} Y${y}</span>`; // cards left, place
+let G = null, hell = false, picked = [], bySuit = false, timer = 0, tip = '';
+let room = null, me = null, T = null, at = null, sent = false, hostGone = false; // T: table I host; at: host I joined
+
+const save = () => { if (at) return; try { localStorage.setItem(KEY + '-table', JSON.stringify(T)); localStorage.setItem(KEY, JSON.stringify(G)); } catch {} };
+const read = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+
+function newMatch(mode, h = hell) { hell = h; G = { mode, round: 1, totals: [0, 0, 0, 0], scored: false, R: deal(h) }; if (T) { T.on = true; T.seq++; $('net').close(); } begin(); }
+function begin() { picked = []; tip = ''; $('result').close(); $('start').close(); step(); }
+
+function step() {
+  clearTimeout(timer);
+  const R = G.R;
+  if (R.over && !G.scored) { results(R).forEach((x, i) => G.totals[i] += x.total); G.scored = true; }
+  if (T) G.names = BOTS.map((_, i) => i ? seatName(i) : 'You');
+  save(); draw(); publish();
+  if (R.over) timer = setTimeout(showResult, 900);
+  else if (R.turn) timer = setTimeout(() => human(R.turn) ? step() : commit(think(R, R.turn)), human(R.turn) ? 5000 : 750);
+}
+function commit(cards) { apply(G.R, cards); if (T) T.seq++; step(); }
+function act(cards) { picked = []; tip = ''; at ? sendMove(cards) : commit(cards); }
+
+function draw() {
+  document.body.classList.toggle('hell', !!G.R.hell);
+  const R = G.R, pos = places(R.hands.map(h => h.length)), N = nOf(R.special), t = targetOf(R.special), holdMe = R.hands[0].includes(R.special);
+  $('info').textContent = L(`Round ${G.round}, ${G.mode === '10' ? 'of 10' : 'playing to 200'}${R.hell ? ', Hell mode' : ''}`, `第 ${G.round} 局，${G.mode === '10' ? '共 10 局' : '打到 200 分'}${R.hell ? '，地獄模式' : ''}`);
+  $('foes').innerHTML = [1, 2, 3].map(i => {
+    const n = R.hands[i].length, a = R.acts[i];
+    return `<div class="foe ${!R.over && R.turn === i ? 'turn' : ''}"><div class="row"><b>${esc(who(i))}</b><small>${G.totals[i]} ${L('pts', '分')}</small></div>
+    <div class="backs" aria-hidden="true">${'<i></i>'.repeat(n)}</div><div class="row"><small>${L(`${n} card${n === 1 ? '' : 's'}${i === 1 ? ', next' : ''}`, `剩 ${n} 張${i === 1 ? '，下家' : ''}`)}</small>${xy(n, pos[i])}</div>
+    <div class="last">${a === 'pass' ? L('Passed', 'Pass 咗') : a ? a.map(c => g(name(c))).join(' ') : ''}</div></div>`;
+  }).join('');
+  const where = holdMe ? L('You are holding it', '喺你手上') : R.playedBy === null ? L('An opponent is holding it', '喺對手手上') : L(`${esc(who(R.playedBy))} played it${R.late ? ' late (−10)' : ''}`, `${esc(who(R.playedBy))}已經出咗${R.late ? '，夠遲（−10）' : ''}`);
+  $('drawn').innerHTML = `<div class="aim">${card(R.special, innerWidth > 640 ? 104 : 0)}${xy(N, t)}</div>` + `<div><h2>${MODE[t]}</h2><ul><li><b>${L(`${ORD[t]} place takes +20${R.hell ? ', multiplied' : ''}`, `${ORD[t]}加 20 分${R.hell ? '，再計倍數' : ''}`)}</b></li><li>${L(`×2 from ${N} card${N > 1 ? 's' : ''}, ×3 from ${N + 3}`, `剩 ${N} 張起 ×2，${N + 3} 張起 ×3`)}</li><li>${where}</li></ul></div>`;
+  $('pile').innerHTML = R.last ? `<div>${R.last.cards.map(c => card(c)).join('')}</div><p>${L(`${esc(who(R.last.by))} played${R.last.n === 5 ? ' a ' + classify(R.last.cards).name.toLowerCase() : ''}`, `${esc(who(R.last.by))}出咗${R.last.n === 5 ? COMBO[classify(R.last.cards).name] : ''}`)}</p>` : `<p class="big" style="font-size:24px">${L(R.turn ? esc(who(R.turn)) + ' leads' : 'You lead', `${esc(who(R.turn))}先出`)}</p>`;
+  const n = R.hands[0].length, m = tally([n, 99, 99, 99], R.special, holdMe ? 0 : -1, -1)[0].mult;
+  $('mine').innerHTML = `${L(`You: ${G.totals[0]} pts`, `你：${G.totals[0]} 分`)} ${xy(n, pos[0])}`;
+  $('now').textContent = `${L('Your cards now: ', '而家計：')}${holdMe ? `(${n} + 20)` : n} × ${m} = ${(n + (holdMe ? 20 : 0)) * m}`;
+  $('me').classList.toggle('turn', !R.over && !R.turn);
+  const h = [...R.hands[0]].sort(bySuit ? (a, b) => su(a) - su(b) || a - b : num);
+  const focus = document.activeElement?.dataset?.c;
+  $('hand').innerHTML = h.map(c => `<div class="slot"><button class="card ${su(c) % 2 ? '' : 'r'} ${c === R.special ? 'hot' : ''}" data-c="${c}" aria-pressed="${picked.includes(c)}" aria-label="${name(c)}${c === R.special ? L(', the drawn card', '，抽中嗰張牌') : ''}">${face(c)}</button></div>`).join('');
+  if (focus) $('hand').querySelector(`[data-c="${focus}"]`)?.focus();
+  controls();
+}
+function controls() {
+  const R = G.R, mine = !R.over && !R.turn && !sent && !hostGone, bad = picked.length ? why(R, 0, picked) : '';
+  $('play').disabled = !mine || !picked.length || !!bad;
+  $('pass').disabled = !mine || !canPass(R, 0);
+  $('hint').disabled = !mine;
+  let s = '';
+  if (hostGone) s = L('The host is offline. The game continues when they return.', '開枱嗰位斷咗線，返嚟之後會繼續。');
+  else if (sent) s = L('Sending your move…', '傳送緊…');
+  else if (R.over) s = L(`${who(R.owner)} went out.`, `${who(R.owner)}出晒牌。`);
+  else if (!mine) s = L(`${who(R.turn)} is thinking…`, `${who(R.turn)}諗緊…`);
+  else if (bad) s = L(...bad);
+  else if (tip) s = L(...tip);
+  else if (moves(R, 0).every(x => !x)) s = L('You can’t beat this. Pass.', '你大唔過，pass 啦。');
+  else if (R.first) s = L('You start. Your first play must include 3♦.', '你先出，第一手一定要有 3♦。');
+  else if (nextHasOne(R, 0) && R.last?.n === 1 && !canPass(R, 0)) s = L(`${who(1)} has one card: you must play your highest.`, `${who(1)}剩一張牌：你一定要出最大嗰張。`);
+  else if (nextHasOne(R, 0) && !R.last) s = L(`${who(1)} has one card: lead a combination, or your highest single.`, `${who(1)}剩一張牌：出一對、三條、五張，或者最大嗰張單張。`);
+  else s = R.last ? L('Your turn: beat the table or pass.', '輪到你：大過枱面，或者 pass。') : L('Your lead: play anything.', '你先出，出乜都得。');
+  $('say').textContent = s;
+}
+const working = (x, hell) => { const all = [x.cards, x.hold && 20, hell && x.pen].filter((n, i) => !i || n).join(' + '); return (x.mult > 1 && all.includes('+') ? `(${all})` : all) + (x.mult > 1 ? ` × ${x.mult}` : '') + (x.pen && !hell ? ' + 20' : '') + (x.late ? ' − 10' : ''); };
+const ended = () => G.mode === '10' ? G.round >= 10 : Math.max(...G.totals) >= 200;
+function showResult() {
+  const rs = results(G.R), end = ended(), best = Math.min(...G.totals), won = [0, 1, 2, 3].filter(i => G.totals[i] === best), win = won.map(who);
+  $('rTitle').textContent = end ? (win.length > 1 ? L(`${win.join(' and ')} share the win`, `${win.join('、')}並列第一`) : L(won[0] ? `${win[0]} wins the match` : 'You win the match', `${win[0]}贏咗成場`)) : L(`Round ${G.round}: ${who(G.R.owner)} went out`, `第 ${G.round} 局：${who(G.R.owner)}出晒牌`);
+  $('rNote').textContent = L(`${name(G.R.special)} was drawn: ${ORD[targetOf(G.R.special)]} place took +20${G.R.hell ? ' before multiplying' : ''}, double from ${nOf(G.R.special)}, triple from ${nOf(G.R.special) + 3}.`, `抽中 ${name(G.R.special)}：${ORD[targetOf(G.R.special)]}加 20 分${G.R.hell ? '再計倍數' : ''}，剩 ${nOf(G.R.special)} 張起 ×2，${nOf(G.R.special) + 3} 張起 ×3。`);
+  $('rows').innerHTML = rs.map((x, i) => [x, i]).sort((a, b) => a[0].pos - b[0].pos).map(([x, i]) => `<tr><td><b>${esc(who(i))}</b><small>${ORD[x.pos]}${L(`, ${x.cards} left`, `，剩 ${x.cards} 張`)}</small></td><td>${working(x, G.R.hell)}</td><td>${x.total}</td><td>${G.totals[i]}</td></tr>`).join('');
+  $('next').textContent = at ? L('Waiting for the host', '等開枱嗰位') : end ? L('New match', '新一場') : L('Next round', '下一局');
+  $('next').disabled = !!at;
+  if (!$('result').open) $('result').showModal();
+}
+
+$('hand').onclick = e => { const b = e.target.closest('[data-c]'); if (!b || G.R.over) return; const c = +b.dataset.c; picked = picked.includes(c) ? picked.filter(x => x !== c) : [...picked, c]; tip = ''; b.setAttribute('aria-pressed', picked.includes(c)); controls(); };
+$('play').onclick = () => act(picked);
+$('pass').onclick = () => act(null);
+$('hint').onclick = () => { const m = think(G.R, 0, 120, 500); picked = m || []; tip = m ? ['Suggested play selected.', '已經揀咗建議嘅牌。'] : ['Suggestion: pass.', '建議：pass。']; draw(); };
+$('sort').onclick = () => { bySuit = !bySuit; showSort(); draw(); };
+$('rulesBtn').onclick = () => $('rules').showModal();
+$('rClose').onclick = () => $('rules').close();
+const showSort = () => { $('sort').textContent = bySuit ? L('By number', '跟數字排') : L('By suit', '跟花色排'); };
+const showHell = () => { for (const b of document.querySelectorAll('[data-hell]')) { b.textContent = L(`Hell mode: ${hell ? 'on' : 'off'}`, `地獄模式：${hell ? '開' : '閂'}`); b.setAttribute('aria-pressed', hell); } };
+document.addEventListener('click', e => { if (e.target.closest('[data-hell]')) { hell = !hell; showHell(); } });
+$('newBtn').onclick = () => { hell = !!G.R.hell; showHell(); $('start').showModal(); };
+$('cancel').onclick = () => $('start').close();
+$('start').onclick = e => { const m = e.target.dataset.mode; if (m) newMatch(m); };
+$('next').onclick = () => { if (ended()) return newMatch(G.mode, G.R.hell); G.round++; G.scored = false; G.R = deal(G.R.hell); if (T) T.seq++; begin(); };
+$('result').oncancel = e => e.preventDefault();
+
+
+// ---- Online. Each page shares one small object in the live room. The host's holds the table; a guest's holds
+// their name, the table they want, and their latest move. A player is known by their public key.
+const store = (k, v) => { try { return v === undefined ? localStorage.getItem(KEY + k) : v === null ? localStorage.removeItem(KEY + k) : localStorage.setItem(KEY + k, v); } catch { return null; } };
+const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))), bytes = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const EC = { name: 'ECDH', namedCurve: 'P-256' }, AWAY = 20000, shared = new Map();
+let pub = 0, view = null, note = ['Connecting…', '連線緊…'], handled = {};
+
+async function identity() {
+  try { const o = JSON.parse(store('-id')); return { id: o.id, key: await crypto.subtle.importKey('jwk', o.jwk, EC, false, ['deriveKey']) }; } catch {}
+  const k = await crypto.subtle.generateKey(EC, true, ['deriveKey']), id = b64(await crypto.subtle.exportKey('raw', k.publicKey));
+  store('-id', JSON.stringify({ id, jwk: await crypto.subtle.exportKey('jwk', k.privateKey) }));
+  return { id, key: k.privateKey };
+}
+function keyWith(id) {
+  if (!shared.has(id)) shared.set(id, crypto.subtle.importKey('raw', bytes(id), EC, false, []).then(p => crypto.subtle.deriveKey({ name: 'ECDH', public: p }, me.key, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt'])));
+  return shared.get(id);
+}
+async function seal(id, data) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  return b64(iv) + '.' + b64(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await keyWith(id), new TextEncoder().encode(JSON.stringify(data))));
+}
+async function unseal(id, text) {
+  const [iv, body] = text.split('.');
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes(iv) }, await keyWith(id), bytes(body))));
+}
+const nick = () => $('nick').value.trim().slice(0, 16) || L('Player', '玩家');
+const share = o => room?.presence(o).catch(() => {});
+
+// Outside Claude there is no shared room, so browsers connect straight to the host's page. The free PeerJS service only introduces them.
+const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', HASH = 'sha256-rV2IcNHjiZFPnLqNNb4xPEMnxp7goiHkgum/diETb+U=', LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(x => LETTERS[x & 31]).join(''), cleanCode = t => t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+let invited = false;
+function peerRoom() {
+  const mine = {}, others = new Map(); let fn = () => {}, peer = null, conn = null, code = '', host = false, problem = null, dialled = 0, timer = 0, lib = null;
+  const peers = () => [{ peer: 'me', presence: mine }, ...[...others].map(([c, presence]) => ({ peer: c.connectionId, presence }))], tell = () => fn({ peers: peers() });
+  const say = p => { problem = p; netDraw(); };
+  function wire(c, from) {
+    c.on('open', () => { if (from === peer) { problem = null; c.send(mine); } });
+    c.on('data', o => { if (from === peer && o && typeof o === 'object' && !Array.isArray(o)) { others.set(c, o); tell(); } });
+    const gone = () => { if (c === conn) conn = null; if (others.delete(c)) tell(); };
+    c.on('close', gone); c.on('error', gone);
+  }
+  function dial() { dialled = Date.now(); conn?.close(); conn = peer.connect('big2-position-' + code, { serialization: 'json', reliable: true }); if (conn) wire(conn, peer); }
+  function make() {
+    const p = peer = host ? new Peer('big2-position-' + code) : new Peer();
+    p.on('open', () => { if (p !== peer) return; say(null); if (!host && !conn?.open) dial(); });
+    p.on('connection', c => host ? wire(c, p) : c.close());
+    p.on('error', e => {
+      if (p !== peer) return;
+      if (e.type === 'peer-unavailable') { dialled = 0; say([`Table ${code} was not found. Check the code, or wait for the host. Still trying…`, `搵唔到枱號 ${code}。睇清楚枱號，或者等開枱嗰位返嚟。仲試緊…`]); }
+      else if (e.type !== 'unavailable-id' && ![...others.keys()].some(c => c.open)) say(['No connection. Trying again…', '連唔到線，再試緊…']); // unavailable-id: this page just reloaded and the service still holds its old place
+    });
+  }
+  async function check() { // every 3 seconds: repairs whatever is broken
+    if (!window.Peer) {
+      lib ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = PEERJS; s.integrity = HASH; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = no; document.head.append(s); });
+      try { await lib; } catch { lib = null; say(['No connection. Trying again…', '連唔到線，再試緊…']); }
+      if (!window.Peer || !code) return;
+    }
+    if (!peer || peer.destroyed) make();
+    else if (peer.disconnected) peer.reconnect();
+    else if (!host && peer.open && !conn?.open && Date.now() - dialled > 9000) dial();
+  }
+  function close() {
+    const old = peer; clearInterval(timer); code = ''; peer = conn = problem = null; others.clear(); store('-code', null);
+    setTimeout(() => old?.destroy(), 500); // lets the goodbye leave first
+    if (new URLSearchParams(location.search).has('table')) history.replaceState(null, '', location.pathname);
+    tell();
+  }
+  function open(text, asHost) { if (code) close(); code = text; host = asHost; store('-code', code); timer = setInterval(check, 3000); check(); netDraw(); }
+  addEventListener('pagehide', () => peer?.destroy()); // others see it at once; check() reconnects if the page comes back
+  return { p2p: true, peers, open, close, code: () => code, problem: () => problem, onPeers: f => { fn = f; },
+    presence: async o => { for (const k in o) o[k] === null ? delete mine[k] : mine[k] = o[k]; for (const c of host ? [...others.keys()] : [conn]) if (c?.open) c.send(mine); } };
+}
+async function invite() {
+  const url = `${location.origin}${location.pathname}?table=${room.code()}`;
+  if (navigator.share) return navigator.share({ title: L('Big Two', '鋤大弟'), text: L('Join my Big Two table', '嚟我張枱鋤大弟'), url }).catch(() => {});
+  try { await navigator.clipboard.writeText(url); invited = true; netDraw(); } catch { prompt(L('Copy this link', '複製呢條連結'), url); }
+}
+function enter() { const c = cleanCode($('code').value); if (c.length === 6) room.open(c, false); else $('code').focus(); }
+$('code').onkeydown = e => { if (e.key === 'Enter') enter(); };
+const showFine = () => { $('netFine').textContent = room?.p2p || !window.claude ? L('Friends only need the link: no account, no app. The host’s page runs the game, so keep it open. Moves go straight between your browsers, encrypted; the free PeerJS service only connects you. The host’s page deals and can see all hands.', '朋友有條連結就玩得，唔使開戶口，亦唔使裝 app。牌局喺開枱嗰位部機度行，所以嗰頁唔好閂。出牌資料會加密，直接喺大家嘅瀏覽器之間傳送，免費嘅 PeerJS 服務只係幫手接通。派牌喺開枱嗰部機度做，所以嗰部機睇到所有牌。')
+  : L('Friends need this page open and a Claude sign-in: invite them by email from Share. The host’s page runs the game, so keep it open. Hands are encrypted between players, but the host’s page deals and can see them.', '朋友要開住呢頁，並且登入 Claude：喺「Share」用電郵邀請佢哋。牌局喺開枱嗰位部機度行，所以嗰頁唔好閂。手牌會加密傳送，但開枱嗰部機負責派牌，所以睇到所有牌。'); };
+
+// Host side
+const human = i => !!T?.on && !!T.seats[i] && !(T.seats[i].gone && Date.now() - T.seats[i].gone > AWAY);
+const seatName = i => T.seats[i] ? T.seats[i].name + (T.seats[i].gone ? ' (away)' : '') : BOTS[i] + ' (bot)';
+async function publish() {
+  if (!T || !room) return;
+  const n = ++pub, R = G.R, t = { v: Date.now() + '-' + n, on: T.on, q: T.seq, names: [nick(), seatName(1), seatName(2), seatName(3)], ids: T.seats.map(x => x?.id || null) };
+  if (T.on) {
+    const { hell, special, turn, owner, last, first, over, playedBy, late, acts } = R, held = R.hands.flat();
+    Object.assign(t, { mode: G.mode, round: G.round, totals: G.totals, R: { hell, special, turn, owner, last, first, over, playedBy, late, acts }, n: R.hands.map(h => h.length),
+      gone: [...Array(52).keys()].filter(c => !held.includes(c)), open: over ? R.hands : null });
+    t.h = await Promise.all(T.seats.map((x, i) => x ? seal(x.id, { k: 'hand', q: t.q, h: R.hands[i] }).catch(() => null) : null));
+  }
+  if (n === pub && T) share({ t });
+}
+function hostSync(peers) {
+  let changed = false;
+  const guests = peers.filter(p => typeof p.presence.id === 'string' && p.presence.id !== me.id);
+  T.seats.forEach((x, i) => {
+    if (!x) return;
+    const mine = guests.filter(p => p.presence.id === x.id), here = mine.some(p => p.presence.want === me.id);
+    if (mine.length && !here) { T.seats[i] = null; changed = true; } // left the table: a bot takes the seat
+    else if (here !== !x.gone) { x.gone = here ? 0 : Date.now(); changed = true; }
+  });
+  for (const { presence: p } of guests) {
+    if (p.want !== me.id) continue;
+    let i = T.seats.findIndex(x => x?.id === p.id);
+    if (i < 0) { i = T.seats.indexOf(null, 1); if (i < 0) continue; T.seats[i] = { id: p.id, name: '', gone: 0 }; changed = true; }
+    const name = String(p.name || 'Player').slice(0, 16);
+    if (T.seats[i].name !== name) { T.seats[i].name = name; changed = true; }
+    if (T.on && typeof p.mv === 'string' && handled[p.id] !== p.mv) { handled[p.id] = p.mv; guestMove(i, p.id, p.mv); }
+  }
+  if (changed) { if (T.on) step(); else { save(); publish(); } netDraw(); }
+}
+async function guestMove(i, id, text) {
+  try {
+    const m = await unseal(id, text), R = G.R;
+    if (m.k !== 'move' || !T?.on || m.q !== T.seq || R.over || R.turn !== i || T.seats[i]?.id !== id) return;
+    if (m.c === null ? canPass(R, i) : Array.isArray(m.c) && !why(R, i, m.c)) commit(m.c);
+  } catch {}
+}
+
+// Guest side
+async function sendMove(cards) {
+  sent = true; controls();
+  try { share({ mv: await seal(at, { k: 'move', q: view.q, c: cards }) }); } catch { sent = false; controls(); }
+}
+async function guestSync(peers) {
+  const t = peers.find(p => p.presence.id === at && p.presence.t)?.presence.t;
+  if (hostGone !== !t) { hostGone = !t; if (view?.on) controls(); netDraw(); }
+  if (!t || t.v === view?.v) return;
+  const was = view?.on; view = t;
+  try {
+    const seat = t.ids.indexOf(me.id);
+    if (seat < 1 || !t.on) return netDraw();
+    const hand = (await unseal(at, t.h[seat])).h.map(Number).sort(num);
+    if (view !== t || !at) return;
+    const to = i => (seat + i) % 4, from = i => i === null ? null : (i - seat + 4) % 4, ints = a => a.map(c => c & 63), four = [0, 1, 2, 3];
+    // Fill the other hands with cards this player has not seen, only so counts and Suggest work
+    const unseen = [...Array(52).keys()].filter(c => !t.gone.includes(c) && !hand.includes(c)), R = t.R;
+    const hands = four.map(i => t.open ? ints(t.open[to(i)]) : i ? unseen.splice(0, t.n[to(i)]) : hand);
+    const old = G;
+    G = { mode: t.mode === '10' ? '10' : '200', round: +t.round, scored: true, totals: four.map(i => +t.totals[to(i)]), names: four.map(i => i ? String(t.names[to(i)]).slice(0, 24) : 'You'),
+      R: { hell: !!R.hell, hands, special: R.special & 63, turn: from(R.turn), owner: from(R.owner), first: !!R.first, over: !!R.over, playedBy: from(R.playedBy), late: !!R.late,
+        last: R.last && { ...classify(ints(R.last.cards)), cards: ints(R.last.cards), by: from(R.last.by) }, acts: four.map(i => { const a = R.acts[to(i)]; return Array.isArray(a) ? ints(a) : a && 'pass'; }) } };
+    clearTimeout(timer); sent = false; tip = ''; picked = picked.filter(c => hand.includes(c));
+    if (!old?.R.over || !G.R.over) $('result').close();
+    if (!was) { $('net').close(); $('start').close(); }
+    draw();
+    if (G.R.over) timer = setTimeout(showResult, 900);
+  } catch { view = null; }
+}
+function join(id) { if (T) closeTable(); clearTimeout(timer); at = id; view = null; sent = hostGone = false; store('-at', id); share({ id: me.id, name: nick(), want: id, mv: null }); netDraw(); guestSync(room.peers()); }
+function leave() { at = view = null; sent = hostGone = false; store('-at', null); share({ want: null, mv: null }); room?.close?.(); picked = []; $('result').close(); boot(); netDraw(); }
+function openTable() { T = { on: false, seq: Date.now(), seats: [null, null, null, null] }; handled = {}; share({ id: me.id, name: nick(), want: null }); if (room.p2p) room.open(newCode(), true); save(); publish(); netDraw(); }
+function closeTable() { const was = T?.on; T = null; pub++; share({ t: null }); room?.close?.(); delete G.names; save(); if (was) step(); netDraw(); }
+
+function netDraw() {
+  $('netBtn').textContent = at || T ? L('Table', '張枱') : L('Online', '同朋友玩');
+  $('newBtn').hidden = !!at;
+  $('startNote').textContent = T?.on ? L('Everyone at your table joins the new match.', '同枱所有人一齊開新一場。') : L('You against three bots. The lowest total wins.', '你對三個電腦玩家，總分最低嗰個贏。');
+  if (!$('net').open) return;
+  const btn = (a, text, go, id = '') => `<button data-a="${a}" data-id="${esc(id)}" class="${go ? 'go' : ''}">${text}</button>`;
+  const seats = names => names.map((n, i) => `<li><span>${esc(nameIn(n))}</span><small>${i ? '' : L('host', '開枱')}</small></li>`).join('');
+  let say = L(...note), list = '', acts = '';
+  if (room && at) {
+    const seated = view?.ids.includes(me.id);
+    say = hostGone ? L('Looking for the host…', '搵緊開枱嗰位…') : !view ? L('Joining…', '入緊枱…') : !seated ? (view.ids.includes(null, 1) ? L('Joining…', '入緊枱…') : L('This table is full.', '呢張枱滿咗。')) : view.on ? L('You are playing at this table.', '你喺呢張枱玩緊。') : L('You have a seat. Waiting for the host to start.', '你有位喇，等開枱嗰位開始。');
+    list = view ? seats(view.names) : ''; acts = btn('leave', L('Leave table', '離開張枱'));
+  } else if (room && T) {
+    say = T.on ? L('Your table is playing. Friends can still join and take over a bot.', '你張枱玩緊。朋友仍然可以加入，頂替電腦玩家。') : L('Your table is open. Bots fill any empty seats.', '你開咗枱。空位會由電腦玩家補上。');
+    if (room.p2p) say += ' ' + (room.problem() ? L(...room.problem()) : L(`Table code: ${room.code()}.`, `枱號：${room.code()}。`));
+    list = seats([nick(), seatName(1), seatName(2), seatName(3)]);
+    acts = (room.p2p ? btn('invite', invited ? L('Link copied', '已複製連結') : L('Invite friends', '邀請朋友'), T.on || !T.seats.some(Boolean)) : '') + (T.on ? '' : btn('go200', L('Start to 200', '開始：打到 200 分'), 1) + btn('go10', L('Start 10 rounds', '開始：打 10 局'), 1)) + btn('close', L('Close table', '收枱'));
+  } else if (room?.p2p) {
+    const code = room.code();
+    say = room.problem() ? L(...room.problem()) : code ? L(`Connecting to table ${code}…`, `連線緊，枱號 ${code}…`) : L('Host a table and send friends the link, or enter a friend’s table code.', '開一張枱，將連結傳畀朋友；或者輸入朋友嘅枱號。');
+    acts = code ? btn('leave', L('Cancel', '取消')) : btn('host', L('Host a table', '開枱'), 1) + btn('code', L('Join table', '入枱'));
+  } else if (room) {
+    const open = room.peers().filter(p => p.presence.t && typeof p.presence.id === 'string' && p.presence.id !== me.id);
+    say = open.length ? L('Open tables:', '有位嘅枱：') : L('No open tables yet. Host one, or wait here for a friend to.', '暫時未有人開枱。你可以開一張，或者喺度等朋友開。');
+    list = open.map(p => { const full = p.presence.t.ids?.indexOf(null, 1) < 0; return `<li><span>${L(`${esc(String(p.presence.name).slice(0, 16))}’s table`, `${esc(String(p.presence.name).slice(0, 16))} 張枱`)}</span>${full ? `<small>${L('Full', '滿')}</small>` : btn('join', L('Join', '加入'), 1, p.presence.id)}</li>`; }).join('');
+    acts = btn('host', L('Host a table', '開枱'), 1);
+  }
+  $('netSay').textContent = say; $('tables').innerHTML = list; $('netActs').innerHTML = acts + btn('shut', L('Back to the game', '返去打牌'));
+  $('codeBox').hidden = !room?.p2p || !!(at || T || room.code());
+  $('netHell').hidden = !(room && T && !T.on); showHell();
+}
+$('netBtn').onclick = () => { hell = !!G.R.hell; invited = false; $('net').showModal(); netDraw(); };
+$('net').onclick = e => { const b = e.target.closest('[data-a]'), a = b?.dataset.a; if (!a) return;
+  if (a === 'shut') $('net').close(); else ({ host: openTable, close: closeTable, leave, join: () => join(b.dataset.id), invite, code: enter, go200: () => newMatch('200'), go10: () => newMatch('10') })[a](); };
+$('nick').value = store('-nick') || '';
+$('nick').onchange = () => { store('-nick', nick()); share({ name: nick() }); if (T) { publish(); netDraw(); } };
+
+async function connect() {
+  const off = ['Online play is not available in this view. Open the page on claude.ai, signed in, from an email invitation.', '喺呢度玩唔到連線。請喺電郵邀請入面開連結，再登入 claude.ai。'];
+  try {
+    const r = window.claude ? await window.claude.use?.('room') : peerRoom();
+    if (!r) { note = off; return netDraw(); }
+    me = await identity(); room = r; showFine();
+    if (T) { share({ id: me.id, name: nick(), want: null }); T.on ? step() : publish(); }
+    const back = r.p2p ? null : store('-at');
+    r.onPeers(({ peers }) => {
+      if (back && !at && !T && !connect.done && peers.some(p => p.presence.id === back && p.presence.t?.ids?.includes(me.id))) { connect.done = true; join(back); }
+      const h = r.p2p && !at && !T && r.code() && peers.find(p => p.peer !== 'me' && p.presence.t && typeof p.presence.id === 'string');
+      if (T) hostSync(peers); else if (at) guestSync(peers); else if (h) join(h.presence.id); else netDraw();
+      if (r.p2p) netDraw();
+    }, () => { room = null; note = ['The online connection ended. Reload the page to try again.', '連線斷咗。重新載入呢頁再試。']; netDraw(); });
+    if (r.p2p) {
+      const link = cleanCode(new URLSearchParams(location.search).get('table') || ''), old = store('-code') || '';
+      if (T && link && link !== old) closeTable(); // opened a friend's link, so their table wins
+      if (T) r.open(old || newCode(), true);
+      else if (link || old) { r.open(link || old, false); if (link) $('net').showModal(); }
+    }
+    netDraw();
+  } catch { note = off; netDraw(); }
+}
+
+function setLang(zh) {
+  yue = zh; document.documentElement.lang = L('en', 'zh-HK'); $('langBtn').textContent = L('廣東話', 'English'); $('langBtn').lang = L('zh-HK', 'en');
+  ORD = L(['', '1st', '2nd', '3rd', '4th'], ['', '第一名', '第二名', '第三名', '第四名']);
+  MODE = L(['', 'Don’t win', 'Win or fall back', 'Avoid the middle', 'Don’t be last'], ['', '唔好贏', '要贏就贏，唔係就退', '避開中間', '唔好包尾']);
+  for (const e of document.querySelectorAll('[data-yue]')) { e.dataset.en ??= e.textContent; e.textContent = L(e.dataset.en, e.dataset.yue); }
+  for (const e of document.querySelectorAll('[data-yue-label]')) { e.dataset.enLabel ??= e.getAttribute('aria-label'); e.setAttribute('aria-label', L(e.dataset.enLabel, e.dataset.yueLabel)); }
+  for (const e of document.querySelectorAll('[data-lang]')) e.hidden = e.dataset.lang !== L('en', 'zh');
+  showSort(); showHell(); showFine(); netDraw();
+}
+$('langBtn').onclick = () => { setLang(!yue); store('-lang', L('en', 'yue')); draw(); };
+{ const pref = store('-lang'); setLang(pref ? pref === 'yue' : /^(yue|zh-(hant-)?(hk|mo))/i.test(navigator.language)); }
+
+const boot = d => { const old = d?.R ? d : read(); if (old?.R?.hands) { G = old; step(); } else newMatch('200'); };
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => at ? {} : G);
+try { T = JSON.parse(store('-table')); } catch {} // before the first save, so a reload keeps the table
+T?.seats.forEach(x => { if (x) x.gone = Date.now(); });
+const start = d => { boot(d); connect(); };
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>

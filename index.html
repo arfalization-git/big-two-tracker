@@ -17,6 +17,7 @@ p{margin:0}header,.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 button{font:700 16px/1.2 var(--font);min-height:48px;padding:8px 14px;border:1px solid var(--dim);border-radius:2px;background:var(--card);color:var(--ink);cursor:pointer}
 button:hover{border-color:var(--line)}
 button:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+a.go{font:700 16px/1.2 var(--font);min-height:48px;padding:8px 14px;border-radius:2px;display:inline-flex;align-items:center;text-decoration:none}a.go:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .go{background:var(--line)!important;border-color:var(--line);color:var(--on)!important}.wide{width:100%}.on{border-color:var(--line);box-shadow:inset 0 0 0 2px var(--line)}[hidden]{display:none!important}
 .xy{display:inline-block;font:500 13px/1.2 var(--mono);color:var(--line);white-space:nowrap}
 #board,#cam{position:relative;border:1px solid var(--dim)}
@@ -46,7 +47,7 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
 </head>
 <body>
 <main>
- <header><h1 data-yue="鋤大弟記分">Big Two tracker</h1><button id="langBtn"></button><button id="setBtn" data-yue="玩家">Players</button><button id="learnBtn" data-yue="教牌">Deck</button><button id="seatBtn" data-yue="座位">Seats</button><button id="helpBtn">Help <span lang="zh-HK">說明</span></button></header>
+ <header><h1 data-yue="鋤大弟記分">Big Two tracker</h1><button id="langBtn"></button><a class="go" id="gameLink" href="https://arfalization-git.github.io/big-two-tracker/play/" data-yue="網上玩">Play online</a><button id="setBtn" data-yue="玩家">Players</button><button id="learnBtn" data-yue="教牌">Deck</button><button id="seatBtn" data-yue="座位">Seats</button><button id="helpBtn">Help <span lang="zh-HK">說明</span></button></header>
  <section id="board" aria-label="Scores"></section>
  <div id="cols">
   <div><div id="cam"><video id="v" playsinline muted></video><canvas id="o"></canvas><button id="camBtn" class="go" data-yue="開鏡頭">Start camera</button></div><p id="say" role="status"></p></div>
