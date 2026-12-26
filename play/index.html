@@ -33,6 +33,7 @@ button:disabled{opacity:.45;cursor:default}
 .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px;align-items:baseline}
 .backs{display:flex;height:34px;margin:6px 0}
 .backs i{flex:none;width:22px;height:32px;margin-right:-14px;border-radius:2px;border:1px solid var(--soft);background:linear-gradient(135deg,#0000 47%,var(--dim) 47% 53%,#0000 53%),var(--card)}
+.last i{font-style:normal;color:var(--line)}#chat{list-style:none;margin:0;padding:0;display:grid;gap:6px}#chat:empty,#talkSay:empty{display:none}#chat li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}#chat b{color:var(--line);flex:none}#talk{margin-top:10px}#talkSay{margin:8px 0 0;font-size:15px}[hidden]{display:none!important}
 .last{min-height:22px;font-size:15px;font-weight:700}
 #table{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:center}
 #drawn{display:flex;gap:16px;align-items:center}
@@ -90,11 +91,13 @@ td:last-child{font-weight:700}
  <header><h1 data-yue="鋤大弟">Big Two</h1><p id="info"></p><button id="rulesBtn" data-yue="玩法">Rules</button><button id="netBtn">Online</button><button id="newBtn" data-yue="新一場">New match</button><button id="langBtn"></button></header>
  <section id="foes" aria-label="Opponents" data-yue-label="對手"></section>
  <section id="table"><div id="drawn"></div><div id="pile"></div></section>
+ <ul id="chat" aria-live="polite" aria-label="Messages" data-yue-label="訊息"></ul>
  <section class="me" id="me">
   <div class="row"><b id="mine"></b><small id="now"></small></div>
   <p id="say" aria-live="polite"></p>
   <div id="hand" aria-label="Your hand" data-yue-label="你手牌"></div>
   <div class="acts"><button class="go" id="play" data-yue="出牌">Play</button><button id="pass" data-yue="Pass">Pass</button><button id="hint" data-yue="提示">Suggest</button><button id="sort">By suit</button></div>
+  <div class="acts" id="talk" hidden><button id="dictate"></button><button id="record"></button><button id="hush" data-yue="取消">Cancel</button></div><p id="talkSay" role="status"></p>
  </section>
 </main>
 
@@ -102,7 +105,7 @@ td:last-child{font-weight:700}
  <p data-yue="地獄模式：名次加嗰 20 分都要計倍數，一局最多可以輸 159 分。">Hell mode multiplies the +20 for finishing position too, so a round can cost up to 159.</p><button data-hell aria-pressed="false">Hell mode: off</button>
  <div class="acts"><button class="go" data-mode="200" data-yue="打到 200 分">Play to 200</button><button class="go" data-mode="10" data-yue="打 10 局">Play 10 rounds</button><button id="cancel" data-yue="取消">Cancel</button></div></dialog>
 <dialog id="result"><h2 id="rTitle"></h2><p id="rNote"></p><table><thead><tr><th data-yue="玩家">Player</th><th data-yue="計法">Working</th><th data-yue="今局">Round</th><th data-yue="總分">Total</th></tr></thead><tbody id="rows"></tbody></table><button class="go" id="next"></button></dialog>
-<dialog id="net"><h2 data-yue="同朋友玩">Play with friends</h2>
+<dialog id="net"><h2 tabindex="-1" autofocus style="outline:0" data-yue="同朋友玩">Play with friends</h2>
  <label for="nick" data-yue="你個名">Your name</label><input id="nick" maxlength="16" autocomplete="off">
  <p id="netSay" aria-live="polite"></p><ul id="tables"></ul>
  <div id="codeBox" hidden><label for="code" data-yue="枱號">Table code</label><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
@@ -197,7 +200,10 @@ function apply(R, cards) {
     if (!R.hands[p].length) R.over = true;
   }
   R.acts[p] = cards ? [...cards].sort(num) : 'pass';
-  if (!R.over) { R.turn = (p + 1) % 4; if (R.turn === R.owner) R.last = null; }
+  if (!R.over) {
+    R.turn = (p + 1) % 4; R.acts = R.acts.map((a, i) => i === R.turn ? null : a); // whoever is to play has no action yet
+    if (R.turn === R.owner) { R.last = null; R.acts = [null, null, null, null]; } // everyone passed: a fresh start
+  }
   return R;
 }
 
@@ -343,7 +349,7 @@ function draw() {
     const n = R.hands[i].length, a = R.acts[i];
     return `<div class="foe ${!R.over && R.turn === i ? 'turn' : ''}"><div class="row"><b>${esc(who(i))}</b><small>${G.totals[i]}${paid(i)} ${L('pts', '分')}</small></div>
     <div class="backs" aria-hidden="true">${'<i></i>'.repeat(n)}</div><div class="row"><small>${L(`${n} card${n === 1 ? '' : 's'}${i === 1 ? ', next' : ''}`, `剩 ${n} 張${i === 1 ? '，下家' : ''}`)}</small>${xy(n, pos[i])}</div>
-    <div class="last">${a === 'pass' ? L('Passed', 'Pass 咗') : a ? a.map(c => `<span class="s${su(c)}">${g(name(c))}</span>`).join(' ') : ''}</div></div>`;
+    <div class="last">${!R.over && R.turn === i ? `<i>${L('Thinking…', '諗緊…')}</i>` : a === 'pass' ? L('Passed', 'Pass 咗') : a ? a.map(c => `<span class="s${su(c)}">${g(name(c))}</span>`).join(' ') : ''}</div></div>`;
   }).join('');
   const where = holdMe ? L('You are holding it', '喺你手上') : R.playedBy === null ? L('An opponent is holding it', '喺對手手上') : L(`${esc(who(R.playedBy))} played it${R.late ? ' late (−10)' : ''}`, `${esc(who(R.playedBy))}已經出咗${R.late ? '，夠遲（−10）' : ''}`);
   const look = document.activeElement?.dataset?.look;
@@ -359,7 +365,7 @@ function draw() {
   const focus = document.activeElement?.dataset?.c;
   $('hand').innerHTML = h.map(c => `<div class="slot"><button class="card s${su(c)} ${show && c === R.special ? 'hot' : ''}" data-c="${c}" aria-pressed="${picked.includes(c)}" aria-label="${name(c)}${show && c === R.special ? L(', the drawn card', '，抽中嗰張牌') : ''}">${face(c)}</button></div>`).join('');
   if (focus) $('hand').querySelector(`[data-c="${focus}"]`)?.focus();
-  controls();
+  controls(); talkDraw();
 }
 function controls() {
   const R = G.R, mine = !R.over && !R.turn && !sent && !hostGone && !open(), bad = picked.length ? why(R, 0, picked) : '';
@@ -448,7 +454,9 @@ function relayRoom() {
   const mine = {}, others = new Map(); let fn = () => {}, link = null, code = '', host = false, since = 0, timer = 0, lib = null, told = '';
   const peers = () => [{ peer: 'me', presence: mine }, ...[...others].map(([peer, o]) => ({ peer, presence: o.presence }))];
   const tell = () => { const key = JSON.stringify(peers()); if (key !== told) { told = key; fn({ peers: peers() }); } };
+  let onChat = () => {};
   function hear(from, o) {
+    if (o?.chat) { const p = others.get(from)?.presence; return p && onChat(p.id, o.chat); }
     if (!o) others.delete(from);
     else if (typeof o !== 'object' || Array.isArray(o) || !others.has(from) && others.size > 11) return;
     else { for (const [k, p] of others) if (k !== from && p.presence.id === o.id) others.delete(k); others.set(from, { presence: o, heard: Date.now() }); } // same player after a reload
@@ -476,7 +484,7 @@ function relayRoom() {
     tell();
   }
   function open(text, asHost) { if (code) close(); code = text; host = asHost; since = Date.now(); store('-code', code); timer = setInterval(check, 3000); check(); netDraw(); }
-  return { p2p: true, peers, open, close, code: () => code, problem, onPeers: f => { fn = f; },
+  return { p2p: true, peers, open, close, code: () => code, problem, onPeers: f => { fn = f; }, onChat: f => { onChat = f; }, chat: o => link?.send({ chat: o }),
     presence: async o => { for (const k in o) o[k] === null ? delete mine[k] : mine[k] = o[k]; link?.send(mine); } };
 }
 async function invite() {
@@ -486,8 +494,72 @@ async function invite() {
 }
 function enter() { const c = cleanCode($('code').value); if (c.length === 6) room.open(c, false); else $('code').focus(); }
 $('code').onkeydown = e => { if (e.key === 'Enter') enter(); };
-const showFine = () => { $('netFine').textContent = room?.p2p || !window.claude ? L('Friends only need the link: no account, no app. The host’s page runs the game, so keep it open. Everything is encrypted and passes through two free public relays, which cannot read it. The host’s page deals and can see all hands.', '朋友有條連結就玩得，唔使開戶口，亦唔使裝 app。牌局喺開枱嗰位部機度行，所以嗰頁唔好閂。所有資料都會加密，再經兩個免費嘅公共中轉站傳送，中轉站睇唔到內容。派牌喺開枱嗰部機度做，所以嗰部機睇到所有牌。')
+const showFine = () => { $('netFine').textContent = room?.p2p || !window.claude ? L('Friends only need the link: no account, no app. The host’s page runs the game, so keep it open. Everything is encrypted and passes through two free public relays, which cannot read it. Speech to text is done by your browser’s own service. The host’s page deals and can see all hands.', '朋友有條連結就玩得，唔使開戶口，亦唔使裝 app。牌局喺開枱嗰位部機度行，所以嗰頁唔好閂。所有資料都會加密，再經兩個免費嘅公共中轉站傳送，中轉站睇唔到內容。語音轉文字由你個瀏覽器自己嘅服務處理。派牌喺開枱嗰部機度做，所以嗰部機睇到所有牌。')
   : L('Friends need this page open and a Claude sign-in: invite them by email from Share. The host’s page runs the game, so keep it open. Hands are encrypted between players, but the host’s page deals and can see them.', '朋友要開住呢頁，並且登入 Claude：喺「Share」用電郵邀請佢哋。牌局喺開枱嗰位部機度行，所以嗰頁唔好閂。手牌會加密傳送，但開枱嗰部機負責派牌，所以睇到所有牌。'); };
+
+// ---- Talking at the table: speech turned into text by the browser, or a short recording. Only over relay.js: a Claude room is too small for sound.
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition, LONGEST = 10;
+let chat = [], busy = null; // busy: { kind, stop(), cancel(), left }
+const seatOf = id => { if (T) return T.seats.findIndex(x => x?.id === id); const seat = view?.ids.indexOf(me.id) ?? -1, i = id === at ? 0 : view?.ids.indexOf(id) ?? -1; return seat < 1 || i < 0 ? -1 : (i - seat + 4) % 4; };
+const b64big = b => { let s = ''; for (let i = 0; i < b.length; i += 4096) s += String.fromCharCode(...b.subarray(i, i + 4096)); return btoa(s); };
+function said(i, o) { // o comes from another page: a short text, or telephone-quality sound (8000 mu-law bytes a second)
+  const m = typeof o.text === 'string' && o.text.trim() ? { text: o.text.trim().slice(0, 120) } : typeof o.sound === 'string' && o.sound.length < 1.4 * 8000 * (LONGEST + 1) && /^[\w+/]+=*$/.test(o.sound) ? { sound: o.sound } : null;
+  if (m) { chat = [...chat, { ...m, who: i, until: Date.now() + 120000 }].slice(-2); chatDraw(); setTimeout(chatDraw, 120500); } // short-lived, so they do not push the cards down
+}
+function send(o) { room?.chat?.(o); said(0, o); }
+function chatDraw() { chat = chat.filter(m => m.until > Date.now()); $('chat').innerHTML = chat.map((m, k) => `<li><b>${esc(who(m.who))}</b>${m.text ? `<span>${esc(m.text)}</span>` : `<button data-hear="${k}">▶\uFE0E ${L(`Play, ${Math.max(1, Math.round(m.sound.length * .75 / 8000))} s`, `播放（${Math.max(1, Math.round(m.sound.length * .75 / 8000))} 秒）`)}</button>`}</li>`).join(''); }
+function talkDraw() {
+  const on = !!room?.p2p && !!(T?.on || at && view?.on); if (!on) { busy?.cancel(); chat = []; } chatDraw();
+  $('talk').hidden = !on; $('dictate').hidden = !Speech || busy?.kind === 'record'; $('record').hidden = !window.MediaRecorder || busy?.kind === 'dictate'; $('hush').hidden = !busy;
+  $('dictate').textContent = busy ? L('Stop and send', '停止並傳送') : L('Speak a text', '講嘢變文字'); $('record').textContent = busy ? L(`Send (${busy.left} s left)`, `傳送（剩 ${busy.left} 秒）`) : L('Voice message', '語音訊息');
+}
+const talkSay = t => { $('talkSay').textContent = t; };
+const noMic = () => talkSay(L('The microphone is blocked. Allow it for this page in the browser, then try again.', '用唔到咪高峰。請喺瀏覽器允許呢頁使用，再試一次。'));
+function dictate() {
+  const r = new Speech(); let text = '', off = false; r.lang = L('en-US', 'yue-Hant-HK'); r.interimResults = true;
+  const end = () => { if (busy?.r === r) { busy = null; talkDraw(); } };
+  busy = { kind: 'dictate', r, stop: () => r.stop(), cancel: () => { off = true; r.abort(); talkSay(''); end(); } };
+  r.onresult = e => { if (off) return; text = [...e.results].map(x => x[0].transcript).join(''); talkSay(text); };
+  r.onerror = e => { if (off) return; off = true; e.error === 'not-allowed' || e.error === 'audio-capture' ? noMic() : talkSay(e.error === 'no-speech' ? L('Nothing was heard. Try again.', '聽唔到聲，再試一次。') : L('Speech to text did not work here. Try a voice message.', '呢度用唔到語音轉文字，試下語音訊息。')); };
+  r.onend = () => { if (!off) { talkSay(''); if (text.trim()) send({ text: text.trim().slice(0, 120) }); } end(); };
+  talkSay(L('Listening…', '聽緊…')); talkDraw(); try { r.start(); } catch { off = true; end(); }
+}
+async function record() {
+  let stream, off = false, timer = 0; const parts = [], job = busy = { kind: 'record', left: LONGEST, stop: () => {}, cancel: () => { off = true; done(); } };
+  const done = () => { clearInterval(timer); stream?.getTracks().forEach(t => t.stop()); if (busy === job) { busy = null; talkDraw(); } };
+  talkSay(''); talkDraw();
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { done(); return off || noMic(); }
+  if (off) return done(); // cancelled while the browser was asking
+  const m = new MediaRecorder(stream); m.ondataavailable = e => parts.push(e.data);
+  m.onstop = async () => {
+    done(); if (off) return;
+    try { const s = await squeeze(new Blob(parts, { type: m.mimeType })); if (s.length > 3000) send({ sound: b64big(s) }); else talkSay(L('That was too short.', '太短喇。')); } catch { talkSay(L('The recording did not work. Try again.', '錄音失敗，再試一次。')); }
+  };
+  job.stop = () => m.state === 'recording' && m.stop(); job.cancel = () => { off = true; job.stop(); done(); };
+  m.start(); timer = setInterval(() => { if (--job.left <= 0) job.stop(); else talkDraw(); }, 1000);
+}
+/** Any recording this browser made, as 8000 mu-law bytes a second: small, and every phone can play it, which is not true of the browsers' own formats. */
+async function squeeze(blob) {
+  const ctx = new AudioContext(), a = await ctx.decodeAudioData(await blob.arrayBuffer()).finally(() => ctx.close()), x = a.getChannelData(0), step = a.sampleRate / 8000, out = new Uint8Array(Math.min(x.length / step, 8000 * LONGEST) | 0);
+  let top = .05; for (const v of x) top = Math.max(top, Math.abs(v));
+  for (let i = 0; i < out.length; i++) {
+    let s = 0, n = 0; for (let j = i * step | 0; j < (i + 1) * step && j < x.length; j++) { s += x[j]; n++; }
+    const v = s / (n || 1) / top * .95, m = Math.min(32635, Math.abs(v) * 32767 | 0) + 132, e = 24 - Math.clz32(m); out[i] = ~((v < 0 ? 128 : 0) | e << 4 | m >> e + 3 & 15);
+  }
+  return out;
+}
+let player = null;
+function hearSound(text) { // as a plain 16-bit WAV
+  const u = bytes(text), b = new DataView(new ArrayBuffer(44 + u.length * 2)), put = (o, s) => [...s].forEach((c, i) => b.setUint8(o + i, c.charCodeAt(0)));
+  put(0, 'RIFF'); b.setUint32(4, 36 + u.length * 2, true); put(8, 'WAVEfmt '); b.setUint32(16, 16, true); b.setUint16(20, 1, true); b.setUint16(22, 1, true); b.setUint32(24, 8000, true); b.setUint32(28, 16000, true); b.setUint16(32, 2, true); b.setUint16(34, 16, true); put(36, 'data'); b.setUint32(40, u.length * 2, true);
+  u.forEach((c, i) => { c = ~c & 255; const v = ((c & 15) << 3 | 132) << (c >> 4 & 7); b.setInt16(44 + i * 2, c & 128 ? 132 - v : v - 132, true); });
+  if (player) { player.pause(); URL.revokeObjectURL(player.src); } player = new Audio(URL.createObjectURL(new Blob([b.buffer], { type: 'audio/wav' })));
+  player.play().catch(() => talkSay(L('This sound could not be played.', '播唔到呢段聲。')));
+}
+$('dictate').onclick = () => busy ? busy.stop() : dictate();
+$('record').onclick = () => busy ? busy.stop() : record();
+$('hush').onclick = () => busy?.cancel();
+$('chat').onclick = e => { const k = e.target.closest('[data-hear]')?.dataset.hear; if (k) hearSound(chat[k].sound); };
 
 // Host side
 function peek(i) { if (G.R.over) return; G.R.peeks[i]++; step(); }
@@ -614,7 +686,7 @@ async function connect() {
   try {
     const r = window.claude ? await window.claude.use?.('room') : relayRoom();
     if (!r) { note = off; return netDraw(); }
-    me = await identity(); room = r; showFine();
+    me = await identity(); room = r; showFine(); r.onChat?.((id, o) => { const i = seatOf(id); if (i > 0) said(i, o); });
     if (T) { share({ id: me.id, name: nick(), want: null }); T.on ? step() : publish(); }
     const back = r.p2p ? null : store('-at');
     r.onPeers(({ peers }) => {
@@ -640,7 +712,7 @@ function setLang(zh) {
   for (const e of document.querySelectorAll('[data-yue]')) { e.dataset.en ??= e.textContent; e.textContent = L(e.dataset.en, e.dataset.yue); }
   for (const e of document.querySelectorAll('[data-yue-label]')) { e.dataset.enLabel ??= e.getAttribute('aria-label'); e.setAttribute('aria-label', L(e.dataset.enLabel, e.dataset.yueLabel)); }
   for (const e of document.querySelectorAll('[data-lang]')) e.hidden = e.dataset.lang !== L('en', 'zh');
-  showSort(); showHell(); showFine(); netDraw();
+  showSort(); showHell(); showFine(); netDraw(); if (G) talkDraw();
 }
 $('langBtn').onclick = () => { setLang(!yue); store('-lang', L('en', 'yue')); draw(); };
 { const pref = store('-lang'); setLang(pref ? pref === 'yue' : /^(yue|zh-(hant-)?(hk|mo))/i.test(navigator.language)); }
