@@ -440,51 +440,44 @@ async function unseal(id, text) {
 const nick = () => $('nick').value.trim().slice(0, 16) || L('Player', '玩家');
 const share = o => room?.presence(o).catch(() => {});
 
-// Outside Claude there is no shared room, so browsers connect straight to the host's page. The free PeerJS service only introduces them.
-const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', HASH = 'sha256-rV2IcNHjiZFPnLqNNb4xPEMnxp7goiHkgum/diETb+U=', LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+// Outside Claude there is no shared room, so relay.js passes every page's object to the others with the same table code.
+const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(x => LETTERS[x & 31]).join(''), cleanCode = t => t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
 let invited = false;
-function peerRoom() {
-  const mine = {}, others = new Map(); let fn = () => {}, peer = null, conn = null, code = '', host = false, problem = null, dialled = 0, timer = 0, lib = null;
-  const peers = () => [{ peer: 'me', presence: mine }, ...[...others].map(([c, presence]) => ({ peer: c.connectionId, presence }))], tell = () => fn({ peers: peers() });
-  const say = p => { problem = p; netDraw(); };
-  function wire(c, from) {
-    c.on('open', () => { if (from === peer) { problem = null; c.send(mine); } });
-    c.on('data', o => { if (from === peer && o && typeof o === 'object' && !Array.isArray(o)) { others.set(c, o); tell(); } });
-    const gone = () => { if (c === conn) conn = null; if (others.delete(c)) tell(); };
-    c.on('close', gone); c.on('error', gone);
+function relayRoom() {
+  const mine = {}, others = new Map(); let fn = () => {}, link = null, code = '', host = false, since = 0, timer = 0, lib = null, told = '';
+  const peers = () => [{ peer: 'me', presence: mine }, ...[...others].map(([peer, o]) => ({ peer, presence: o.presence }))];
+  const tell = () => { const key = JSON.stringify(peers()); if (key !== told) { told = key; fn({ peers: peers() }); } };
+  function hear(from, o) {
+    if (!o) others.delete(from);
+    else if (typeof o !== 'object' || Array.isArray(o) || !others.has(from) && others.size > 11) return;
+    else { for (const [k, p] of others) if (k !== from && p.presence.id === o.id) others.delete(k); others.set(from, { presence: o, heard: Date.now() }); } // same player after a reload
+    tell();
   }
-  function dial() { dialled = Date.now(); conn?.close(); conn = peer.connect('big2-position-' + code, { serialization: 'json', reliable: true }); if (conn) wire(conn, peer); }
-  function make() {
-    const p = peer = host ? new Peer('big2-position-' + code) : new Peer();
-    p.on('open', () => { if (p !== peer) return; say(null); if (!host && !conn?.open) dial(); });
-    p.on('connection', c => host ? wire(c, p) : c.close());
-    p.on('error', e => {
-      if (p !== peer) return;
-      if (e.type === 'peer-unavailable') { dialled = 0; say([`Table ${code} was not found. Check the code, or wait for the host. Still trying…`, `搵唔到枱號 ${code}。睇清楚枱號，或者等開枱嗰位返嚟。仲試緊…`]); }
-      else if (e.type !== 'unavailable-id' && ![...others.keys()].some(c => c.open)) say(['No connection. Trying again…', '連唔到線，再試緊…']); // unavailable-id: this page just reloaded and the service still holds its old place
-    });
+  function problem() {
+    if (!code || Date.now() - since < 9000) return null;
+    if (!link?.up()) return ['No connection. Trying again…', '連唔到線，再試緊…'];
+    return host || [...others.values()].some(o => o.presence.t) ? null : [`Table ${code} was not found. Check the code, or wait for the host. Still trying…`, `搵唔到枱號 ${code}。睇清楚枱號，或者等開枱嗰位返嚟。仲試緊…`];
   }
-  async function check() { // every 3 seconds: repairs whatever is broken
-    if (!window.Peer) {
-      lib ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = PEERJS; s.integrity = HASH; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = no; document.head.append(s); });
-      try { await lib; } catch { lib = null; say(['No connection. Trying again…', '連唔到線，再試緊…']); }
-      if (!window.Peer || !code) return;
+  async function check() { // every 3 seconds: say we are still here, and drop whoever went silent
+    if (!window.relay) {
+      lib ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../relay.js?v=1'; s.onload = ok; s.onerror = no; document.head.append(s); });
+      try { await lib; } catch { lib = null; }
+      if (!window.relay || !code) return netDraw();
     }
-    if (!peer || peer.destroyed) make();
-    else if (peer.disconnected) peer.reconnect();
-    else if (!host && peer.open && !conn?.open && Date.now() - dialled > 9000) dial();
+    if (!link) link = relay('big2-position', code, { hello: () => mine, hear, status: () => { since = Date.now(); netDraw(); } });
+    else link.send(mine);
+    for (const [k, o] of others) if (Date.now() - o.heard > 15000) others.delete(k);
+    tell(); netDraw();
   }
   function close() {
-    const old = peer; clearInterval(timer); code = ''; peer = conn = problem = null; others.clear(); store('-code', null);
-    setTimeout(() => old?.destroy(), 500); // lets the goodbye leave first
+    clearInterval(timer); link?.close(); link = null; code = ''; others.clear(); store('-code', null);
     if (new URLSearchParams(location.search).has('table')) history.replaceState(null, '', location.pathname);
     tell();
   }
-  function open(text, asHost) { if (code) close(); code = text; host = asHost; store('-code', code); timer = setInterval(check, 3000); check(); netDraw(); }
-  addEventListener('pagehide', () => peer?.destroy()); // others see it at once; check() reconnects if the page comes back
-  return { p2p: true, peers, open, close, code: () => code, problem: () => problem, onPeers: f => { fn = f; },
-    presence: async o => { for (const k in o) o[k] === null ? delete mine[k] : mine[k] = o[k]; for (const c of host ? [...others.keys()] : [conn]) if (c?.open) c.send(mine); } };
+  function open(text, asHost) { if (code) close(); code = text; host = asHost; since = Date.now(); store('-code', code); timer = setInterval(check, 3000); check(); netDraw(); }
+  return { p2p: true, peers, open, close, code: () => code, problem, onPeers: f => { fn = f; },
+    presence: async o => { for (const k in o) o[k] === null ? delete mine[k] : mine[k] = o[k]; link?.send(mine); } };
 }
 async function invite() {
   const url = `${location.origin}${location.pathname}?table=${room.code()}`;
@@ -493,7 +486,7 @@ async function invite() {
 }
 function enter() { const c = cleanCode($('code').value); if (c.length === 6) room.open(c, false); else $('code').focus(); }
 $('code').onkeydown = e => { if (e.key === 'Enter') enter(); };
-const showFine = () => { $('netFine').textContent = room?.p2p || !window.claude ? L('Friends only need the link: no account, no app. The host’s page runs the game, so keep it open. Moves go straight between your browsers, encrypted; the free PeerJS service only connects you. The host’s page deals and can see all hands.', '朋友有條連結就玩得，唔使開戶口，亦唔使裝 app。牌局喺開枱嗰位部機度行，所以嗰頁唔好閂。出牌資料會加密，直接喺大家嘅瀏覽器之間傳送，免費嘅 PeerJS 服務只係幫手接通。派牌喺開枱嗰部機度做，所以嗰部機睇到所有牌。')
+const showFine = () => { $('netFine').textContent = room?.p2p || !window.claude ? L('Friends only need the link: no account, no app. The host’s page runs the game, so keep it open. Everything is encrypted and passes through two free public relays, which cannot read it. The host’s page deals and can see all hands.', '朋友有條連結就玩得，唔使開戶口，亦唔使裝 app。牌局喺開枱嗰位部機度行，所以嗰頁唔好閂。所有資料都會加密，再經兩個免費嘅公共中轉站傳送，中轉站睇唔到內容。派牌喺開枱嗰部機度做，所以嗰部機睇到所有牌。')
   : L('Friends need this page open and a Claude sign-in: invite them by email from Share. The host’s page runs the game, so keep it open. Hands are encrypted between players, but the host’s page deals and can see them.', '朋友要開住呢頁，並且登入 Claude：喺「Share」用電郵邀請佢哋。牌局喺開枱嗰位部機度行，所以嗰頁唔好閂。手牌會加密傳送，但開枱嗰部機負責派牌，所以睇到所有牌。'); };
 
 // Host side
@@ -619,7 +612,7 @@ $('nick').onchange = () => { store('-nick', nick()); share({ name: nick() }); if
 async function connect() {
   const off = ['Online play is not available in this view. Open the page on claude.ai, signed in, from an email invitation.', '喺呢度玩唔到連線。請喺電郵邀請入面開連結，再登入 claude.ai。'];
   try {
-    const r = window.claude ? await window.claude.use?.('room') : peerRoom();
+    const r = window.claude ? await window.claude.use?.('room') : relayRoom();
     if (!r) { note = off; return netDraw(); }
     me = await identity(); room = r; showFine();
     if (T) { share({ id: me.id, name: nick(), want: null }); T.on ? step() : publish(); }

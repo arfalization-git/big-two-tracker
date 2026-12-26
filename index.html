@@ -71,7 +71,7 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
 
 <dialog id="share"><h2 data-yue="即時分享分數">Share scores live</h2><p id="shareSay" aria-live="polite" style="margin-top:10px"></p><div class="acts" id="shareActs"></div>
  <div id="watchBox"><label for="watchCode" data-yue="想睇另一部機嘅分數？輸入枱號">Follow another device? Enter its code</label><input id="watchCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="acts"><button id="watchGo" data-yue="睇分數">Follow</button></div></div>
- <p class="soft" style="margin-top:14px" data-yue="會傳送名、分數、出過嘅牌同提示；追蹤出問題嗰陣，仲會傳鏡頭影到嘅枱面相片。有枱號嘅人都睇到。資料直接喺啲機之間傳送，免費嘅 PeerJS 服務只係幫手接通。">Names, scores, plays and warnings are sent. When tracking has a problem, a picture from the camera is sent too. Anyone with the code can follow. Devices connect directly; the free PeerJS service only introduces them.</p><div class="acts"><button id="shareClose" data-yue="關閉">Close</button></div></dialog>
+ <p class="soft" style="margin-top:14px" data-yue="會傳送名、分數、出過嘅牌同提示；追蹤出問題嗰陣，仲會傳鏡頭影到嘅枱面相片。有枱號嘅人都睇到。所有資料都會加密，再經兩個免費嘅公共中轉站傳送，中轉站睇唔到內容。">Names, scores, plays and warnings are sent. When tracking has a problem, a picture from the camera is sent too. Anyone with the code can follow. It is all encrypted and passes through two free public relays, which cannot read it.</p><div class="acts"><button id="shareClose" data-yue="關閉">Close</button></div></dialog>
 <dialog id="help" aria-label="Help 說明">
 <h2>How to use <span lang="zh-HK">使用說明</span></h2>
 <details name="lang"><summary>English</summary>
@@ -138,6 +138,7 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
 
 <script src="card-vision.js?v=3"></script>
 <script src="track.js?v=3"></script>
+<script src="relay.js?v=1"></script>
 <script>
 {
 const $ = id => document.getElementById(id), KEY = 'big2-tracker-v1', WIDE = 960;
@@ -149,7 +150,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), ch
 const btn = (a, text, cls = '', off = false) => `<button data-a="${a}" class="${cls}" ${off ? 'disabled' : ''}>${text}</button>`;
 const blank = () => ({ left: [null, null, null, null], fate: '' }); // score only: cards left, and what became of the drawn card: h2 = player 2 holds it, l2 = player 2 played it late, e = played early
 const newMatch = (mode, names, seats) => ({ mode, names, seats, totals: [0, 0, 0, 0], rounds: [], stage: 'draw', special: null, plays: [], held: null, looks: [0, 0, 0, 0], look: '', count: blank() }); // look: '', 'who' (asking who pays) or 'show'
-const net = { code: '', peer: null, conn: null, conns: new Set(), heard: 0, dialled: 0, timer: 0, lib: null, note: null, warn: null, told: 'null', last: '', copied: false, shot: '', shotAt: 0, parts: [] };
+const net = { code: '', link: null, fans: new Map(), heard: 0, since: 0, timer: 0, warn: null, told: 'null', last: '', copied: false, shot: '', shotAt: 0 };
 let S = newMatch('200', ['Player 1', 'Player 2', 'Player 3', 'Player 4'], []);
 let deck = Array(52).fill(null), suit = 3, found = [], stream = null, edit = null, paused = false, msg = '', cache = [], watcher = new Watcher(), timer = 0, still = null, spots = [], unclear = 0, cutFor = 0, ignore = [], ignoreUntil = 0, lost = false;
 
@@ -325,11 +326,10 @@ function look(v, t) {
 /** While something is wrong, followers get a picture of the table with the marks on it: at once, then every 5 seconds. */
 const shotCv = document.createElement('canvas');
 function snap() {
-  if (!net.code || ![...net.conns].some(c => c.open) || !trouble() || Date.now() - net.shotAt < 5000) return;
+  if (!net.fans.size || !trouble() || Date.now() - net.shotAt < 5000) return;
   net.shotAt = Date.now(); const k = 640 / Math.max(work.width, work.height), w = shotCv.width = Math.round(work.width * k), h = shotCv.height = Math.round(work.height * k), g = shotCv.getContext('2d');
   g.drawImage(work, 0, 0, w, h); g.drawImage($('o'), 0, 0, w, h);
-  const url = shotCv.toDataURL('image/jpeg', .6), n = Math.ceil(url.length / 8000); // in pieces: one message may hold 16 KB
-  for (const c of net.conns) if (c.open) for (let i = 0; i < n; i++) c.send({ shot: net.shotAt, i, n, part: url.slice(i * 8000, i * 8000 + 8000) });
+  net.link.send({ shot: shotCv.toDataURL('image/jpeg', .6) });
 }
 function overlay(cards) {
   const c = $('o'), g = c.getContext('2d'), z = c.width / 960; g.clearRect(0, 0, c.width, c.height);
@@ -429,13 +429,13 @@ $('setup').onclick = e => { const k = e.target.closest('[data-simple]'); if (k) 
   const m = e.target.dataset.new; if (m) { S = { ...newMatch(m, names(), S.seats), byHand: S.byHand, simple: S.simple, hell: S.hell }; $('setup').close(); resume(); } };
 
 // ---- live scores on other devices. This page sends its state to every page that follows its code; followers only listen.
-const PEERJS = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js', HASH = 'sha256-rV2IcNHjiZFPnLqNNb4xPEMnxp7goiHkgum/diETb+U=', LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const store = (k, v) => { try { return v === undefined ? localStorage.getItem(KEY + k) : v === null ? localStorage.removeItem(KEY + k) : localStorage.setItem(KEY + k, v); } catch { return null; } };
 function packet() { // the hidden card stays on this device until the round is over
   const { mode, names, totals, rounds, stage, plays, looks, hell, special } = S;
   return { mode, names, totals, rounds, stage, plays, looks, hell, special: stage === 'count' || stage === 'play' && state().out < 0 ? null : special, warn: trouble() };
 }
-function cast() { if (net.code && !guest) { const p = packet(); for (const c of net.conns) if (c.open) c.send(p); } }
+function cast() { if (!guest && net.fans.size) net.link?.send(packet()); }
 /** Only known fields, as plain numbers and short texts: they come from someone else's page. */
 function clean(o) {
   const four = f => [0, 1, 2, 3].map(f), list = (a, n) => Array.isArray(a) ? a.slice(0, n) : [], int = (n, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+n) || 0));
@@ -445,43 +445,35 @@ function clean(o) {
     plays: list(o.plays, 60).map(p => ({ who: int(p.who, 0, 3), cards: list(p.cards, 5).map(c => int(c, 0, 51)) })) };
 }
 function hear(o) {
-  if (o.shot) { // pieces of a picture, in order
-    if (!o.i) net.parts = []; if (typeof o.part !== 'string' || o.part.length > 8000 || o.i !== net.parts.length || o.i > 60) return; net.parts.push(o.part);
-    const url = o.i === o.n - 1 && net.parts.join(''); if (url && /^data:image\/jpeg;base64,[\w+/=]+$/.test(url)) { net.shot = url; say(); } return;
-  }
-  net.heard = Date.now(); net.note = null; const key = JSON.stringify(o); if (key === net.last) return say();
+  if (o.shot) { if (typeof o.shot === 'string' && o.shot.length < 400000 && /^data:image\/jpeg;base64,[\w+/=]+$/.test(o.shot)) { net.shot = o.shot; say(); } return; }
+  net.heard = Date.now(); const key = JSON.stringify(o); if (key === net.last) return say();
   try { const s = clean(o); net.warn = Array.isArray(o.warn) ? o.warn.slice(0, 2).map(x => String(x).slice(0, 300)) : null; S = s; net.last = key; draw(); } catch (e) { console.error(e); }
 }
 const live = () => Date.now() - net.heard < 10000;
-const guestSay = () => net.note ? L(...net.note) : !net.heard ? L(`Connecting to ${guest}…`, `連線緊，枱號 ${guest}…`) : !live() ? L('Connection lost. These scores may be old. Trying again…', '斷咗線，分數可能唔係最新。再試緊…') : net.warn ? L(...net.warn) : L(`Live from table ${guest}.`, `枱號 ${guest}，即時更新。`);
-function dial() { net.dialled = Date.now(); net.conn?.close(); const c = net.conn = net.peer.connect('big2-tracker-' + net.code, { serialization: 'json', reliable: true }); c?.on('data', o => { if (c === net.conn && o && typeof o === 'object') hear(o); }); }
-function makePeer() {
-  const p = net.peer = guest ? new Peer() : new Peer('big2-tracker-' + net.code);
-  p.on('open', () => { if (p !== net.peer) return; net.note = null; guest ? dial() : shareDraw(); });
-  p.on('connection', c => { if (guest || p !== net.peer || net.conns.size > 11) return c.close();
-    net.conns.add(c); const gone = () => { net.conns.delete(c); shareDraw(); }; c.on('open', () => { c.send(packet()); net.shotAt = 0; shareDraw(); }); c.on('close', gone); c.on('error', gone); });
-  p.on('error', e => { if (p !== net.peer || e.type === 'unavailable-id') return; // that one: this page just reloaded and the service still holds its old place
-    net.note = e.type === 'peer-unavailable' ? [`Table ${net.code} was not found. Check the code. Still trying…`, `搵唔到枱號 ${net.code}。睇清楚枱號。仲試緊…`] : ['No connection. Trying again…', '連唔到線，再試緊…']; if (guest) say(); else shareDraw(); });
+const guestSay = () => netNote() ? L(...netNote()) : !net.heard ? L(`Connecting to ${guest}…`, `連線緊，枱號 ${guest}…`) : !live() ? L('Connection lost. These scores may be old. Trying again…', '斷咗線，分數可能唔係最新。再試緊…') : net.warn ? L(...net.warn) : L(`Live from table ${guest}.`, `枱號 ${guest}，即時更新。`);
+function online(code) {
+  net.link?.close(); net.code = code; net.since = Date.now(); if (!guest) store('-code', code);
+  net.link = relay('big2-tracker', code, { hello: () => guest ? { follow: 1 } : packet(), status: () => { net.since = Date.now(); guest ? say() : shareDraw(); },
+    hear: (from, o) => {
+      if (guest) { if (o && typeof o === 'object' && !o.follow) hear(o); return; }
+      if (!o) net.fans.delete(from); else if (o.follow && (net.fans.has(from) || net.fans.size < 12)) { if (!net.fans.has(from)) net.shotAt = 0; net.fans.set(from, Date.now()); }
+      shareDraw();
+    } });
+  clearInterval(net.timer); net.timer = setInterval(beat, 3000); shareDraw();
 }
-async function beat() { // every 3 seconds: resend, and repair whatever is broken
-  if (!window.Peer) {
-    net.lib ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = PEERJS; s.integrity = HASH; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = no; document.head.append(s); });
-    try { await net.lib; } catch { net.lib = null; net.note = ['No connection. Trying again…', '連唔到線，再試緊…']; }
-    if (!window.Peer || !net.code) return guest ? say() : shareDraw();
-  }
-  if (!net.peer || net.peer.destroyed) makePeer();
-  else if (net.peer.disconnected) net.peer.reconnect();
-  else if (guest && net.peer.open && Date.now() - Math.max(net.heard, net.dialled) > 9000) dial();
-  guest ? say() : cast();
+function beat() { // every 3 seconds: say we are still here, and drop whoever went silent
+  for (const [k, t] of net.fans) if (Date.now() - t > 15000) net.fans.delete(k);
+  if (guest) { net.link.send({ follow: 1 }); say(); } else { cast(); shareDraw(); }
 }
-function online(code) { net.code = code; if (!guest) store('-code', code); clearInterval(net.timer); net.timer = setInterval(beat, 3000); beat(); shareDraw(); }
-function offline() { clearInterval(net.timer); net.code = ''; net.conns.clear(); net.peer?.destroy(); net.peer = net.note = null; store('-code', null); shareDraw(); }
-addEventListener('pagehide', () => net.peer?.destroy());
+/** Why the devices have not met yet, as [English, Cantonese], or null. */
+const netNote = () => Date.now() - net.since < 9000 ? null : !net.link?.up() ? ['No connection. Trying again…', '連唔到線，再試緊…']
+  : guest && !net.heard ? [`Table ${net.code} was not found. Check the code. Still trying…`, `搵唔到枱號 ${net.code}。睇清楚枱號。仲試緊…`] : null;
+function offline() { clearInterval(net.timer); net.link?.close(); net.link = null; net.code = ''; net.fans.clear(); store('-code', null); shareDraw(); }
 function shareDraw() {
-  const on = net.code && !guest, ready = net.peer?.open, n = [...net.conns].filter(c => c.open).length;
+  const on = net.code && !guest, ready = net.link?.up(), n = net.fans.size, note = on && netNote();
   if (!guest) $('shareBtn').textContent = on ? L(`Sharing: ${n}`, `分享緊：${n}`) : L('Share scores', '分享分數');
   $('shareSay').innerHTML = !on ? L('Everyone can follow the scores and plays on their own phone. This device keeps the camera.', '每個人都可以喺自己部電話睇住分數同出牌。呢部機繼續負責鏡頭。')
-    : `<span class="code">${net.code}</span><br>${net.note ? L(...net.note) : !ready ? L('Connecting…', '連線緊…') : L(`${n} device${n === 1 ? '' : 's'} following. Keep this page open.`, `有 ${n} 部機睇緊。唔好閂呢頁。`)}`;
+    : `<span class="code">${net.code}</span><br>${note ? L(...note) : !ready ? L('Connecting…', '連線緊…') : L(`${n} device${n === 1 ? '' : 's'} following. Keep this page open.`, `有 ${n} 部機睇緊。唔好閂呢頁。`)}`;
   $('shareActs').innerHTML = on ? `<button class="go" data-s="link">${net.copied ? L('Link copied', '已複製連結') : L('Send the link', '傳送連結')}</button><button data-s="stop">${L('Stop sharing', '停止分享')}</button>` : `<button class="go" data-s="start">${L('Start sharing', '開始分享')}</button>`;
   $('watchBox').hidden = !!on;
 }
