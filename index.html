@@ -22,7 +22,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-o
 @media(max-width:480px){h1{width:100%}}
 @media(min-width:820px){#cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
 #cam{position:relative;background:#2c050d;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
-#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%}#cam canvas{touch-action:manipulation}
+#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%}#cam canvas{touch-action:manipulation}#camBtn{position:relative;z-index:1}
 #say{font-weight:700;min-height:24px}.warn{background:var(--ivory);color:#8d0f22;border-radius:10px;padding:12px 14px;font-weight:700}
 ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 ol button{width:100%;display:flex;gap:10px;align-items:center;text-align:left}ol button b{width:5.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
