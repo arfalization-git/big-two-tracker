@@ -75,7 +75,7 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <li>On the picture, tap where each player puts down cards, in turn order. Do not move the phone after this.</li></ol>
  <h3>Each round</h3>
  <ol><li>Shuffle, draw one card and show it to the camera.</li>
- <li>Put it back, deal 13 cards each, then tap <b>Start play</b>.</li>
+ <li>Everyone remembers it. Put it back, deal 13 cards each, then tap <b>Hide it and start play</b>. To see it again, tap <b>Look again</b> and choose who takes the +10.</li>
  <li>Put your cards in front of you, face up and side by side. Cards must not touch or overlap. Wait about 2 seconds for each play to appear in the list.</li>
  <li>Something wrong? Tap the play to correct it, or tap <b>Add a play</b>. A yellow outline means the card could not be read.</li>
  <li>When someone runs out of cards, check the cards left, then tap <b>Score this round</b>.</li></ol>
@@ -83,7 +83,8 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <ul><li>One point for each card left. The drawn card’s number sets the multiplier: ×2 from that many cards left, ×3 from 3 more. J, Q and K count as 10, A as 1.</li>
  <li>The drawn card’s suit sets who takes +20: ♠︎ 1st place, ♥︎ 2nd, ♣︎ 3rd, ♦︎ 4th. Tied players share a place.</li>
  <li>Still holding the drawn card: +20 before multiplying. Played it when an opponent had 5 cards or fewer: −10.</li>
- <li><b>Hell mode</b> (choose it under Players): the +20 for position is multiplied too, so one bad round can cost up to 159 points.</li>
+ <li>Looking at the drawn card again: +10 each time, never multiplied.</li>
+ <li><b>Hell mode</b> (choose it under Players): the +20 for position is multiplied too, so one bad round can cost up to 159 points before any extra looks.</li>
  <li>Coordinate tags: beside a player, X is cards left and Y is their current place. On the drawn card, X is its number and Y the place that takes +20.</li>
  <li>If the next player has one card left, a single must be your highest card, and you may not pass if it can beat the table. The app does not check this.</li>
  <li>The match ends after 10 rounds, or when someone reaches 200, whichever you chose.</li></ul>
@@ -97,7 +98,7 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <li>喺畫面上面，跟出牌次序撳每位玩家放牌嘅位置。之後唔好再郁部電話。</li></ol>
  <h3>每一局</h3>
  <ol><li>洗牌之後抽一張牌，畀鏡頭影到。</li>
- <li>將張牌放返入副牌，每人派 13 張，然後撳 <b>開始打牌</b>。</li>
+ <li>大家記住張牌。將佢放返入副牌，每人派 13 張，然後撳 <b>收起張牌，開始打牌</b>。想再睇，撳 <b>再睇一次</b>，再揀邊個加 10 分。</li>
  <li>出牌時，將啲牌打開並排放喺自己前面，唔好掂到或者疊住。每次等大約 2 秒，等佢出現喺紀錄度。</li>
  <li>認錯咗？撳嗰一手牌就可以改，或者撳 <b>加一手牌</b>。黃色框即係認唔到嗰張牌。</li>
  <li>有人出晒牌之後，核對每人剩低幾多張，再撳 <b>計呢局分</b>。</li></ol>
@@ -105,7 +106,8 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <ul><li>每剩一張牌計 1 分。抽中張牌嘅數字決定倍數：剩牌數目去到嗰個數就 ×2，再多 3 張就 ×3。J、Q、K 當 10，A 當 1。</li>
  <li>抽中張牌嘅花色決定邊個加 20 分：♠︎ 葵扇係第一名，♥︎ 紅心係第二名，♣︎ 梅花係第三名，♦︎ 階磚係第四名。剩牌一樣多就同名次，一齊加。</li>
  <li>完局時抽中嗰張牌仲喺手：先加 20 分，再計倍數。如果出嗰張牌嗰陣，有對手剩 5 張或以下：減 10 分。</li>
- <li><b>地獄模式</b>（喺「玩家」度揀）：名次加嗰 20 分都要計倍數，一局最多可以輸 159 分。</li>
+ <li>再睇抽中嗰張牌：每次加 10 分，唔計倍數。</li>
+ <li><b>地獄模式</b>（喺「玩家」度揀）：名次加嗰 20 分都要計倍數，一局最多可以輸 159 分（未計再睇牌嘅分）。</li>
  <li>座標標籤：玩家旁邊嘅 X 係剩牌數目，Y 係而家嘅名次。抽中嗰張牌嘅 X 係牌嘅數字，Y 係要加 20 分嘅名次。</li>
  <li>下家剩一張牌嗰陣，出單張一定要出最大嗰張；如果大得過枱面，就唔可以 pass。呢條規則個 app 唔會幫你檢查。</li>
  <li>打夠 10 局，或者有人去到 200 分就完，睇你揀邊種玩法。</li></ul>
@@ -123,15 +125,15 @@ const EN = ['diamonds', 'clubs', 'hearts', 'spades'], ZH = ['階磚', '梅花', 
 const LINE = [11, 12, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // A, 2, 3 ... K
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), chip = c => `<span class="c ${su(c) % 2 ? '' : 'r'}">${cardName(c)}\uFE0E</span>`;
 const btn = (a, text, cls = '', off = false) => `<button data-a="${a}" class="${cls}" ${off ? 'disabled' : ''}>${text}</button>`;
-const newMatch = (mode, names, seats) => ({ mode, names, seats, totals: [0, 0, 0, 0], rounds: [], stage: 'draw', special: null, plays: [], held: null });
+const newMatch = (mode, names, seats) => ({ mode, names, seats, totals: [0, 0, 0, 0], rounds: [], stage: 'draw', special: null, plays: [], held: null, looks: [0, 0, 0, 0], look: '' }); // look: '', 'who' (asking who pays) or 'show'
 let S = newMatch('200', ['Player 1', 'Player 2', 'Player 3', 'Player 4'], []);
 let deck = Array(52).fill(null), suit = 3, found = [], stream = null, edit = null, paused = false, msg = '', cache = [], watcher = new Watcher(), timer = 0, still = null, spots = [], unclear = 0;
 
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
 const learned = () => deck.filter(Boolean).length, known = s => LINE.every(r => deck[r * 4 + s]);
-const state = () => replay(S.plays, S.special), scores = r => tally(r.counts, r.special, r.held, r.lateBy, r.hell);
+const state = () => replay(S.plays, S.special), scores = r => tally(r.counts, r.special, r.held, r.lateBy, r.hell).map((x, i) => { const peek = 10 * (r.looks?.[i] || 0); return { ...x, peek, total: x.total + peek }; });
 const ended = () => S.mode === '10' ? S.rounds.length >= 10 : Math.max(...S.totals) >= 200;
-const working = (x, hell) => { const all = [x.cards, x.hold && 20, hell && x.pen].filter((n, i) => !i || n); return (all.length > 1 && x.mult > 1 ? `(${all.join(' + ')})` : all.join(' + ')) + (x.mult > 1 ? ` × ${x.mult}` : '') + (x.pen && !hell ? ' + 20' : '') + (x.late ? ' − 10' : ''); };
+const working = (x, hell) => { const all = [x.cards, x.hold && 20, hell && x.pen].filter((n, i) => !i || n); return (all.length > 1 && x.mult > 1 ? `(${all.join(' + ')})` : all.join(' + ')) + (x.mult > 1 ? ` × ${x.mult}` : '') + (x.pen && !hell ? ' + 20' : '') + (x.peek ? ` + ${x.peek}${L(' for looking', '（睇牌）')}` : '') + (x.late ? ' − 10' : ''); };
 const xy = (x, y) => `<span class="xy">X${String(x).padStart(2, 0)} Y${y}</span>`; // cards left, place
 const hero = c => `<div><h2>${chip(c)} ${MODE[targetOf(c)]}</h2>${xy(nOf(c), targetOf(c))}<p>${L(`${ORD[targetOf(c)]} place takes +20. ×2 from ${nOf(c)}, ×3 from ${nOf(c) + 3} cards left.`, `${ORD[targetOf(c)]}加 20 分。剩 ${nOf(c)} 張起 ×2，${nOf(c) + 3} 張起 ×3。`)}</p>${S.hell ? `<p><b>${L('Hell mode: the +20 is multiplied too.', '地獄模式：加嗰 20 分都要計倍數。')}</b></p>` : ''}</div>`;
 
@@ -157,11 +159,13 @@ const VIEW = {
   seats: () => `<div><h2>${L('Mark the seats', '標記座位')}</h2><p>${S.seats.length < 4 ? L(`On the picture, tap where <b>${esc(S.names[S.seats.length])}</b> lays down cards. Go round in turn order.`, `喺畫面上撳 <b>${esc(S.names[S.seats.length])}</b> 放牌嘅位置，跟出牌次序逐個撳。`) : L('All four seats are marked. Keep the phone still from now on.', '四個座位都標記好。由而家開始唔好再郁部電話。')}</p></div>
    <div class="acts">${btn('reseat', L('Start again', '重新標記'), '', !S.seats.length)}${btn('seated', L('Seats are right', '座位啱晒'), 'go', S.seats.length < 4)}</div>`,
   draw: () => S.special === null ? `<div>${L(`<h2>Round ${S.rounds.length + 1}</h2><p>Lay the drawn card face up on the table and hold still for a second.</p>`, `<h2>第 ${S.rounds.length + 1} 局</h2><p>將抽中嘅牌打開放喺枱面，等一秒唔好郁。</p>`)}</div>${btn('pick', L('Choose it by hand', '自己揀牌'), 'wide')}`
-   : `${hero(S.special)}<p>${L('Put it back in the deck, deal, and clear the table of face-up cards.', '將張牌放返入副牌再派牌，枱面唔好留低打開咗嘅牌。')}</p>${btn('play', L('Start play', '開始打牌'), 'go wide')}${btn('pick', L('Wrong card? Change it', '認錯牌？撳呢度改'), 'wide')}`,
+   : `${hero(S.special)}<p>${L('Remember it: it is hidden once play starts, and looking again costs 10 points. Put it back in the deck, deal, and clear the table of face-up cards.', '記住佢：開始打牌就會收起，想再睇要加 10 分。將張牌放返入副牌再派牌，枱面唔好留低打開咗嘅牌。')}</p>${btn('play', L('Hide it and start play', '收起張牌，開始打牌'), 'go wide')}${btn('pick', L('Wrong card? Change it', '認錯牌？撳呢度改'), 'wide')}`,
   play: () => { const st = state(), bad = problem(st), ask = st.playedBy === null && st.out >= 0 && holder(st) === null || S.held !== null && st.playedBy === null;
    const where = st.playedBy === null ? L('Not played yet.', '抽中嗰張牌未出。') : L(`Played by ${esc(S.names[st.playedBy])}${st.late ? ', late (−10)' : ', early'}.`, `${esc(S.names[st.playedBy])} 已經出咗${st.late ? '，夠遲（−10）' : '，太早，冇得減分'}。`);
-   return `${hero(S.special)}<p><b>${where}</b></p>
-   ${ask ? `<div><p>${L(`Who still holds ${chip(S.special)}?`, `邊個仲揸住 ${chip(S.special)}？`)}</p><div class="acts">${S.names.map((n, i) => st.left[i] > 0 ? btn('hold' + i, esc(n), S.held === i ? 'on' : '') : '').join('')}</div></div>` : ''}
+   const over = st.out >= 0, hidden = S.look === 'who' ? `<div><h2>${L('Who wants to look?', '邊個想睇？')}</h2><p>${L('That player takes +10. Everyone else, look away.', '嗰位玩家加 10 分，其他人唔好望。')}</p></div><div class="acts">${S.names.map((n, i) => btn('pay' + i, esc(n))).join('')}${btn('hide', L('Cancel', '取消'))}</div>`
+    : `<div><h2>${L('The drawn card is hidden', '抽中嘅牌已經收起')}</h2></div>${btn('ask', L('Look again: +10', '再睇一次：+10 分'), 'wide')}`;
+   return `${over || S.look === 'show' ? `${hero(S.special)}<p><b>${where}</b></p>${over ? '' : btn('hide', L('Hide the card', '收起張牌'), 'go wide')}` : hidden}
+   ${ask && over ? `<div><p>${L(`Who still holds ${chip(S.special)}?`, `邊個仲揸住 ${chip(S.special)}？`)}</p><div class="acts">${S.names.map((n, i) => st.left[i] > 0 ? btn('hold' + i, esc(n), S.held === i ? 'on' : '') : '').join('')}</div></div>` : ''}
    ${st.out >= 0 && bad ? `<p class="warn">${esc(bad)}</p>` : ''}${st.out >= 0 ? btn('score', L('Score this round', '計呢局分'), 'go wide', !!bad) : ''}
    <div class="acts">${btn('add', L('Add a play', '加一手牌'))}${btn('pause', paused ? L('Resume watching', '繼續睇牌') : L('Pause watching', '暫停睇牌'))}</div>
    <p class="soft">${S.plays.length ? L('Latest first. Tap a play to correct it.', '最新嗰手排最先。撳一手牌就可以改。') : L('Lay each card side by side with a gap, in front of you.', '出牌時將啲牌並排放喺自己前面，中間留空位。')}</p>
@@ -174,7 +178,7 @@ const VIEW = {
 function draw() {
   save(); document.body.classList.toggle('hell', !!S.hell);
   const st = S.stage === 'play' ? state() : null, left = st?.left.map(n => Math.max(0, n)), pos = st && places(left);
-  $('board').innerHTML = S.names.map((n, i) => `<div><span>${esc(n)}</span><b>${S.totals[i]}</b>${st ? `<span>${L(`${left[i]} left`, `剩 ${left[i]} 張`)}</span>${xy(left[i], pos[i])}` : ''}</div>`).join('');
+  $('board').innerHTML = S.names.map((n, i) => `<div><span>${esc(n)}</span><b>${S.totals[i]}</b>${st && S.looks[i] ? `<span>+${10 * S.looks[i]}${L(' for looking', '（睇牌）')}</span>` : ''}${st ? `<span>${L(`${left[i]} left`, `剩 ${left[i]} 張`)}</span>${xy(left[i], pos[i])}` : ''}</div>`).join('');
   $('stage').innerHTML = VIEW[S.stage](); say();
 }
 function say() {
@@ -304,17 +308,20 @@ $('stage').onclick = e => {
   if (a === 'reseat') S.seats = [];
   if (a === 'seated') return resume();
   if (a === 'pick') return openEdit(undefined, true);
-  if (a === 'play') { S.plays = []; S.held = null; paused = false; S.back = 'play'; return go('play'); }
+  if (a === 'play') { S.plays = []; S.held = null; S.looks = [0, 0, 0, 0]; S.look = ''; paused = false; S.back = 'play'; return go('play'); }
   if (a === 'add') return openEdit(undefined);
   if (a === 'edit') return openEdit(i);
   if (a === 'pause') { paused = !paused; watcher.reset(); }
   if (a === 'hold') S.held = i;
+  if (a === 'ask') S.look = 'who';
+  if (a === 'pay' && S.look === 'who') { S.looks[i]++; S.look = 'show'; }
+  if (a === 'hide') S.look = '';
   if (a === 'score') {
     const st = state(); if (problem(st)) return draw();
-    const r = { special: S.special, counts: st.left, held: holder(st), lateBy: st.late ? st.playedBy : -1, hell: S.hell };
+    const r = { special: S.special, counts: st.left, held: holder(st), lateBy: st.late ? st.playedBy : -1, hell: S.hell, looks: S.looks };
     S.rounds.push(r); scores(r).forEach((x, k) => S.totals[k] += x.total); S.back = 'done'; return go('done');
   }
-  if (a === 'undo') { scores(S.rounds.pop()).forEach((x, k) => S.totals[k] -= x.total); S.back = 'play'; paused = true; return go('play'); }
+  if (a === 'undo') { const r = S.rounds.pop(); scores(r).forEach((x, k) => S.totals[k] -= x.total); S.looks = r.looks || [0, 0, 0, 0]; S.back = 'play'; paused = true; return go('play'); }
   if (a === 'next') { if (ended()) S = { ...newMatch(S.mode, S.names, S.seats), byHand: S.byHand, hell: S.hell }; S.special = null; S.plays = []; S.held = null; S.back = 'draw'; return go('draw'); }
   draw();
 };
@@ -344,7 +351,7 @@ function start(d) {
   let old = d?.plays ? d : null;
   if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
   try { const k = JSON.parse(localStorage.getItem(KEY + '-deck')); if (k?.length === 52) deck = k.map(x => x && unpack(x)); } catch {}
-  if (old?.plays) { S = JSON.parse(JSON.stringify(old)); draw(); } else { resume(); $('setBtn').click(); }
+  if (old?.plays) { S = JSON.parse(JSON.stringify(old)); S.looks ??= [0, 0, 0, 0]; S.look ??= ''; draw(); } else { resume(); $('setBtn').click(); }
 }
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => S);
