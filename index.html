@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Big Two live tracker</title>
+<meta name="claude:search" content="A live camera scorekeeper for four people playing Big Two (Deuces, Choh Dai Di) with real cards. A phone above the table learns the deck once, then follows who plays which card, counts cards left, watches the drawn card and scores each round. Red card-table look, with a play list to correct by tap.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caprasimo&family=Figtree:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:dark;--felt:#8c1c2e;--deep:#64111f;--ivory:#fff8ea;--ink:#251316;--red:#c4162f;--mint:#8fe3cf;--soft:#f3cfc9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--felt);color:var(--ivory);font:500 16px/1.45 Figtree,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:12px 16px 32px;display:grid;gap:14px}
+h1,h2{font-family:Caprasimo,Georgia,serif;font-weight:400;line-height:1.05;margin:0}h1{font-size:22px;margin-right:auto}h2{font-size:28px}
+p{margin:0}header,.acts{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+button{font:700 16px/1.2 Figtree,system-ui,sans-serif;min-height:48px;padding:8px 14px;border:0;border-radius:10px;background:var(--deep);color:var(--ivory);cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--mint);outline-offset:2px}button:disabled{opacity:.45;cursor:default}
+.go{background:var(--mint)!important;color:#0d2b25!important}.wide{width:100%}.on{box-shadow:inset 0 0 0 3px var(--mint)}[hidden]{display:none!important}
+#board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--deep);border-radius:12px;overflow:hidden}
+#board div{padding:8px 4px;text-align:center}#board b{display:block;font:400 26px/1.1 Caprasimo,Georgia,serif}#board span{display:block;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cols{display:grid;gap:14px;align-items:start}#stage{display:grid;gap:14px}
+@media(max-width:480px){h1{width:100%}}
+@media(min-width:820px){#cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+#cam{position:relative;background:#2c050d;border-radius:12px;overflow:hidden;aspect-ratio:16/9;display:grid;place-items:center}
+#cam video,#cam canvas{position:absolute;inset:0;width:100%;height:100%}#cam canvas{touch-action:manipulation}
+#say{font-weight:700;min-height:24px}.warn{background:var(--ivory);color:#8d0f22;border-radius:10px;padding:12px 14px;font-weight:700}
+ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+ol button{width:100%;display:flex;gap:10px;align-items:center;text-align:left}ol button b{width:5.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ol small{color:#ffd9d2;font-size:14px;margin-left:auto;text-align:right}
+.c{display:inline-block;background:var(--ivory);color:var(--ink);border-radius:6px;padding:3px 6px;font-weight:800;margin-right:3px}.r{color:var(--red)!important}
+.soft{font-size:14px;color:var(--soft)}
+table{width:100%;border-collapse:collapse}th,td{padding:9px 5px;text-align:right;border-bottom:1px solid #a94656;font-variant-numeric:tabular-nums}th{font-size:14px}td small{display:block}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+dialog{border:0;border-radius:16px;padding:18px;width:min(460px,calc(100vw - 16px));max-height:calc(100% - 16px);background:var(--ivory);color:var(--ink);color-scheme:light}dialog::backdrop{background:#2c050dcc}
+dialog button{background:#ecdcc3;color:var(--ink)}dialog .on{background:var(--mint)}dialog .acts{margin-top:14px}
+dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px Figtree,system-ui,sans-serif;width:100%;min-height:44px;padding:0 12px;border:2px solid #c9b291;border-radius:10px;background:#fff;color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:12px}.grid button{padding:0;min-height:44px;font-size:15px;background:#fff}.grid .on{background:var(--mint)}
+</style>
+</head>
+<body>
+<main>
+ <header><h1>Big Two tracker</h1><button id="setBtn">Players</button><button id="learnBtn">Deck</button><button id="seatBtn">Seats</button></header>
+ <section id="board" aria-label="Scores"></section>
+ <div id="cols">
+  <div><div id="cam"><video id="v" playsinline muted></video><canvas id="o"></canvas><button id="camBtn" class="go">Start camera</button></div><p id="say" role="status"></p></div>
+  <section id="stage"></section>
+ </div>
+ <p class="soft">The camera picture stays on this device and is not saved, except small pictures of your 52 cards used to recognise them. <button id="stopBtn" hidden>Stop camera</button></p>
+</main>
+<dialog id="setup"><h2>Players in turn order</h2>
+ <label for="p0">Player 1</label><input id="p0" maxlength="12" autocomplete="off"><label for="p1">Player 2, plays after player 1</label><input id="p1" maxlength="12" autocomplete="off">
+ <label for="p2">Player 3</label><input id="p2" maxlength="12" autocomplete="off"><label for="p3">Player 4</label><input id="p3" maxlength="12" autocomplete="off">
+ <div class="acts"><button class="go" id="keep">Save names</button><button data-new="200">New match to 200</button><button data-new="10">New match, 10 rounds</button></div></dialog>
+<dialog id="edit"><h2 id="eTitle"></h2><div class="acts" id="eWho"></div><div class="grid" id="eCards"></div>
+ <div class="acts"><button class="go" id="eSave">Save</button><button id="eUp">Move earlier</button><button id="eDown">Move later</button><button id="eDel">Delete play</button><button id="eNo">Cancel</button></div></dialog>
+
+<script src="card-vision.js"></script>
+<script src="track.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), KEY = 'big2-tracker-v1', ORD = ['', '1st', '2nd', '3rd', '4th'], WIDE = 960;
+const MODE = ['', 'Don’t win', 'Win or fall back', 'Avoid the middle', 'Don’t be last'], SUITS = [3, 2, 1, 0], SUITNAME = ['diamonds', 'clubs', 'hearts', 'spades'];
+const LINE = [11, 12, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // A, 2, 3 ... K
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), chip = c => `<span class="c ${su(c) % 2 ? '' : 'r'}">${cardName(c)}\uFE0E</span>`;
+const btn = (a, text, cls = '', off = false) => `<button data-a="${a}" class="${cls}" ${off ? 'disabled' : ''}>${text}</button>`;
+const newMatch = (mode, names, seats) => ({ mode, names, seats, totals: [0, 0, 0, 0], rounds: [], stage: 'draw', special: null, plays: [], held: null });
+let S = newMatch('200', ['Player 1', 'Player 2', 'Player 3', 'Player 4'], []);
+let deck = Array(52).fill(null), suit = 3, found = [], stream = null, edit = null, paused = false, msg = '', cache = [], watcher = new Watcher(), timer = 0, still = null, spots = [], unclear = 0;
+
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
+const learned = () => deck.filter(Boolean).length, known = s => LINE.every(r => deck[r * 4 + s]);
+const state = () => replay(S.plays, S.special), scores = r => tally(r.counts, r.special, r.held, r.lateBy);
+const ended = () => S.mode === '10' ? S.rounds.length >= 10 : Math.max(...S.totals) >= 200;
+const working = x => (x.hold ? `(${x.cards} + 20)` : x.cards) + (x.mult > 1 ? ` × ${x.mult}` : '') + (x.pen ? ' + 20' : '') + (x.late ? ' − 10' : '');
+const hero = c => `<div><h2>${chip(c)} ${MODE[targetOf(c)]}</h2><p>${ORD[targetOf(c)]} place takes +20. ×2 from ${nOf(c)}, ×3 from ${nOf(c) + 3} cards left.</p></div>`;
+
+/** Why the round can't be scored yet, or ''. */
+function problem(st) {
+  if (st.left.some(n => n < 0)) return 'Someone has more than 13 cards played. Check the list.';
+  const out = st.left.filter(n => !n).length;
+  if (out !== 1) return out ? 'Two players have no cards left. Check the list.' : 'Nobody is out of cards yet.';
+  if (st.playedBy === null && holder(st) === null) return `${cardName(S.special)} was not played. Tap who still holds it.`;
+  return '';
+}
+function holder(st) {
+  if (st.playedBy !== null) return -1;
+  const can = st.left.map((n, i) => n > 0 ? i : -1).filter(i => i >= 0);
+  return can.length === 1 ? can[0] : S.held !== null && st.left[S.held] > 0 ? S.held : null;
+}
+
+const VIEW = {
+  learn: () => `<div><h2>Teach it your deck</h2><p>Lay all 13 ${SUITNAME[suit]} face up in rows, <b>A, 2, 3 … J, Q, K</b>, left to right as seen on this screen. Leave a gap between cards and avoid lamp glare.</p></div>
+   <div class="acts">${SUITS.map(s => btn('suit' + s, `${SUIT[s]}\uFE0E ${known(s) ? 'done' : 'to do'}`, s === suit ? 'on' : '')).join('')}</div>
+   ${btn('learn', `Save these ${SUITNAME[suit]}`, 'go wide')}<p class="soft">Check that each label on the picture matches its card before saving.</p>
+   ${learned() === 52 ? btn('taught', 'Finished: go to the game', 'wide') : btn('skip', 'Skip and enter plays by hand', 'wide')}`,
+  seats: () => `<div><h2>Mark the seats</h2><p>${S.seats.length < 4 ? `On the picture, tap where <b>${esc(S.names[S.seats.length])}</b> lays down cards. Go round in turn order.` : 'All four seats are marked. Keep the phone still from now on.'}</p></div>
+   <div class="acts">${btn('reseat', 'Start again', '', !S.seats.length)}${btn('seated', 'Seats are right', 'go', S.seats.length < 4)}</div>`,
+  draw: () => S.special === null ? `<div><h2>Round ${S.rounds.length + 1}</h2><p>Lay the drawn card face up on the table and hold still for a second.</p></div>${btn('pick', 'Choose it by hand', 'wide')}`
+   : `${hero(S.special)}<p>Put it back in the deck, deal, and clear the table of face-up cards.</p>${btn('play', 'Start play', 'go wide')}${btn('pick', 'Wrong card? Change it', 'wide')}`,
+  play: () => { const st = state(), bad = problem(st), ask = st.playedBy === null && st.out >= 0 && holder(st) === null || S.held !== null && st.playedBy === null;
+   const where = st.playedBy === null ? 'Not played yet.' : `Played by ${esc(S.names[st.playedBy])}${st.late ? ', late (−10)' : ', early'}.`;
+   return `${hero(S.special)}<p><b>${where}</b></p>
+   ${ask ? `<div><p>Who still holds ${chip(S.special)}?</p><div class="acts">${S.names.map((n, i) => st.left[i] > 0 ? btn('hold' + i, esc(n), S.held === i ? 'on' : '') : '').join('')}</div></div>` : ''}
+   ${st.out >= 0 && bad ? `<p class="warn">${esc(bad)}</p>` : ''}${st.out >= 0 ? btn('score', 'Score this round', 'go wide', !!bad) : ''}
+   <div class="acts">${btn('add', 'Add a play')}${btn('pause', paused ? 'Resume watching' : 'Pause watching')}</div>
+   <p class="soft">${S.plays.length ? 'Latest first. Tap a play to correct it.' : 'Lay each card side by side with a gap, in front of you.'}</p>
+   <ol>${S.plays.map((p, i) => `<li><button data-a="edit${i}"><b>${esc(S.names[p.who])}</b><span>${p.cards.map(chip).join('')}</span>${st.notes[i] ? `<small>Check: ${esc(st.notes[i])}</small>` : ''}</button></li>`).reverse().join('')}</ol>`; },
+  done: () => { const r = S.rounds.at(-1), best = Math.min(...S.totals), win = S.names.filter((_, i) => S.totals[i] === best), end = ended();
+   return `<div><h2>${end ? `${win.map(esc).join(' and ')} ${win.length > 1 ? 'share the win' : 'wins'}` : `Round ${S.rounds.length} scored`}</h2><p>${chip(r.special)} was drawn: ${ORD[targetOf(r.special)]} place took +20.</p></div>
+   <table><thead><tr><th>Player</th><th>Working</th><th>Round</th><th>Total</th></tr></thead><tbody>${scores(r).map((x, i) => [x, i]).sort((a, b) => a[0].pos - b[0].pos).map(([x, i]) => `<tr><td><b>${esc(S.names[i])}</b><small>${ORD[x.pos]}, ${x.cards} left</small></td><td>${working(x)}</td><td>${x.total}</td><td><b>${S.totals[i]}</b></td></tr>`).join('')}</tbody></table>
+   ${btn('next', end ? 'New match' : 'Next round', 'go wide')}${btn('undo', 'Fix this round', 'wide')}`; }
+};
+function draw() {
+  save();
+  const st = S.stage === 'play' ? state() : null;
+  $('board').innerHTML = S.names.map((n, i) => `<div><span>${esc(n)}</span><b>${S.totals[i]}</b>${st ? `<span>${Math.max(0, st.left[i])} left</span>` : ''}</div>`).join('');
+  $('stage').innerHTML = VIEW[S.stage](); say();
+}
+function say() {
+  let t = msg;
+  if (!t && !stream) t = 'The camera is off.';
+  else if (!t && S.stage === 'learn') t = `${found.length} of 13 cards found.`;
+  else if (!t && S.stage === 'play') t = paused ? 'Watching is paused.' : unclear > 10 ? 'Can’t read the card in yellow. Straighten it or move it out of the glare, or tap its play to add it.' : 'Watching the table.';
+  if ($('say').textContent !== t) $('say').textContent = t;
+  const b = $('stage').querySelector('[data-a=learn]'); if (b) b.disabled = found.length !== 13;
+}
+function go(stage) { S.stage = stage; msg = ''; found = []; cache = []; spots = []; watcher.reset(); draw(); }
+const resume = () => go(learned() < 52 && !S.byHand ? 'learn' : S.seats.length < 4 && !S.byHand ? 'seats' : S.back || 'draw');
+
+// ---- camera
+async function startCamera() {
+  msg = '';
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+    stream.getVideoTracks()[0].onended = stopCamera;
+    $('v').srcObject = stream; await $('v').play();
+    $('camBtn').hidden = true; $('stopBtn').hidden = false;
+    navigator.wakeLock?.request('screen').catch(() => {});
+    clearTimeout(timer); tick();
+  } catch (e) {
+    stopCamera(); msg = e?.name === 'NotFoundError' ? 'No camera was found on this device.' : 'The camera is not available here. Open this page in Chrome or Safari, not inside another app, and allow the camera. You can still enter plays by hand.';
+  }
+  say();
+}
+function stopCamera() { clearTimeout(timer); stream?.getTracks().forEach(t => t.stop()); stream = $('v').srcObject = null; $('camBtn').hidden = false; $('stopBtn').hidden = true; found = []; overlay([]); say(); }
+
+const work = document.createElement('canvas'), wctx = work.getContext('2d', { willReadFrequently: true });
+function tick() {
+  if (!stream) return;
+  const v = $('v'), t0 = performance.now();
+  try { if (v.videoWidth && !v.paused) look(v, t0); } catch (e) { console.error(e); }
+  timer = setTimeout(tick, Math.max(80, 220 - (performance.now() - t0))); // about 4 looks a second, always leaving time for taps
+}
+function look(v, t) {
+  const k = Math.min(1, WIDE / Math.max(v.videoWidth, v.videoHeight)), W = Math.round(v.videoWidth * k), H = Math.round(v.videoHeight * k);
+  if (work.width !== W || work.height !== H) { work.width = $('o').width = W; work.height = $('o').height = H; $('cam').style.aspectRatio = `${W}/${H}`; }
+  const watching = S.stage === 'learn' || S.stage === 'draw' && S.special === null || S.stage === 'play' && !paused;
+  if (!watching) return overlay([]);
+  wctx.drawImage(v, 0, 0, W, H);
+  const img = wctx.getImageData(0, 0, W, H); let cards = findCards(img);
+  if (S.stage === 'learn') {
+    found = readingOrder(cards); still = img; say();
+    return overlay(found.map((c, i) => ({ ...c, label: i < 13 ? RANK[LINE[i]] : '?', ok: found.length === 13 })));
+  }
+  const gone = new Set(S.stage === 'play' ? S.plays.flatMap(p => p.cards) : []), next = [];
+  cards = cards.slice(0, 30).map(c => {
+    const size = Math.sqrt(c.area), old = cache.find(o => gone.has(o.id) && t - o.t < 1500 && Math.hypot(o.x - c.x, o.y - c.y) < size * .12);
+    const r = old || recognise(straighten(img, c.corners), deck);
+    if (r.ok) next.push({ id: r.id, ok: true, x: c.x, y: c.y, t: old ? old.t : t });
+    return { ...c, size, id: r.id, ok: r.ok, weight: r.ok ? 1 : r.score > .62 && r.sure > .1 ? .35 : 0, label: r.ok ? cardName(r.id) : '?' };
+  });
+  cache = next; overlay(cards);
+  const hit = watcher.feed(cards.filter(c => c.weight), t, gone, cards.filter(c => !c.ok && !gone.has(c.id)));
+  // an unread card that stays on the table must not go unnoticed: it would make the count wrong
+  unclear = cards.some(c => !c.ok && !gone.has(c.id)) ? Math.min(unclear + 1, 20) : Math.max(0, unclear - .5); say(); // slow to fade: glare makes a card flicker in and out
+  if (!hit) return;
+  if (S.stage === 'draw') { if (hit.cards.length === 1) S.special = hit.cards[0]; else msg = 'Show only the drawn card.'; }
+  else if (completes(S.plays, spots, hit, S.special)) {
+    const p = S.plays.at(-1); p.cards = [...p.cards, ...hit.cards].sort((a, b) => a - b); spots.push(...hit.spots);
+  } else {
+    spots = hit.spots; const seats = S.seats.map(s => ({ x: s.x * W, y: s.y * H }));
+    S.plays.push({ who: seats.length === 4 ? whoPlayed(S.plays, hit.cards, hit.x, hit.y, seats, S.special) : 0, cards: hit.cards });
+  }
+  draw();
+}
+function overlay(cards) {
+  const c = $('o'), g = c.getContext('2d'), z = c.width / 960; g.clearRect(0, 0, c.width, c.height);
+  g.lineWidth = 4 * z; g.font = `bold ${26 * z}px Figtree, sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  const tag = (t, x, y, col) => { const w = g.measureText(t).width + 14 * z; g.fillStyle = '#000c'; g.fillRect(x - w / 2, y - 17 * z, w, 34 * z); g.fillStyle = col; g.fillText(t, x, y); };
+  if (S.stage === 'seats' || S.stage === 'play') S.seats.forEach((s, i) => cards.some(k => Math.hypot(k.x - s.x * c.width, k.y - s.y * c.height) < 70 * z) || tag(S.names[i], s.x * c.width, s.y * c.height, '#fff8ea'));
+  for (const k of cards) { const col = k.ok ? '#8fe3cf' : '#ffd36b'; g.strokeStyle = col; g.beginPath(); k.corners.forEach(([x, y], i) => g[i ? 'lineTo' : 'moveTo'](x, y)); g.closePath(); g.stroke(); tag(k.label, k.x, k.y, col); }
+}
+
+// ---- corrections
+function openEdit(i, special) {
+  const p = S.plays[i]; edit = { i, special, who: p ? p.who : S.plays.length ? (S.plays.at(-1).who + 1) % 4 : 0, cards: p ? [...p.cards] : special && S.special !== null ? [S.special] : [] };
+  $('eTitle').textContent = special ? 'Drawn card' : p ? 'Correct this play' : 'Add a play';
+  $('eDel').hidden = $('eUp').hidden = $('eDown').hidden = !p; $('eUp').disabled = i === 0; $('eDown').disabled = i === S.plays.length - 1;
+  drawEdit(); $('edit').showModal();
+}
+function drawEdit() {
+  const used = new Set(edit.special ? [] : S.plays.flatMap((p, i) => i === edit.i ? [] : p.cards));
+  $('eWho').innerHTML = edit.special ? '' : S.names.map((n, i) => `<button data-w="${i}" class="${edit.who === i ? 'on' : ''}" aria-pressed="${edit.who === i}">${esc(n)}</button>`).join('');
+  $('eCards').innerHTML = [...Array(52).keys()].map(c => `<button data-c="${c}" class="${su(c) % 2 ? '' : 'r'} ${edit.cards.includes(c) ? 'on' : ''}" aria-pressed="${edit.cards.includes(c)}" ${used.has(c) ? 'disabled' : ''}>${cardName(c)}\uFE0E</button>`).join('');
+  $('eSave').disabled = !edit.cards.length;
+}
+$('edit').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset, { i } = edit;
+  if (d.w) { edit.who = +d.w; return drawEdit(); }
+  if (d.c) { const c = +d.c, has = edit.cards.includes(c); edit.cards = has ? edit.cards.filter(x => x !== c) : edit.special ? [c] : edit.cards.length < 5 ? [...edit.cards, c] : edit.cards; return drawEdit(); }
+  if (b.id === 'eSave') { if (edit.special) S.special = edit.cards[0]; else { const p = { who: edit.who, cards: [...edit.cards].sort((a, b) => a - b) }; i === undefined ? S.plays.push(p) : S.plays[i] = p; } }
+  if (b.id === 'eDel') S.plays.splice(i, 1);
+  if (b.id === 'eUp' || b.id === 'eDown') { const j = i + (b.id === 'eUp' ? -1 : 1); [S.plays[i], S.plays[j]] = [S.plays[j], S.plays[i]]; }
+  $('edit').close(); watcher.reset(); spots = []; draw();
+};
+
+$('stage').onclick = e => {
+  const m = e.target.closest('[data-a]')?.dataset.a.match(/^([a-z]+)(\d*)$/); if (!m) return;
+  const a = m[1], i = +m[2]; msg = '';
+  if (a === 'suit') { suit = i; found = []; }
+  if (a === 'learn' && found.length === 13) {
+    const pics = found.map(c => straighten(still, c.corners)); found = [];
+    const same = SUITS.find(s => s !== suit && known(s) && pics.filter((p, k) => likeness(p, deck[LINE[k] * 4 + s], 3) > .965).length > 6);
+    if (same !== undefined) { msg = `These look like the ${SUITNAME[same]} you already saved. Lay out the ${SUITNAME[suit]}.`; return draw(); }
+    deck.memo = null; pics.forEach((p, k) => { deck[LINE[k] * 4 + suit] = p; });
+    try { localStorage.setItem(KEY + '-deck', JSON.stringify(deck.map(d => d && pack(d)))); } catch { msg = 'This browser would not save the deck, so keep this page open.'; }
+    suit = SUITS.find(s => !known(s)) ?? suit; found = [];
+  }
+  if (a === 'skip') { S.byHand = true; return resume(); }
+  if (a === 'taught') { S.byHand = false; return resume(); }
+  if (a === 'reseat') S.seats = [];
+  if (a === 'seated') return resume();
+  if (a === 'pick') return openEdit(undefined, true);
+  if (a === 'play') { S.plays = []; S.held = null; paused = false; S.back = 'play'; return go('play'); }
+  if (a === 'add') return openEdit(undefined);
+  if (a === 'edit') return openEdit(i);
+  if (a === 'pause') { paused = !paused; watcher.reset(); }
+  if (a === 'hold') S.held = i;
+  if (a === 'score') {
+    const st = state(); if (problem(st)) return draw();
+    const r = { special: S.special, counts: st.left, held: holder(st), lateBy: st.late ? st.playedBy : -1 };
+    S.rounds.push(r); scores(r).forEach((x, k) => S.totals[k] += x.total); S.back = 'done'; return go('done');
+  }
+  if (a === 'undo') { scores(S.rounds.pop()).forEach((x, k) => S.totals[k] -= x.total); S.back = 'play'; paused = true; return go('play'); }
+  if (a === 'next') { if (ended()) S = { ...newMatch(S.mode, S.names, S.seats), byHand: S.byHand }; S.special = null; S.plays = []; S.held = null; S.back = 'draw'; return go('draw'); }
+  draw();
+};
+$('o').onclick = e => { if (S.stage !== 'seats' || S.seats.length > 3) return; const r = $('o').getBoundingClientRect(); S.seats.push({ x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }); draw(); overlay([]); };
+$('camBtn').onclick = startCamera; $('stopBtn').onclick = stopCamera;
+$('learnBtn').onclick = () => go('learn');
+$('seatBtn').onclick = () => { S.seats = []; go('seats'); };
+const names = () => [0, 1, 2, 3].map(i => $('p' + i).value.trim() || `Player ${i + 1}`);
+$('setBtn').onclick = () => { S.names.forEach((n, i) => $('p' + i).value = n); $('setup').showModal(); };
+$('keep').onclick = () => { S.names = names(); $('setup').close(); draw(); };
+$('setup').onclick = e => { const m = e.target.dataset.new; if (m) { S = { ...newMatch(m, names(), S.seats), byHand: S.byHand }; $('setup').close(); resume(); } };
+
+function start(d) {
+  let old = d?.plays ? d : null;
+  if (!old) try { old = JSON.parse(localStorage.getItem(KEY)); } catch {}
+  try { const k = JSON.parse(localStorage.getItem(KEY + '-deck')); if (k?.length === 52) deck = k.map(x => x && unpack(x)); } catch {}
+  if (old?.plays) { S = JSON.parse(JSON.stringify(old)); draw(); } else { resume(); $('setBtn').click(); }
+}
+const hot = window.claude?.hot;
+hot?.snapshot?.(() => S);
+hot?.ready ? hot.ready(start) : start(hot?.data);
+}
+</script>
+</body>
+</html>
