@@ -91,8 +91,8 @@ td:last-child{font-weight:700}
  @media(max-height:640px){main:has(#chat li) :is(#table:not(.open) .aim,#pile p:not(.big)),main:has(#table.open) :is(#say,#chat){display:none}} /* room for the message */
  @media(max-width:350px){#info,#now{display:none}header{justify-content:space-between}}
  /* one fanned row: cards overlap, and spread out as the hand gets smaller */
- #hand{--w:min(21.5vw,12.8dvh,96px);justify-content:center;padding:18px 0 15px;margin:0 -3px}#hand .card{transform-origin:50% 100%;transform:translateY(calc(var(--k)*var(--k)*.35px)) rotate(calc(var(--k)*.9deg))}
- #hand .card[aria-pressed=true]{transform:translateY(calc(var(--k)*var(--k)*.35px - 16px)) rotate(calc(var(--k)*.9deg))}
+ #hand{--w:min(21.5vw,12.8dvh,96px);justify-content:center;padding:18px 0 15px;margin:0 6px}#hand .card{transform-origin:50% 100%;transform:translateY(calc(var(--k)*var(--k)*.2px)) rotate(calc(var(--k)*.9deg))}
+ #hand .card[aria-pressed=true]{transform:translateY(calc(var(--k)*var(--k)*.2px - 16px)) rotate(calc(var(--k)*.9deg))}
  #hand .card span{left:3%;font-size:calc(min(21.5vw,96px)*.25);letter-spacing:-.1em}
  .me .acts{gap:6px;flex-wrap:nowrap}.me .acts button{padding:0 9px;font-size:14px;flex:1 1 auto}
 }
@@ -194,13 +194,27 @@ const nextHasOne = (R, p) => R.hands[(p + 1) % 4].length === 1;
 const lowestFoe = (R, p) => Math.min(...R.hands.filter((_, i) => i !== p).map(h => h.length));
 const canPass = (R, p) => !!R.last && !(R.last.n === 1 && nextHasOne(R, p) && R.hands[p].at(-1) > R.last.v);
 
+const COMBO = { Straight: '蛇', Flush: '花', 'Full house': '俘虜', 'Four of a kind': '四條', 'Straight flush': '同花順' };
+/** What makes the table's play bigger than yours, as [English, Cantonese]. Both have the same number of cards. */
+function loses(mine, table) {
+  const a = classify(mine).name, b = classify(table).name, [x, y] = [mine, table].map(s => [...s].sort(num).reverse());
+  if (a !== b) return [`${b} beats ${a.toLowerCase()}.`, `${COMBO[b]}大過${COMBO[a]}。`];
+  const run = /^Straight/.test(a), diff = x.findIndex((c, i) => rk(c) !== rk(y[i]));
+  if (diff < 0 || (x.length < 3 && rk(x[0]) === rk(y[0]))) return [`Same number${x.length > 2 ? 's' : ''}, but ${SUIT[su(y[0])]} beats ${SUIT[su(x[0])]}.`, `數字一樣，但係 ${SUIT[su(y[0])]} 大過 ${SUIT[su(x[0])]}。`];
+  if (run) { const [p, q] = [x, y].map(s => s.map(rk).sort((i, j) => s.some(c => rk(c) === 12) ? (i + 2) % 13 - (j + 2) % 13 : i - j).map(r => RANK[r]).join('-')); return [`${q} beats ${p}.`, `${q} 大過 ${p}。`]; } // A and 2 come first in a straight with a 2
+  const i = a === 'Flush' ? diff : x.length > 2 ? x.length >> 1 : 0, p = RANK[rk(x[i])], q = RANK[rk(y[i])]; // the middle card is always one of the three or four alike
+  if (a === 'Flush' && i) return [`Same top card${i > 1 ? 's' : ''}, but then ${q} beats ${p}.`, `頭 ${i} 張數字一樣，但係跟住 ${q} 大過 ${p}。`];
+  if (a === 'Full house') return [`The three alike decide: ${q} beats ${p}.`, `俘虜鬥三條嗰個數字：${q} 大過 ${p}。`];
+  return [`Not high enough: ${q} beats ${p}.`, `唔夠大：${q} 大過 ${p}。`];
+}
+
 /** Why this play is not allowed, as [English, Cantonese], or '' if it is. */
 function why(R, p, cards) {
   const c = classify(cards), h = R.hands[p];
   if (!c || !cards.every(x => h.includes(x)) || new Set(cards).size !== cards.length) return ['That is not a valid combination.', '呢啲牌唔可以咁出。'];
   if (R.first && !cards.includes(0)) return ['The first play must include 3♦.', '第一手一定要有 3♦。'];
   if (R.last && c.n !== R.last.n) return [`You need ${R.last.n} card${R.last.n > 1 ? 's' : ''} to follow.`, `要跟 ${R.last.n} 張牌。`];
-  if (R.last && c.v <= R.last.v) return ['That does not beat the table.', '大唔過枱面。'];
+  if (R.last && c.v <= R.last.v) return loses(cards, R.last.cards);
   if (c.n === 1 && nextHasOne(R, p) && cards[0] !== h.at(-1)) return [`The next player has one card: a single must be your highest, ${name(h.at(-1))}.`, `下家剩一張牌：出單張一定要出最大嗰張 ${name(h.at(-1))}。`];
   return '';
 }
@@ -323,7 +337,6 @@ function think(R, p, deals = 60, ms = 350, blind = false) {
 const $ = id => document.getElementById(id), BOTS = ['You', 'Ada', 'Ben', 'Cleo'], KEY = 'big2-position-v1';
 let yue = false, ORD, MODE;
 const L = (en, zh) => yue ? zh : en;
-const COMBO = { Straight: '蛇', Flush: '花', 'Full house': '俘虜', 'Four of a kind': '四條', 'Straight flush': '同花順' };
 const g = s => s + '\uFE0E'; // text-style suit, never emoji
 const face = c => `<span>${RANK[rk(c)]}<br>${g(SUIT[su(c)])}</span><em aria-hidden="true">${g(SUIT[su(c)])}</em>`;
 const card = (c, w) => `<div class="card s${su(c)}" ${w ? `style="--w:${w}px"` : ''} role="img" aria-label="${name(c)}">${face(c)}</div>`;
