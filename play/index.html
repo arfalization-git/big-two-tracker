@@ -34,7 +34,7 @@ button:disabled{opacity:.45;cursor:default}
 .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px;align-items:baseline}
 .backs{display:flex;height:34px;margin:6px 0}
 .backs i{flex:none;width:22px;height:32px;margin-right:-14px;border-radius:2px;border:1px solid var(--soft);background:linear-gradient(135deg,#0000 47%,var(--dim) 47% 53%,#0000 53%),var(--card)}
-.last i{font-style:normal;color:var(--line)}#chat{list-style:none;margin:0;padding:0;display:grid;gap:6px}#chat:empty,#talkSay:empty{display:none}#chat li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}#chat b{color:var(--line);flex:none}#talkSay{flex:1;font-weight:700;margin:4px 0 0;overflow-wrap:anywhere}#talkSay:not(:empty)+#say{display:none}#talk{display:flex;gap:8px;flex:none}.told{flex:1;min-width:0}#talk button,#sort,.me .acts #hint,.me .acts #pass{flex:none;width:44px;padding:0;display:grid;place-items:center}.if-hell,.hell .if-normal{display:none}.hell .if-hell{display:block}.modebox{border:1px solid var(--line);padding:12px 14px;margin:0 0 14px}.modebox b{color:var(--line)}.modebox p{margin:4px 0 0!important}.hell .if-hell.inline{display:inline}.modes{display:grid;gap:8px;margin:14px 0}.modes a{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--dim);background:var(--card);color:var(--ink);text-decoration:none}.modes a:hover{border-color:var(--line)}.modes a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.modes svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--line);stroke-width:1.500;stroke-linejoin:round;stroke-linecap:round}.modes b,.modes small{display:block}.modes b{font-size:18px;line-height:1.25}.modes small{font-size:14px;line-height:1.35;color:var(--soft)}#fullBtn{padding:0 9px;display:grid;place-items:center}#fullBtn svg,#talk svg,.me button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.line{display:flex;gap:10px;align-items:flex-start}.line #say{flex:1}[hidden]{display:none!important}
+.last i{font-style:normal;color:var(--line)}#chat{list-style:none;margin:0;padding:0;display:grid;gap:6px}#chat:empty,#talkSay:empty{display:none}#chat li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}#chat b{color:var(--line);flex:none}#talkSay{flex:1;font-weight:700;margin:4px 0 0;overflow-wrap:anywhere}#talkSay:not(:empty)+#say{display:none}#record{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#record svg{pointer-events:none}#talk{display:flex;gap:8px;flex:none}.told{flex:1;min-width:0}#talk button,#sort,.me .acts #hint,.me .acts #pass{flex:none;width:44px;padding:0;display:grid;place-items:center}.if-hell,.hell .if-normal{display:none}.hell .if-hell{display:block}.modebox{border:1px solid var(--line);padding:12px 14px;margin:0 0 14px}.modebox b{color:var(--line)}.modebox p{margin:4px 0 0!important}.hell .if-hell.inline{display:inline}.modes{display:grid;gap:8px;margin:14px 0}.modes a{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--dim);background:var(--card);color:var(--ink);text-decoration:none}.modes a:hover{border-color:var(--line)}.modes a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.modes svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--line);stroke-width:1.500;stroke-linejoin:round;stroke-linecap:round}.modes b,.modes small{display:block}.modes b{font-size:18px;line-height:1.25}.modes small{font-size:14px;line-height:1.35;color:var(--soft)}#fullBtn{padding:0 9px;display:grid;place-items:center}#fullBtn svg,#talk svg,.me button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.line{display:flex;gap:10px;align-items:flex-start}.line #say{flex:1}[hidden]{display:none!important}
 .last{min-height:22px;font-size:15px;font-weight:700}
 #table{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:center}
 #drawn{display:flex;gap:16px;align-items:center}
@@ -58,6 +58,11 @@ button:disabled{opacity:.45;cursor:default}
 #hand .card{transition:transform .12s}
 #hand .card[aria-pressed=true]{transform:translateY(-16px);border-color:var(--line);box-shadow:0 0 0 3px var(--line)}
 body{--flip:var(--line)}
+/* your turn for 15 seconds without a touch: stars twinkle over your area, under the cards */
+.me{isolation:isolate}#spark{display:none;position:absolute;inset:-6px;z-index:-1;pointer-events:none}.me.idle #spark{display:block}.me.idle{animation:glow 1.6s ease-in-out infinite alternate}
+#spark i{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2);background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);transform:scale(0);animation:twinkle 1.8s ease-in-out infinite}
+@keyframes twinkle{0%,70%,100%{transform:scale(0)}35%{transform:scale(1) rotate(45deg)}}
+@keyframes glow{to{box-shadow:0 0 22px 3px var(--flip)}}
 .me.turn{background:var(--flip);color:var(--on);--ink:var(--on);--soft:var(--on);--dim:var(--on);--line:var(--on);--card:#0000}.me.turn .go{color:var(--flip)} /* your turn: your whole area is reversed */
 
 .back{background:linear-gradient(135deg,#0000 47%,var(--dim) 47% 53%,#0000 53%) 0 0/14px 14px,var(--card)}#drawn p{margin:6px 0 0;font-size:15px}#drawn button{margin-top:10px}
@@ -96,7 +101,7 @@ td:last-child{font-weight:700}
  #hand .card span{left:3%;font-size:calc(min(21.5vw,96px)*.25);letter-spacing:-.1em}
  .me .acts{gap:6px;flex-wrap:nowrap}.me .acts button{padding:0 9px;font-size:14px;flex:1 1 auto}
 }
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.me.idle{box-shadow:0 0 22px 3px var(--flip)}}
 </style>
 </head>
 <body>
@@ -106,6 +111,7 @@ td:last-child{font-weight:700}
  <section id="table"><div id="drawn"></div><div id="pile"></div></section>
  <ul id="chat" aria-live="polite" aria-label="Messages" data-yue-label="訊息"></ul>
  <section class="me" id="me">
+  <div id="spark" aria-hidden="true"></div>
   <div class="line"><div class="told"><div class="row"><b id="mine"></b><small id="now"></small></div><p id="talkSay" role="status"></p><p id="say" aria-live="polite"></p></div><div id="talk" hidden><button id="dictate"></button><button id="record"></button><button id="hush"></button></div><button id="sort"></button></div>
   <div id="hand" aria-label="Your hand" data-yue-label="你手牌"></div>
   <div class="acts"><button id="hint" aria-label="Suggest" title="Suggest" data-yue-label="提示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg></button><button class="go" id="play" data-yue="出牌">Play</button><button id="pass" aria-label="Pass" title="Pass" data-yue-label="Pass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM19 5v14"/></svg></button></div>
@@ -389,13 +395,21 @@ function draw() {
   const n = R.hands[0].length, m = tally([n, 99, 99, 99], R.special, holdMe ? 0 : -1, -1)[0].mult;
   $('mine').innerHTML = `${L(`You: ${G.totals[0]}${paid(0)} pts`, `你：${G.totals[0]}${paid(0)} 分`)} ${xy(n, pos[0])}`;
   $('now').textContent = !show ? '' : `${L('Your cards now: ', '而家計：')}${holdMe ? `(${n} + 10)` : n} × ${m} = ${(n + (holdMe ? 10 : 0)) * m}`;
-  $('me').classList.toggle('turn', !R.over && !R.turn);
+  const mine = !R.over && !R.turn; if (mine !== $('me').classList.contains('turn')) { $('me').classList.toggle('turn', mine); awake(); }
   const h = [...R.hands[0]].sort(bySuit ? (a, b) => su(a) - su(b) || a - b : num);
   const focus = document.activeElement?.dataset?.c;
   $('hand').innerHTML = h.map((c, i) => `<div class="slot" style="--k:${i - (n - 1) / 2}"><button class="card s${su(c)} ${show && c === R.special ? 'hot' : ''}" data-c="${c}" aria-pressed="${picked.includes(c)}" aria-label="${name(c)}${show && c === R.special ? L(', the drawn card', '，抽中嗰張牌') : ''}">${face(c)}</button></div>`).join('');
   if (focus) $('hand').querySelector(`[data-c="${focus}"]`)?.focus();
   controls(); talkDraw();
 }
+let idle = 0;
+/** Restarts the wait before your area sparkles: when your turn starts or ends, and at every touch or key. */
+function awake() { clearTimeout(idle); const m = $('me').classList; m.remove('idle'); if (m.contains('turn')) idle = setTimeout(() => m.add('idle'), 15000); }
+$('spark').innerHTML = Array.from({ length: 28 }, (_, i) => { // most above the cards, the rest along the sides and the bottom edge: under the cards nobody sees them
+  const x = (i * 61.8 + 4) % 100, [l, t] = i % 4 === 0 ? [x, 98] : i % 4 === 1 ? [i % 8 === 1 ? 1 : 99, x] : [x, i * 37 % 34];
+  return `<i style="left:${l}%;top:${t}%;--s:${20 + i * 7 % 17}px;animation-delay:${-(i * .47 % 1.8)}s"></i>`;
+}).join('');
+for (const e of ['pointerdown', 'keydown']) addEventListener(e, awake, true);
 function controls() {
   const R = G.R, mine = !R.over && !R.turn && !sent && !hostGone && !open(), bad = picked.length ? why(R, 0, picked) : '';
   $('play').disabled = !mine || !picked.length || !!bad;
@@ -538,7 +552,7 @@ $('code').onkeydown = e => { if (e.key === 'Enter') enter(); };
 const showFine = () => { $('netFine').textContent = room?.p2p || !window.claude ? L('Friends only need the link: no account, no app. The host’s page runs the game, so keep it open. Everything is encrypted and passes through two free public relays, which cannot read it. Speech to text is done by your browser’s own service. The host’s page deals and can see all hands.', '朋友有條連結就玩得，唔使開戶口，亦唔使裝 app。牌局喺開枱嗰位部機度行，所以嗰頁唔好閂。所有資料都會加密，再經兩個免費嘅公共中轉站傳送，中轉站睇唔到內容。語音轉文字由你個瀏覽器自己嘅服務處理。派牌喺開枱嗰部機度做，所以嗰部機睇到所有牌。')
   : L('Friends need this page open and a Claude sign-in: invite them by email from Share. The host’s page runs the game, so keep it open. Hands are encrypted between players, but the host’s page deals and can see them.', '朋友要開住呢頁，並且登入 Claude：喺「Share」用電郵邀請佢哋。牌局喺開枱嗰位部機度行，所以嗰頁唔好閂。手牌會加密傳送，但開枱嗰部機負責派牌，所以睇到所有牌。'); };
 
-// ---- Talking at the table: speech turned into text by the browser, or a 5-second broadcast that plays by itself on everyone’s device. Only over relay.js: a Claude room is too small for sound.
+// ---- Talking at the table: speech turned into text by the browser, or a walkie-talkie: hold the button for up to 5 seconds, and it plays by itself on everyone’s device. Only over relay.js: a Claude room is too small for sound.
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition, LONGEST = 5;
 let chat = [], busy = null; // busy: { kind, stop(), cancel(), left }
 const seatOf = id => { if (T) return T.seats.findIndex(x => x?.id === id); const seat = view?.ids.indexOf(me.id) ?? -1, i = id === at ? 0 : view?.ids.indexOf(id) ?? -1; return seat < 1 || i < 0 ? -1 : (i - seat + 4) % 4; };
@@ -551,10 +565,10 @@ function send(o) { room?.chat?.(o); said(0, o); }
 function chatDraw() { chat = chat.filter(m => m.until > Date.now()); $('chat').innerHTML = chat.map((m, k) => `<li><b>${esc(who(m.who))}</b>${m.text ? `<span>${esc(m.text)}</span>` : `<button data-hear="${k}">▶\uFE0E ${L(`Play again, ${Math.max(1, Math.round(m.sound.length * .75 / 8000))} s`, `再聽（${Math.max(1, Math.round(m.sound.length * .75 / 8000))} 秒）`)}</button>`}</li>`).join(''); }
 function talkDraw() {
   const on = !!room?.p2p && !!(T?.on || at && view?.on); if (!on) { busy?.cancel(); chat = []; heard = []; } chatDraw(); nextSound();
-  $('talk').hidden = !on; $('dictate').hidden = !Speech || busy?.kind === 'record'; $('record').hidden = !window.MediaRecorder || busy?.kind === 'dictate'; $('hush').hidden = !busy;
+  $('talk').hidden = !on; $('dictate').hidden = !Speech; $('dictate').disabled = busy?.kind === 'record'; $('record').hidden = !window.MediaRecorder || busy?.kind === 'dictate'; $('hush').hidden = busy?.kind !== 'dictate'; // while the button is held, nothing may move under the finger
   const put = (id, pic, label) => { const b = $(id); b.classList.toggle('go', pic === 'send'); if (b.title !== label || !b.firstChild) { b.title = label; b.setAttribute('aria-label', label); b.innerHTML = icon(ICON[pic]); } };
-  put('dictate', busy ? 'send' : 'mic', busy ? L('Stop and send', '停止並傳送') : L('Speak a text', '講嘢變文字')); put('record', busy ? 'send' : 'voice', busy ? L('Stop and send', '停止並傳送') : L('5-second voice broadcast', '5 秒語音廣播')); put('hush', 'cancel', L('Cancel', '取消'));
-  if (busy?.kind === 'record') talkSay(L(`Speak now: ${busy.left} s, then everyone hears it`, `而家講：剩 ${busy.left} 秒，之後全枱聽到`));
+  const text = busy?.kind === 'dictate'; put('dictate', text ? 'send' : 'mic', text ? L('Stop and send', '停止並傳送') : L('Speak a text', '講嘢變文字')); put('record', 'voice', L('Hold to talk, up to 5 seconds', '㩒住講嘢，最多 5 秒')); $('record').classList.toggle('go', busy?.kind === 'record'); put('hush', 'cancel', L('Cancel', '取消'));
+  if (busy?.kind === 'record') talkSay(busy.on ? L(`Talk now: ${busy.left} s. Let go to send, slide away to cancel.`, `而家講：剩 ${busy.left} 秒。放手傳送，拖開取消。`) : L('Starting the microphone…', '開緊咪高峰…'));
 }
 let quiet = 0;
 const talkSay = t => { $('talkSay').textContent = t; clearTimeout(quiet); if (t) quiet = setTimeout(() => busy || talkSay(''), 6000); }; // it stands in for the turn message, so it must not stay
@@ -564,23 +578,24 @@ function dictate() {
   const end = () => { if (busy?.r === r) { busy = null; talkDraw(); } };
   busy = { kind: 'dictate', r, stop: () => r.stop(), cancel: () => { off = true; r.abort(); talkSay(''); end(); } };
   r.onresult = e => { if (off) return; text = [...e.results].map(x => x[0].transcript).join(''); talkSay(text); };
-  r.onerror = e => { if (off) return; off = true; e.error === 'not-allowed' || e.error === 'audio-capture' ? noMic() : talkSay(e.error === 'no-speech' ? L('Nothing was heard. Try again.', '聽唔到聲，再試一次。') : L('Speech to text did not work here. Try a voice broadcast.', '呢度用唔到語音轉文字，試下語音廣播。')); };
+  r.onerror = e => { if (off) return; off = true; e.error === 'not-allowed' || e.error === 'audio-capture' ? noMic() : talkSay(e.error === 'no-speech' ? L('Nothing was heard. Try again.', '聽唔到聲，再試一次。') : L('Speech to text did not work here. Try the hold-to-talk button.', '呢度用唔到語音轉文字，試下㩒住講嘢掣。')); };
   r.onend = () => { if (!off) { talkSay(''); if (text.trim()) send({ text: text.trim().slice(0, 120) }); } end(); };
   talkSay(L('Listening…', '聽緊…')); talkDraw(); try { r.start(); } catch { off = true; end(); }
 }
 async function record() {
-  let stream, off = false, timer = 0; const parts = [], job = busy = { kind: 'record', left: LONGEST, stop: () => {}, cancel: () => { off = true; done(); } };
+  let stream, off = false, timer = 0; const parts = [], job = busy = { kind: 'record', on: false, left: LONGEST, cancel: () => { off = true; done(); } };
+  job.stop = job.cancel;
   const done = () => { clearInterval(timer); stream?.getTracks().forEach(t => t.stop()); if (busy === job) { busy = null; talkSay(''); talkDraw(); } };
   talkDraw();
-  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { done(); return off || noMic(); }
-  if (off) return done(); // cancelled while the browser was asking
+  try { stream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch { done(); return noMic(); }
+  if (off) { done(); return busy || talkSay(L('The microphone is ready. Press and hold to talk.', '咪高峰準備好。㩒住個掣講嘢。')); } // let go while the browser was asking or starting
   const m = new MediaRecorder(stream); m.ondataavailable = e => parts.push(e.data);
   m.onstop = async () => {
     done(); if (off) return;
-    try { const s = await squeeze(new Blob(parts, { type: m.mimeType })); if (s.length > 3000) send({ sound: b64big(s) }); else talkSay(L('That was too short.', '太短喇。')); } catch { talkSay(L('The recording did not work. Try again.', '錄音失敗，再試一次。')); }
+    try { const s = await squeeze(new Blob(parts, { type: m.mimeType })); if (s.length > 3000) send({ sound: b64big(s) }); else talkSay(L('Too short. Hold the button while you talk.', '太短喇。講嘢嗰陣要一直㩒住個掣。')); } catch { talkSay(L('The recording did not work. Try again.', '錄音失敗，再試一次。')); }
   };
   job.stop = () => m.state === 'recording' && m.stop(); job.cancel = () => { off = true; job.stop(); done(); };
-  m.start(); timer = setInterval(() => { if (--job.left <= 0) job.stop(); else talkDraw(); }, 1000);
+  m.start(); job.on = true; talkDraw(); timer = setInterval(() => { if (--job.left <= 0) job.stop(); else talkDraw(); }, 1000);
 }
 /** Any recording this browser made, as 8000 mu-law bytes a second: small, and every phone can play it, which is not true of the browsers' own formats. */
 async function squeeze(blob) {
@@ -605,7 +620,16 @@ function playSound(u, silent) { // as a plain 16-bit WAV
 player.onended = () => { playing = 0; nextSound(); };
 addEventListener('click', () => playing || playSound(new Uint8Array(80).fill(255), true), { once: true, capture: true }); // silence, to unlock the player
 $('dictate').onclick = () => busy ? busy.stop() : dictate();
-$('record').onclick = () => busy ? busy.stop() : record();
+{ // hold to talk: let go to send, slide well off the button to cancel; Space or Enter works the same way
+  const b = $('record'); let box = null;
+  const press = () => { if (busy) return false; record(); return true; }, release = keep => { if (box && busy?.kind === 'record') keep ? busy.stop() : busy.cancel(); box = null; };
+  b.onpointerdown = e => { if (e.button || !e.isPrimary || !press()) return; b.setPointerCapture(e.pointerId); box = b.getBoundingClientRect(); };
+  b.onpointerup = e => release(box && e.clientX > box.left - 60 && e.clientX < box.right + 60 && e.clientY > box.top - 60 && e.clientY < box.bottom + 60);
+  b.onpointercancel = () => release(false);
+  b.onkeydown = e => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); if (!e.repeat && press()) box = true; };
+  b.onkeyup = e => { if (e.key === ' ' || e.key === 'Enter') release(true); };
+  b.oncontextmenu = e => e.preventDefault();
+}
 $('hush').onclick = () => busy?.cancel();
 $('chat').onclick = e => { const k = e.target.closest('[data-hear]')?.dataset.hear; if (k) { heard = [chat[k].sound]; playing = 0; nextSound(); } };
 
