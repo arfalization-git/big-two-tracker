@@ -33,7 +33,7 @@ a.go{font:700 16px/1.2 var(--font);min-height:48px;padding:8px 14px;border-radiu
 ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 ol button{width:100%;display:flex;gap:10px;align-items:center;text-align:left}ol button b{width:5.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ol button{flex-wrap:wrap}ol button>b,ol button>span{flex:none;white-space:nowrap}ol small{color:var(--warn);font-size:14px;margin-left:auto;text-align:right}
-.if-hell,.hell .if-normal{display:none}.hell .if-hell{display:list-item}.modes{display:grid;gap:8px;margin:14px 0}.modes a{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--dim);background:var(--card);color:var(--ink);text-decoration:none}.modes a:hover{border-color:var(--line)}.modes a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.modes svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--line);stroke-width:1.500;stroke-linejoin:round;stroke-linecap:round}.modes b,.modes small{display:block}.modes b{font-size:18px;line-height:1.25}.modes small{font-size:14px;line-height:1.35;color:var(--soft)}
+.bar{display:flex;gap:10px}.bar:empty{display:none}.bar .go{flex:1}.bar .ico{flex:none;width:48px;padding:0;display:grid;place-items:center}.ico svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}dialog .bar{margin-top:14px}.if-hell,.hell .if-normal{display:none}.hell .if-hell{display:list-item}.modes{display:grid;gap:8px;margin:14px 0}.modes a{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--dim);background:var(--card);color:var(--ink);text-decoration:none}.modes a:hover{border-color:var(--line)}.modes a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.modes svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--line);stroke-width:1.500;stroke-linejoin:round;stroke-linecap:round}.modes b,.modes small{display:block}.modes b{font-size:18px;line-height:1.25}.modes small{font-size:14px;line-height:1.35;color:var(--soft)}
 /* white cards with thin line art, as in the online game; a colour per suit: ♦ ♣ ♥ ♠ */
 .c{display:inline-block;position:relative;width:32px;aspect-ratio:5/7;vertical-align:middle;background:#fbfdfd;border:1px solid #4b666b;border-radius:3px;margin-right:3px;font:700 12px/1 var(--font)}
 .c span{position:absolute;left:2px;top:3px;text-align:center;letter-spacing:-.06em}.c em{position:absolute;right:2px;bottom:1px;font:19px/1 Georgia,serif;-webkit-text-stroke:1px currentColor;-webkit-text-fill-color:transparent}h2 .c{width:44px;font-size:16px}h2 .c em{font-size:27px}
@@ -72,7 +72,8 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <div class="acts" style="margin-top:6px"><button data-hell="0" data-yue="普通模式">Normal mode</button><button data-hell="1" data-yue="地獄模式">Hell mode</button></div>
  <div class="acts"><button class="go" id="keep" data-yue="儲存名">Save names</button><button data-new="200" data-yue="新一場：打到 200 分">New match to 200</button><button data-new="10" data-yue="新一場：打 10 局">New match, 10 rounds</button></div></dialog>
 <dialog id="edit"><h2 id="eTitle"></h2><div class="acts" id="eWho"></div><div class="grid" id="eCards"></div>
- <div class="acts"><button class="go" id="eSave" data-yue="儲存">Save</button><button id="eUp" data-yue="移前">Move earlier</button><button id="eDown" data-yue="移後">Move later</button><button id="eDel" data-yue="刪除呢手牌">Delete play</button><button id="eNo" data-yue="取消">Cancel</button></div></dialog>
+ <div class="acts"><button id="eUp" data-yue="移前">Move earlier</button><button id="eDown" data-yue="移後">Move later</button></div>
+ <div class="bar"><button id="eDel" class="ico"></button><button class="go" id="eSave" data-yue="儲存">Save</button><button id="eNo" class="ico"></button></div></dialog>
 
 <dialog id="share"><h2 data-yue="即時分享分數">Share scores live</h2><p id="shareSay" aria-live="polite" style="margin-top:10px"></p><div class="acts" id="shareActs"></div>
  <div id="watchBox"><label for="watchCode" data-yue="想睇另一部機嘅分數？輸入枱號">Follow another device? Enter its code</label><input id="watchCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="acts"><button id="watchGo" data-yue="睇分數">Follow</button></div></div>
@@ -89,10 +90,10 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <li>On the picture, tap where each player puts down cards, in turn order. Do not move the phone after this.</li></ol>
  <h3>Each round</h3>
  <ol><li>Shuffle, draw one card and show it to the camera.</li>
- <li>Everyone remembers it. Put it back, deal 13 cards each, then tap <b>Hide it and start play</b>. To see it again, tap <b>Look again</b> and choose who takes the +10.</li>
+ <li>Everyone remembers it. Put it back, deal 13 cards each, then tap <b>Hide it and start play</b>. To see it again, tap the <b>eye</b> button and choose who takes the +10.</li>
  <li>In the first round, whoever has 3♦ starts and must play it. After that, the winner of the last round starts with any play.</li>
  <li>Put your cards in front of you, face up and side by side. Cards must not touch or overlap. Wait about 2 seconds for each play to appear in the list.</li>
- <li>Something wrong? Tap the play to correct it, or tap <b>Add a play</b>. A yellow outline means the card could not be read.</li>
+ <li>Something wrong? Tap the play to correct it, or tap <b>Add a play</b> (a <b>+</b> once the round is over). A yellow outline means the card could not be read.</li>
  <li>A warning appears when a card is partly outside the picture: move it fully into view. The camera cannot know about a card that is completely outside, so check that each play reaches the list.</li>
  <li>When someone runs out of cards, check the cards left, then tap <b>Score this round</b>.</li></ol>
  <h3>No camera?</h3>
@@ -120,10 +121,10 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <li>喺畫面上面，跟出牌次序撳每位玩家放牌嘅位置。之後唔好再郁部電話。</li></ol>
  <h3>每一局</h3>
  <ol><li>洗牌之後抽一張牌，畀鏡頭影到。</li>
- <li>大家記住張牌。將佢放返入副牌，每人派 13 張，然後撳 <b>收起張牌，開始打牌</b>。想再睇，撳 <b>再睇一次</b>，再揀邊個加 10 分。</li>
+ <li>大家記住張牌。將佢放返入副牌，每人派 13 張，然後撳 <b>收起張牌，開始打牌</b>。想再睇，撳<b>眼睛</b>掣，再揀邊個加 10 分。</li>
  <li>第一局由有 3♦ 嗰位先出，而且一定要出 3♦。之後每局由上局贏家先出，出乜都得。</li>
  <li>出牌時，將啲牌打開並排放喺自己前面，唔好掂到或者疊住。每次等大約 2 秒，等佢出現喺紀錄度。</li>
- <li>認錯咗？撳嗰一手牌就可以改，或者撳 <b>加一手牌</b>。黃色框即係認唔到嗰張牌。</li>
+ <li>認錯咗？撳嗰一手牌就可以改，或者撳 <b>加一手牌</b>（完局之後係 <b>+</b> 掣）。黃色框即係認唔到嗰張牌。</li>
  <li>有張牌超出畫面少少，就會出警告：將成張牌移返入畫面。如果張牌完全喺畫面外面，鏡頭係唔會知嘅，所以要睇住每手牌有冇出現喺紀錄度。</li>
  <li>有人出晒牌之後，核對每人剩低幾多張，再撳 <b>計呢局分</b>。</li></ol>
  <h3>冇鏡頭？</h3>
@@ -154,6 +155,9 @@ const L = (en, zh) => yue ? zh : en; // every text on the page is written once i
 const EN = ['diamonds', 'clubs', 'hearts', 'spades'], ZH = ['階磚', '梅花', '紅心', '葵扇'];
 const LINE = [11, 12, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]; // A, 2, 3 ... K
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), chip = c => `<span class="c s${su(c)}" role="img" aria-label="${cardName(c)}"><span>${RANK[rk(c)]}<br>${SUIT[su(c)]}\uFE0E</span><em>${SUIT[su(c)]}\uFE0E</em></span>`;
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, ICON = { eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 0 0 0-6', pause: 'M8 5v14M16 5v14', resume: 'M7 4l12 8-12 8z', add: 'M12 5v14M5 12h14', undo: 'M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3', del: 'M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6', no: 'M6 6l12 12M18 6L6 18' };
+/** A row is a small icon, one wide main button, a small icon, as in the online game. */
+const ico = (a, pic, label, off = false) => `<button data-a="${a}" class="ico" title="${label}" aria-label="${label}" ${off ? 'disabled' : ''}>${svg(ICON[pic])}</button>`;
 const btn = (a, text, cls = '', off = false) => `<button data-a="${a}" class="${cls}" ${off ? 'disabled' : ''}>${text}</button>`;
 const blank = () => ({ left: [null, null, null, null], fate: '' }); // score only: cards left, and what became of the drawn card: h2 = player 2 holds it, l2 = player 2 played it late, e = played early
 const newMatch = (mode, names, seats) => ({ mode, names, seats, totals: [0, 0, 0, 0], rounds: [], stage: 'draw', special: null, plays: [], held: null, looks: [0, 0, 0, 0], look: '', count: blank() }); // look: '', 'who' (asking who pays) or 'show'
@@ -189,7 +193,7 @@ function holder(st) {
 const starts = () => S.plays.length ? '' : `<p><b>${starter() === null ? L('Whoever has 3♦ starts and must play it.', '邊個有 3♦ 就先出，而且一定要出 3♦。') : L(`${esc(S.names[starter()])} won the last round and starts, with any play.`, `${esc(S.names[starter()])} 上局贏咗，今局先出，出乜都得。`)}</b></p>`;
 const playList = st => `${starts()}<ol>${S.plays.map((p, i) => `<li><button data-a="edit${i}" ${guest ? 'disabled' : ''}><b>${esc(S.names[p.who])}</b><span>${p.cards.map(chip).join('')}</span>${st.notes[i] ? `<small>${L('Check: ', '請檢查：')}${esc(L(...st.notes[i]))}</small>` : ''}</button></li>`).reverse().join('')}</ol>`;
 const hidden = () => S.look === 'who' ? `<div><h2>${L('Who wants to look?', '邊個想睇？')}</h2><p>${L('That player takes +10. Everyone else, look away.', '嗰位玩家加 10 分，其他人唔好望。')}</p></div><div class="acts">${S.names.map((n, i) => btn('pay' + i, esc(n))).join('')}${btn('hide', L('Cancel', '取消'))}</div>`
-  : `<div><h2>${L('The drawn card is hidden', '抽中嘅牌已經收起')}</h2></div>${btn('ask', L('Look again: +10', '再睇一次：+10 分'), 'wide')}`;
+  : `<div><h2>${L('The drawn card is hidden', '抽中嘅牌已經收起')}</h2></div>`;
 /** Score only: why the numbers can't be scored yet, or ''. */
 function gap() {
   const { left, fate } = S.count, out = left.filter(n => n === 0).length;
@@ -215,8 +219,8 @@ const VIEW = {
    const over = st.out >= 0;
    return `${over || S.look === 'show' ? `${hero(S.special)}<p><b>${where}</b></p>${over ? '' : btn('hide', L('Hide the card', '收起張牌'), 'go wide')}` : hidden()}
    ${ask && over ? `<div><p>${L(`Who still holds ${chip(S.special)}?`, `邊個仲揸住 ${chip(S.special)}？`)}</p><div class="acts">${S.names.map((n, i) => st.left[i] > 0 ? btn('hold' + i, esc(n), S.held === i ? 'on' : '') : '').join('')}</div></div>` : ''}
-   ${st.out >= 0 && bad ? `<p class="warn">${esc(bad)}</p>` : ''}${st.out >= 0 ? btn('score', L('Score this round', '計呢局分'), 'go wide', !!bad) : ''}
-   <div class="acts">${btn('add', L('Add a play', '加一手牌'))}${btn('pause', paused ? L('Resume watching', '繼續睇牌') : L('Pause watching', '暫停睇牌'))}</div>
+   ${st.out >= 0 && bad ? `<p class="warn">${esc(bad)}</p>` : ''}
+   <div class="bar">${over ? ico('add', 'add', L('Add a play', '加一手牌')) + btn('score', L('Score this round', '計呢局分'), 'go', !!bad) : `${ico('ask', 'eye', L('Look again: +10', '再睇一次：+10 分'), !!S.look)}${btn('add', L('Add a play', '加一手牌'), 'go')}`}${ico('pause', paused ? 'resume' : 'pause', paused ? L('Resume watching', '繼續睇牌') : L('Pause watching', '暫停睇牌'))}</div>
    <p class="soft">${S.plays.length ? L('Latest first. Tap a play to correct it.', '最新嗰手排最先。撳一手牌就可以改。') : L('Lay each card side by side with a gap, in front of you.', '出牌時將啲牌並排放喺自己前面，中間留空位。')}</p>
    ${playList(st)}`; },
   count: () => { if (guest) return `<div><h2>${L(`Round ${S.rounds.length + 1} is being played`, `第 ${S.rounds.length + 1} 局進行緊`)}</h2></div>${starts()}`;
@@ -225,11 +229,11 @@ const VIEW = {
    <div><h2>${L('When the round ends', '完局之後')}</h2><p>${L('Choose how many cards each player has left. The winner has 0.', '揀返每人剩幾多張牌，贏家係 0 張。')}</p></div>
    <div class="left">${S.names.map((n, i) => `<label for="n${i}">${esc(n)}<select id="n${i}">${opt('', '–', left[i] === null)}${[...Array(14).keys()].map(k => opt(k, k, left[i] === k)).join('')}</select></label>`).join('')}</div>
    <div><label for="fate" style="font-weight:700">${L('The drawn card', '抽中嗰張牌')}</label><select id="fate">${opt('', L('Choose…', '請揀…'), !fate)}${each('h', n => L(`${n} still holds it`, `${n}仲揸住`))}${opt('e', L('Played while every opponent had 6 or more cards', '出咗，嗰陣對手全部剩 6 張或以上'), fate === 'e')}${each('l', n => L(`${n} played it when an opponent had 5 or fewer (−10)`, `${n}出咗，嗰陣有對手剩 5 張或以下（−10）`))}</select></div>
-   ${left.some(n => n !== null) && bad ? `<p class="warn">${bad}</p>` : ''}${btn('score', L('Score this round', '計呢局分'), 'go wide', !!bad)}`; },
+   ${left.some(n => n !== null) && bad ? `<p class="warn">${bad}</p>` : ''}<div class="bar">${ico('ask', 'eye', L('Look again: +10', '再睇一次：+10 分'), !!S.look)}${btn('score', L('Score this round', '計呢局分'), 'go', !!bad)}</div>`; },
   done: () => { const r = S.rounds.at(-1), best = Math.min(...S.totals), win = S.names.filter((_, i) => S.totals[i] === best), end = ended();
    return `<div><h2>${end ? L(`${win.map(esc).join(' and ')} ${win.length > 1 ? 'share the win' : 'wins'}`, `${win.map(esc).join('、')} ${win.length > 1 ? '並列第一' : '贏咗'}`) : L(`Round ${S.rounds.length} scored`, `第 ${S.rounds.length} 局計完分`)}</h2><p>${L(`${chip(r.special)} was drawn: ${ORD[targetOf(r.special)]} place took +20.`, `抽中 ${chip(r.special)}：${ORD[targetOf(r.special)]}加 20 分。`)}</p></div>
    <table><thead><tr>${L('<th>Player</th><th>Working</th><th>Round</th><th>Total</th>', '<th>玩家</th><th>計法</th><th>今局</th><th>總分</th>')}</tr></thead><tbody>${scores(r).map((x, i) => [x, i]).sort((a, b) => a[0].pos - b[0].pos).map(([x, i]) => `<tr><td><b>${esc(S.names[i])}</b><small>${ORD[x.pos]}${L(`, ${x.cards} left`, `，剩 ${x.cards} 張`)}</small></td><td>${working(x, r.hell)}</td><td>${x.total}</td><td><b>${S.totals[i]}</b></td></tr>`).join('')}</tbody></table>
-   ${btn('next', end ? L('New match', '新一場') : L('Next round', '下一局'), 'go wide')}${btn('undo', L('Fix this round', '修改呢局'), 'wide')}`; }
+   <div class="bar">${ico('undo', 'undo', L('Fix this round', '修改呢局'))}${btn('next', end ? L('New match', '新一場') : L('Next round', '下一局'), 'go')}</div>`; }
 };
 function draw() {
   save(); document.body.classList.toggle('hell', !!S.hell);
@@ -356,6 +360,7 @@ function openEdit(i, special) {
   const p = S.plays[i]; edit = { i, special, who: p ? p.who : S.plays.length ? (S.plays.at(-1).who + 1) % 4 : 0, cards: p ? [...p.cards] : special && S.special !== null ? [S.special] : [] };
   $('eTitle').textContent = special ? L('Drawn card', '抽中嘅牌') : p ? L('Correct this play', '改呢手牌') : L('Add a play', '加一手牌');
   $('eDel').hidden = $('eUp').hidden = $('eDown').hidden = !p; $('eUp').disabled = i === 0; $('eDown').disabled = i === S.plays.length - 1;
+  for (const [id, pic, label] of [['eDel', 'del', L('Delete play', '刪除呢手牌')], ['eNo', 'no', L('Cancel', '取消')]]) { const b = $(id); b.innerHTML = svg(ICON[pic]); b.title = label; b.setAttribute('aria-label', label); }
   drawEdit(); $('edit').showModal();
 }
 function drawEdit() {
