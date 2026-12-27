@@ -141,7 +141,7 @@ td:last-child{font-weight:700}
   <li><b>Coordinate tags:</b> beside a player, X is cards left and Y is their current place. On the drawn card, X is its number and Y the place that takes +20 (both hidden with the card). A matching Y means you are in the penalty place; double starts when your X reaches the card’s X.</li>
   <li><b>Tied players share a position</b> and the next one is skipped: 1, 2, 2, 4.</li>
  </ul>
- <p><b>Playing cards:</b> 3 is lowest and 2 is highest; suits rank ♦ ♣ ♥ ♠. Play a single, pair, triple or five cards, and beat the table with the same number of cards. Five-card hands rank straight, flush, full house, four of a kind, straight flush. The highest straight is A-2-3-4-5, then 2-3-4-5-6, then 10-J-Q-K-A down to 3-4-5-6-7 (lowest); J-Q-K-A-2 doesn’t count. Flushes compare their highest card. Whoever has 3♦ starts the first round and must play it; after that, the winner of the last round starts with any play. After passing, you may play again if the turn comes back to you.</p>
+ <p><b>Playing cards:</b> 3 is lowest and 2 is highest; suits rank ♦ ♣ ♥ ♠. Play a single, pair, triple or five cards, and beat the table with the same number of cards. Five-card hands rank straight, flush, full house, four of a kind, straight flush. The highest straight is A-2-3-4-5, then 2-3-4-5-6, then 10-J-Q-K-A down to 3-4-5-6-7 (lowest); J-Q-K-A-2 doesn’t count. Flushes compare all five cards from the highest down; if every number matches, the higher suit wins. Whoever has 3♦ starts the first round and must play it; after that, the winner of the last round starts with any play. After passing, you may play again if the turn comes back to you.</p>
  </div>
  <div data-lang="zh">
  <p>盡快出晒啲牌，但要留意抽中嗰張牌。<b>總分最低嗰個贏。</b></p>
@@ -157,7 +157,7 @@ td:last-child{font-weight:700}
   <li><b>座標標籤：</b>玩家旁邊嘅 X 係剩牌數目，Y 係而家嘅名次。抽中嗰張牌嘅 X 係牌嘅數字，Y 係要加 20 分嘅名次（收起張牌就睇唔到）。Y 一樣即係你而家正正喺受罰嘅名次；你嘅 X 去到嗰張牌嘅 X，就開始計雙倍。</li>
   <li><b>剩牌一樣多就同名次，</b>下一個名次會跳過：1、2、2、4。</li>
  </ul>
- <p><b>出牌：</b>3 最細，2 最大；花色由細到大係 ♦ ♣ ♥ ♠。可以出單張、一對、三條或者五張牌，要用同樣張數大過枱面。五張牌由細到大：蛇、花、俘虜、四條、同花順。蛇最大係 A-2-3-4-5，跟住 2-3-4-5-6，再到 10-J-Q-K-A，一路落到 3-4-5-6-7（最細）；J-Q-K-A-2 唔算。花就鬥最大嗰張。第一局由揸住 3♦ 嘅人先出，而且一定要出 3♦；之後每局由上局贏家先出，出乜都得。Pass 咗之後，再輪到你仍然可以出牌。</p>
+ <p><b>出牌：</b>3 最細，2 最大；花色由細到大係 ♦ ♣ ♥ ♠。可以出單張、一對、三條或者五張牌，要用同樣張數大過枱面。五張牌由細到大：蛇、花、俘虜、四條、同花順。蛇最大係 A-2-3-4-5，跟住 2-3-4-5-6，再到 10-J-Q-K-A，一路落到 3-4-5-6-7（最細）；J-Q-K-A-2 唔算。花就由最大嗰張開始逐張鬥，五張數字都一樣先至鬥花色。第一局由揸住 3♦ 嘅人先出，而且一定要出 3♦；之後每局由上局贏家先出，出乜都得。Pass 咗之後，再輪到你仍然可以出牌。</p>
  </div>
  <button class="go" id="rClose" data-yue="返去打牌">Back to the game</button></dialog>
 
@@ -180,7 +180,7 @@ function classify(cards) {
   if (straight && flush) return { n, v: 400 + high, name: 'Straight flush' };
   if (r[0] === r[3] || r[1] === r[4]) return { n, v: 300 + r[2], name: 'Four of a kind' };
   if (r[0] === r[1] && r[3] === r[4] && (r[2] === r[1] || r[2] === r[3])) return { n, v: 200 + r[2], name: 'Full house' };
-  if (flush) return { n, v: 100 + top, name: 'Flush' };
+  if (flush) return { n, v: 100 + (r.reduceRight((v, x) => v * 13 + x, 0) * 4 + su(top)) / 2e6, name: 'Flush' }; // all five numbers from the highest down, then suit; stays below 101
   return straight ? { n, v: high, name: 'Straight' } : null;
 }
 
@@ -244,7 +244,7 @@ function fives(h) {
     out.push([...base, t[0]]); if (t.length > 1) out.push([...base, t.at(-1)]);
     for (let u = 0; u < 4; u++) { const f = q.map(x => x * 4 + u); if (f.every(c => h.includes(c))) out.push(f); }
   }
-  for (let u = 0; u < 4; u++) { const f = h.filter(c => su(c) === u); if (f.length > 4) { out.push(f.slice(0, 5)); if (f.length > 5) out.push([...f.slice(0, 4), f.at(-1)]); } }
+  for (let u = 0; u < 4; u++) { const f = h.filter(c => su(c) === u); if (f.length > 4) { out.push(f.slice(0, 5)); if (f.length > 5) out.push([...f.slice(0, 4), f.at(-1)], f.slice(-5)); } }
   for (const [r, cs] of d) {
     if (cs.length > 2) { const q = [...d].filter(([x, y]) => x !== r && y.length > 1).sort((a, b) => a[1].length - b[1].length || a[0] - b[0])[0]; if (q) out.push([...cs.slice(0, 3), ...q[1].slice(0, 2)]); }
     if (cs.length === 4) out.push([...cs, h.filter(c => rk(c) !== r).sort((a, b) => d.get(rk(a)).length - d.get(rk(b)).length || a - b)[0]]);

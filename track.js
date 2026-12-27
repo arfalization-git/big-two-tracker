@@ -15,7 +15,7 @@ function classify(cards) {
   if (straight && flush) return { n, v: 400 + high };
   if (r[0] === r[3] || r[1] === r[4]) return { n, v: 300 + r[2] };
   if (r[0] === r[1] && r[3] === r[4] && (r[2] === r[1] || r[2] === r[3])) return { n, v: 200 + r[2] };
-  return flush ? { n, v: 100 + top } : straight ? { n, v: high } : null;
+  return flush ? { n, v: 100 + (r.reduceRight((v, x) => v * 13 + x, 0) * 4 + su(top)) / 2e6 } : straight ? { n, v: high } : null; // all five numbers from the highest down, then suit; stays below 101
 }
 const places = counts => counts.map(c => 1 + counts.filter(o => o < c).length); // ties: 1,2,2,4
 /** hell: the +20 for finishing position is multiplied too. */
