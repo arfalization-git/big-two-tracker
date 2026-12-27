@@ -72,7 +72,7 @@ dialog h2{margin-bottom:10px}dialog p,dialog ul{margin:0 0 12px}dialog ul{paddin
 label{font-weight:700;display:block}
 input{font:500 16px var(--font);width:100%;min-height:44px;padding:0 12px;margin:4px 0 14px;border:1px solid var(--soft);border-radius:2px;background:var(--card);color:var(--ink)}
 .fine{font-size:14px;margin:16px 0 0!important}
-#tables{list-style:none;padding:0}#tables li{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--dim);min-height:44px}
+body.watch .me .acts{display:none}.peep{font-size:14px;line-height:1.4}.peep span{white-space:nowrap}.peep .hot{outline:1px solid var(--warn)}#tables small{display:block;color:var(--soft)}#tables button{flex:none}#tables span{flex:1;overflow-wrap:anywhere}#tables{list-style:none;padding:0}#tables li{display:flex;gap:10px;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--dim);min-height:44px}
 table{width:100%;border-collapse:collapse;margin:0 0 16px}
 th,td{text-align:left;padding:9px 6px;border-bottom:1px solid var(--dim);vertical-align:top}
 th{font-size:14px;color:var(--soft)}td small{display:block;font-size:14px;color:var(--soft)}
@@ -82,7 +82,7 @@ td:last-child{font-weight:700}
  /* phones: everything fits the height left between the browser's own bars, from 320 x 550 up */
  main{min-height:100dvh;padding:6px 10px 8px;gap:8px;grid-template-rows:auto auto minmax(0,1fr) auto auto}
  header{gap:6px;flex-wrap:nowrap}h1,#table:not(.open) h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}header p{flex:1;margin:0;font-size:12px;line-height:1.2}header button{padding:0 7px;font-size:14px;flex:none}h2{font-size:22px}
- #foes{gap:6px}.foe{padding:5px 7px}.foe .row{flex-wrap:nowrap;gap:4px}.foe b{font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.foe small{font-size:12px;white-space:nowrap}.foe .xy{font-size:11px}.nx{display:none}.left{gap:1px;margin:3px 0}.left i{height:6px}
+ #foes{gap:6px}.foe{padding:5px 7px}.foe .row{flex-wrap:nowrap;gap:4px}.foe b{font-size:14px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.foe small{font-size:12px;white-space:nowrap}.foe .xy{font-size:11px}.nx{display:none}.peep{font-size:12px;line-height:1.3;letter-spacing:-.03em}.left{gap:1px;margin:3px 0}.left i{height:6px}
  .last{min-height:19px;font-size:13px;line-height:19px;white-space:nowrap}.last.five{font-size:min(11px,3vw);letter-spacing:-.05em;word-spacing:-.15em}
  #table{grid-template-columns:92px minmax(0,1fr);gap:10px}#table.open{grid-template-columns:minmax(0,1fr)}#table.open #pile,#drawn p{display:none}
  #table:not(.open) #drawn{flex-direction:column;gap:4px}#drawn .card{--w:40px}#table.open #drawn .card{--w:58px}#drawn button{margin-top:0;padding:0 6px;font-size:13px;line-height:1.2}#table.open #drawn button{margin-top:8px;padding:0 16px;font-size:15px}
@@ -119,7 +119,7 @@ td:last-child{font-weight:700}
  <p data-yue="地獄模式：名次加嗰 20 分都要計倍數，一局最多可以輸 129 分。">Hell mode multiplies the +20 for finishing position too, so a round can cost up to 129.</p><button data-hell aria-pressed="false">Hell mode: off</button>
  <div class="acts"><button class="go" data-mode="200" data-yue="打到 200 分">Play to 200</button><button class="go" data-mode="10" data-yue="打 10 局">Play 10 rounds</button><button id="cancel" data-yue="取消">Cancel</button></div></dialog>
 <dialog id="result"><h2 id="rTitle"></h2><p id="rNote"></p><table><thead><tr><th data-yue="玩家">Player</th><th data-yue="計法">Working</th><th data-yue="今局">Round</th><th data-yue="總分">Total</th></tr></thead><tbody id="rows"></tbody></table><button class="go" id="next"></button></dialog>
-<dialog id="net"><h2 tabindex="-1" autofocus style="outline:0" data-yue="同朋友玩">Play with friends</h2>
+<dialog id="net"><h2 id="netTitle" tabindex="-1" autofocus style="outline:0"></h2>
  <label for="nick" data-yue="你個名">Your name</label><input id="nick" maxlength="16" autocomplete="off">
  <p id="netSay" aria-live="polite"></p><ul id="tables"></ul>
  <div id="codeBox" hidden><label for="code" data-yue="枱號">Table code</label><input id="code" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
@@ -342,14 +342,15 @@ const L = (en, zh) => yue ? zh : en;
 const g = s => s + '\uFE0E'; // text-style suit, never emoji
 const face = c => `<span>${RANK[rk(c)]}<br>${g(SUIT[su(c)])}</span><em aria-hidden="true">${g(SUIT[su(c)])}</em>`;
 const card = (c, w) => `<div class="card s${su(c)}" ${w ? `style="--w:${w}px"` : ''} role="img" aria-label="${name(c)}">${face(c)}</div>`;
-const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), nameIn = s => yue ? s.replace(' (bot)', '(電腦)').replace(' (away)', '(離開咗)') : s, who = i => i ? nameIn((G.names || BOTS)[i]) : L('You', '你');
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), nameIn = s => yue ? s.replace(' (bot)', '(電腦)').replace(' (away)', '(離開咗)') : s, who = i => i || G.watch ? nameIn((G.names || BOTS)[i]) : L('You', '你');
 const xy = (x, y) => `<span class="xy">X${String(x).padStart(2, 0)} Y${y}</span>`; // cards left, place
 let G = null, hell = false, picked = [], bySuit = false, timer = 0, tip = '';
 let room = null, me = null, T = null, at = null, sent = false, hostGone = false; // T: table I host; at: host I joined
+let watching = false, saw = '', priv = false, news = null; // watching: at that table without a seat; saw: the last round whose hands I saw; priv: my next table stays out of the lobby
 
 // The drawn card shows once, and once more for every look paid for, until this player hides it again. seen: round id -> looks used up
 let seen = {}; try { seen = JSON.parse(localStorage.getItem(KEY + '-seen')) || {}; } catch {}
-const open = () => G.R.over || !(seen[G.R.id] >= G.R.peeks[0]);
+const open = () => G.watch || G.R.over || !(seen[G.R.id] >= G.R.peeks[0]);
 function hide() { seen = Object.fromEntries([...Object.entries(seen).filter(([k]) => k !== G.R.id).slice(-9), [G.R.id, G.R.peeks[0]]]); store('-seen', JSON.stringify(seen)); at ? draw() : step(); }
 const paid = i => G.R.peeks[i] && !G.R.over ? ` + ${10 * G.R.peeks[i]}` : '';
 
@@ -363,7 +364,7 @@ function step() {
   clearTimeout(timer);
   const R = G.R;
   if (R.over && !G.scored) { results(R).forEach((x, i) => G.totals[i] += x.total); G.scored = true; }
-  if (T) G.names = BOTS.map((_, i) => i ? seatName(i) : 'You');
+  if (T) { G.names = BOTS.map((_, i) => i ? seatName(i) : 'You'); G.eyes = T.eyes?.map(x => x.name); }
   save(); draw(); publish();
   if (R.over) timer = setTimeout(showResult, 900);
   else if (R.turn && (T?.on || !open())) timer = setTimeout(() => human(R.turn) ? step() : commit(think(R, R.turn)), human(R.turn) ? 5000 : 750);
@@ -374,23 +375,24 @@ function act(cards) { picked = []; tip = ''; at ? sendMove(cards) : commit(cards
 function draw() {
   document.body.classList.toggle('hell', !!G.R.hell);
   const R = G.R, pos = places(R.hands.map(h => h.length)), N = nOf(R.special), t = targetOf(R.special), holdMe = R.hands[0].includes(R.special), show = open();
-  $('info').innerHTML = L(`Round ${G.round}, ${G.mode === '10' ? 'of 10' : 'playing to 200'}${R.hell ? '<span class="nx">, Hell mode</span>' : ''}`, `第 ${G.round} 局，${G.mode === '10' ? '共 10 局' : '打到 200 分'}${R.hell ? '<span class="nx">，地獄模式</span>' : ''}`);
+  $('info').innerHTML = L(`Round ${G.round}, ${G.mode === '10' ? 'of 10' : 'playing to 200'}${R.hell ? '<span class="nx">, Hell mode</span>' : ''}`, `第 ${G.round} 局，${G.mode === '10' ? '共 10 局' : '打到 200 分'}${R.hell ? '<span class="nx">，地獄模式</span>' : ''}`) + (G.eyes?.length ? L(`, ${G.eyes.length} watching`, `，${G.eyes.length} 人睇緊`) : '');
+  document.body.classList.toggle('watch', !!G.watch); $('hand').inert = !!G.watch;
   $('foes').innerHTML = [1, 2, 3].map(i => {
     const n = R.hands[i].length, a = R.acts[i];
     return `<div class="foe ${!R.over && R.turn === i ? 'turn' : ''}"><div class="row"><b>${esc(who(i))}</b><small>${G.totals[i]}${paid(i)} ${L('pts', '分')}</small></div>
-    <div class="left" aria-hidden="true">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(13 - n)}</div><div class="row"><small>${L(`${n} card${n === 1 ? '' : 's'}${i === 1 ? '<span class="nx">, next</span>' : ''}`, `剩 ${n} 張${i === 1 ? '<span class="nx">，下家</span>' : ''}`)}</small>${xy(n, pos[i])}</div>
+    <div class="left" aria-hidden="true">${'<i class="on"></i>'.repeat(n)}${'<i></i>'.repeat(13 - n)}</div><div class="row"><small>${L(`${n} card${n === 1 ? '' : 's'}${i === 1 ? '<span class="nx">, next</span>' : ''}`, `剩 ${n} 張${i === 1 ? '<span class="nx">，下家</span>' : ''}`)}</small>${xy(n, pos[i])}</div>${G.watch ? `<div class="peep">${R.hands[i].map(c => `<span class="s${su(c)}${c === R.special ? ' hot' : ''}">${g(name(c))}</span>`).join(' ')}</div>` : ''}
     <div class="last ${a?.length === 5 ? 'five' : ''}">${!R.over && R.turn === i ? `<i>${L('Thinking…', '諗緊…')}</i>` : a === 'pass' ? L('Passed', 'Pass 咗') : a ? a.map(c => `<span class="s${su(c)}">${g(name(c))}</span>`).join(' ') : ''}</div></div>`;
   }).join('');
   const where = holdMe ? L('You are holding it', '喺你手上') : R.playedBy === null ? L('An opponent is holding it', '喺對手手上') : L(`${esc(who(R.playedBy))} played it${R.late ? ' late (−10)' : ''}`, `${esc(who(R.playedBy))}已經出咗${R.late ? '，夠遲（−10）' : ''}`);
   const look = document.activeElement?.dataset?.look;
-  $('table').classList.toggle('open', show);
-  $('drawn').innerHTML = !show ? `<div class="aim"><div class="card back" ${innerWidth > 640 ? 'style="--w:104px"' : ''} role="img" aria-label="${L('Drawn card, hidden', '抽中嘅牌，已收起')}"></div></div><div><h2>${L('Remember the card?', '記唔記得張牌？')}</h2><p>${L('It sets the penalty place and the multiplier.', '佢決定邊個名次要罰，同埋幾時計倍數。')}</p><button data-look="1" ${hostGone ? 'disabled' : ''}>${L('Look again: +10', '再睇一次：+10 分')}</button></div>`
+  $('table').classList.toggle('open', show && !G.watch);
+  $('drawn').innerHTML = G.watch ? `<div class="aim">${card(R.special, innerWidth > 640 ? 104 : 0)}${xy(N, t)}</div><div><h2>${MODE[t]}</h2><p>${L(`${ORD[t]} place takes +20. ×2 from ${N}, ×3 from ${N + 3} cards left.`, `${ORD[t]}加 20 分。剩 ${N} 張起 ×2，${N + 3} 張起 ×3。`)}</p></div>` : !show ? `<div class="aim"><div class="card back" ${innerWidth > 640 ? 'style="--w:104px"' : ''} role="img" aria-label="${L('Drawn card, hidden', '抽中嘅牌，已收起')}"></div></div><div><h2>${L('Remember the card?', '記唔記得張牌？')}</h2><p>${L('It sets the penalty place and the multiplier.', '佢決定邊個名次要罰，同埋幾時計倍數。')}</p><button data-look="1" ${hostGone ? 'disabled' : ''}>${L('Look again: +10', '再睇一次：+10 分')}</button></div>`
    : `<div class="aim">${card(R.special, innerWidth > 640 ? 104 : 0)}${xy(N, t)}</div>` + `<div><h2>${MODE[t]}</h2><ul><li><b>${L(`${ORD[t]} place takes +20${R.hell ? ', multiplied' : ''}`, `${ORD[t]}加 20 分${R.hell ? '，再計倍數' : ''}`)}</b></li><li>${L(`×2 from ${N} card${N > 1 ? 's' : ''}, ×3 from ${N + 3}`, `剩 ${N} 張起 ×2，${N + 3} 張起 ×3`)}</li><li>${where}</li></ul>${R.over ? '' : `<button class="go" data-look="0">${L('Got it, hide the card', '記住咗，收起張牌')}</button>`}</div>`;
   if (look) $('drawn').querySelector('button')?.focus();
-  $('pile').innerHTML = R.last ? `<div>${R.last.cards.map(c => card(c)).join('')}</div><p>${L(`${esc(who(R.last.by))} played${R.last.n === 5 ? ' a ' + classify(R.last.cards).name.toLowerCase() : ''}`, `${esc(who(R.last.by))}出咗${R.last.n === 5 ? COMBO[classify(R.last.cards).name] : ''}`)}</p>` : `<p class="big" style="font-size:24px">${L(R.turn ? esc(who(R.turn)) + ' leads' : 'You lead', `${esc(who(R.turn))}先出`)}</p>`;
+  $('pile').innerHTML = R.last ? `<div>${R.last.cards.map(c => card(c)).join('')}</div><p>${L(`${esc(who(R.last.by))} played${R.last.n === 5 ? ' a ' + classify(R.last.cards).name.toLowerCase() : ''}`, `${esc(who(R.last.by))}出咗${R.last.n === 5 ? COMBO[classify(R.last.cards).name] : ''}`)}</p>` : `<p class="big" style="font-size:24px">${L(R.turn || G.watch ? esc(who(R.turn)) + ' leads' : 'You lead', `${esc(who(R.turn))}先出`)}</p>`;
   const n = R.hands[0].length, m = tally([n, 99, 99, 99], R.special, holdMe ? 0 : -1, -1)[0].mult;
-  $('mine').innerHTML = `${L(`You: ${G.totals[0]}${paid(0)} pts`, `你：${G.totals[0]}${paid(0)} 分`)} ${xy(n, pos[0])}`;
-  $('now').textContent = !show ? '' : `${L('Your cards now: ', '而家計：')}${holdMe ? `(${n} + 10)` : n} × ${m} = ${(n + (holdMe ? 10 : 0)) * m}`;
+  $('mine').innerHTML = `${esc(who(0))}${L(`: ${G.totals[0]}${paid(0)} pts`, `：${G.totals[0]}${paid(0)} 分`)} ${xy(n, pos[0])}`;
+  $('now').textContent = !show ? '' : `${L(G.watch ? 'Cards now: ' : 'Your cards now: ', '而家計：')}${holdMe ? `(${n} + 10)` : n} × ${m} = ${(n + (holdMe ? 10 : 0)) * m}`;
   const mine = !R.over && !R.turn; if (mine !== $('me').classList.contains('turn')) { $('me').classList.toggle('turn', mine); awake(); }
   const h = [...R.hands[0]].sort(bySuit ? (a, b) => su(a) - su(b) || a - b : num);
   const focus = document.activeElement?.dataset?.c;
@@ -400,7 +402,7 @@ function draw() {
 }
 let idle = 0;
 /** Restarts the wait before your area flashes: when your turn starts or ends, and at every touch or key. */
-function awake() { clearTimeout(idle); const m = $('me').classList; m.remove('idle'); if (m.contains('turn')) idle = setTimeout(() => m.add('idle'), 15000); }
+function awake() { clearTimeout(idle); const m = $('me').classList; m.remove('idle'); if (m.contains('turn') && !G.watch) idle = setTimeout(() => m.add('idle'), 15000); }
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, awake, true);
 function controls() {
   const R = G.R, mine = !R.over && !R.turn && !sent && !hostGone && !open(), bad = picked.length ? why(R, 0, picked) : '';
@@ -409,6 +411,7 @@ function controls() {
   $('hint').disabled = !mine;
   let s = '';
   if (hostGone) s = L('The host is offline. The game continues when they return.', '開枱嗰位斷咗線，返嚟之後會繼續。');
+  else if (G.watch) s = R.over ? L(`${who(R.owner)} went out.`, `${who(R.owner)}出晒牌。`) : L(`You are watching. ${who(R.turn)} is thinking…`, `你睇緊人玩。${who(R.turn)}諗緊…`);
   else if (sent) s = L('Sending your move…', '傳送緊…');
   else if (R.over) s = L(`${who(R.owner)} went out.`, `${who(R.owner)}出晒牌。`);
   else if (open()) s = L('Remember the drawn card, then hide it to play on.', '記住抽中嘅牌，收起佢先可以繼續打。');
@@ -427,7 +430,7 @@ const working = (x, hell) => { const all = [x.cards, x.hold, hell && x.pen].filt
 const ended = () => G.mode === '10' ? G.round >= 10 : Math.max(...G.totals) >= 200;
 function showResult() {
   const rs = results(G.R), end = ended(), best = Math.min(...G.totals), won = [0, 1, 2, 3].filter(i => G.totals[i] === best), win = won.map(who);
-  $('rTitle').textContent = end ? (win.length > 1 ? L(`${win.join(' and ')} share the win`, `${win.join('、')}並列第一`) : L(won[0] ? `${win[0]} wins the match` : 'You win the match', `${win[0]}贏咗成場`)) : L(`Round ${G.round}: ${who(G.R.owner)} went out`, `第 ${G.round} 局：${who(G.R.owner)}出晒牌`);
+  $('rTitle').textContent = end ? (win.length > 1 ? L(`${win.join(' and ')} share the win`, `${win.join('、')}並列第一`) : L(won[0] || G.watch ? `${win[0]} wins the match` : 'You win the match', `${win[0]}贏咗成場`)) : L(`Round ${G.round}: ${who(G.R.owner)} went out`, `第 ${G.round} 局：${who(G.R.owner)}出晒牌`);
   $('rNote').textContent = L(`${name(G.R.special)} was drawn: ${ORD[targetOf(G.R.special)]} place took +20${G.R.hell ? ' before multiplying' : ''}, double from ${nOf(G.R.special)}, triple from ${nOf(G.R.special) + 3}.`, `抽中 ${name(G.R.special)}：${ORD[targetOf(G.R.special)]}加 20 分${G.R.hell ? '再計倍數' : ''}，剩 ${nOf(G.R.special)} 張起 ×2，${nOf(G.R.special) + 3} 張起 ×3。`);
   $('rows').innerHTML = rs.map((x, i) => [x, i]).sort((a, b) => a[0].pos - b[0].pos).map(([x, i]) => `<tr><td><b>${esc(who(i))}</b><small>${ORD[x.pos]}${L(`, ${x.cards} left`, `，剩 ${x.cards} 張`)}</small></td><td>${working(x, G.R.hell)}</td><td>${x.total}</td><td>${G.totals[i]}</td></tr>`).join('');
   $('next').textContent = at ? L('Waiting for the host', '等開枱嗰位') : end ? L('New match', '新一場') : L('Next round', '下一局');
@@ -496,16 +499,42 @@ const share = o => room?.presence(o).catch(() => {});
 // Outside Claude there is no shared room, so relay.js passes every page's object to the others with the same table code.
 const LETTERS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const newCode = () => [...crypto.getRandomValues(new Uint8Array(6))].map(x => LETTERS[x & 31]).join(''), cleanCode = t => t.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-let invited = false;
+let invited = false, lib = null;
+async function loadRelay() {
+  lib ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../relay.js?v=1'; s.onload = ok; s.onerror = no; document.head.append(s); });
+  try { await lib; } catch { lib = null; }
+  return !!window.relay;
+}
+// The lobby: every page that hosts a public table or looks at the list meets under one code that all copies of the game know, so anyone can read it.
+let lobby = null; const LISTED = new Map(); // relay sender -> { code, name, free, on, eyes, hell, heard }
+const advert = () => T?.pub && room?.code() ? { code: room.code(), name: nick(), free: T.seats.filter((x, i) => i && !x).length, on: T.on, eyes: T.eyes.length, hell: !!(T.on ? G.R.hell : hell) } : null;
+function listed(from, o) {
+  if (!o || typeof o !== 'object' || !/^[A-Z0-9]{6}$/.test(o.code)) LISTED.delete(from);
+  else if (LISTED.has(from) || LISTED.size < 50) {
+    for (const [k, x] of LISTED) if (k !== from && x.code === o.code) LISTED.delete(k); // the same host after a reload
+    LISTED.set(from, { code: o.code, name: String(o.name).slice(0, 16), free: Math.max(0, Math.min(3, o.free | 0)), on: !!o.on, eyes: Math.max(0, Math.min(WATCHERS, o.eyes | 0)), hell: !!o.hell, heard: Date.now() });
+  }
+  netDraw();
+}
+async function lobbyTick() {
+  const want = () => !!room?.p2p && (!!T?.pub || $('net').open && !at && !T && !room.code());
+  if (want() && !lobby && !(window.relay || await loadRelay())) return;
+  if (!want()) { lobby?.close(); lobby = null; LISTED.clear(); return; }
+  if (!lobby) lobby = relay('big2-lobby', 'public-1', { hello: advert, hear: listed, status: () => netDraw() });
+  else if (advert()) lobby.send(advert());
+  const n = LISTED.size; for (const [k, x] of LISTED) if (Date.now() - x.heard > 15000) LISTED.delete(k);
+  if (n !== LISTED.size) netDraw();
+}
+setInterval(lobbyTick, 4000);
 function relayRoom() {
-  const mine = {}, others = new Map(); let fn = () => {}, link = null, code = '', host = false, since = 0, timer = 0, lib = null, told = '';
+  const mine = {}, others = new Map(); let fn = () => {}, link = null, code = '', host = false, since = 0, timer = 0, told = '';
   const peers = () => [{ peer: 'me', presence: mine }, ...[...others].map(([peer, o]) => ({ peer, presence: o.presence }))];
   const tell = () => { const key = JSON.stringify(peers()); if (key !== told) { told = key; fn({ peers: peers() }); } };
   let onChat = () => {};
   function hear(from, o) {
     if (o?.chat) { const p = others.get(from)?.presence; return p && onChat(p.id, o.chat); }
     if (!o) others.delete(from);
-    else if (typeof o !== 'object' || Array.isArray(o) || !others.has(from) && others.size > 11) return;
+    else if (typeof o !== 'object' || Array.isArray(o) || !others.has(from) && others.size > 23) return;
     else { for (const [k, p] of others) if (k !== from && p.presence.id === o.id) others.delete(k); others.set(from, { presence: o, heard: Date.now() }); } // same player after a reload
     tell();
   }
@@ -515,11 +544,7 @@ function relayRoom() {
     return host || [...others.values()].some(o => o.presence.t) ? null : [`Table ${code} was not found. Check the code, or wait for the host. Still trying…`, `搵唔到枱號 ${code}。睇清楚枱號，或者等開枱嗰位返嚟。仲試緊…`];
   }
   async function check() { // every 3 seconds: say we are still here, and drop whoever went silent
-    if (!window.relay) {
-      lib ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = '../relay.js?v=1'; s.onload = ok; s.onerror = no; document.head.append(s); });
-      try { await lib; } catch { lib = null; }
-      if (!window.relay || !code) return netDraw();
-    }
+    if (!window.relay && !await loadRelay() || !code) return netDraw();
     if (!link) link = relay('big2-position', code, { hello: () => mine, hear, status: () => { since = Date.now(); netDraw(); } });
     else link.send(mine);
     for (const [k, o] of others) if (Date.now() - o.heard > 15000) others.delete(k);
@@ -539,25 +564,27 @@ async function invite() {
   if (navigator.share) return navigator.share({ title: L('Big Two', '鋤大弟'), text: L('Join my Big Two table', '嚟我張枱鋤大弟'), url }).catch(() => {});
   try { await navigator.clipboard.writeText(url); invited = true; netDraw(); } catch { prompt(L('Copy this link', '複製呢條連結'), url); }
 }
-function enter() { const c = cleanCode($('code').value); if (c.length === 6) room.open(c, false); else $('code').focus(); }
-$('code').onkeydown = e => { if (e.key === 'Enter') enter(); };
-const showFine = () => { $('netFine').textContent = room?.p2p || !window.claude ? L('Friends only need the link: no account, no app. The host’s page runs the game, so keep it open. Everything is encrypted and passes through two free public relays, which cannot read it. Speech to text is done by your browser’s own service. The host’s page deals and can see all hands.', '朋友有條連結就玩得，唔使開戶口，亦唔使裝 app。牌局喺開枱嗰位部機度行，所以嗰頁唔好閂。所有資料都會加密，再經兩個免費嘅公共中轉站傳送，中轉站睇唔到內容。語音轉文字由你個瀏覽器自己嘅服務處理。派牌喺開枱嗰部機度做，所以嗰部機睇到所有牌。')
+/** Goes to a table, to play or only to watch; from another seat or view of the same table too. */
+function visit(code, watch) { if (at) leave(); news = null; watching = watch; store('-watch', watch ? '1' : null); room.open(code, false); }
+function enter(watch) { const c = cleanCode($('code').value); if (c.length === 6) visit(c, watch); else $('code').focus(); }
+$('code').onkeydown = e => { if (e.key === 'Enter') enter(false); };
+const showFine = () => { $('netFine').textContent = room?.p2p || !window.claude ? L('A public table shows its name, free seats and code to anyone who opens the lobby, and spectators see all four hands. Private tables need the link or code. No account, no app. The host’s page runs the game, so keep it open. Everything is encrypted and passes through two free public relays, which cannot read it. Speech to text is done by your browser’s own service. The host’s page deals and can see all hands.', '公開枱嘅名、空位同枱號，所有打開大廳嘅人都見到；觀眾會睇到四家牌。私人枱要有連結或者枱號先入到。唔使開戶口，亦唔使裝 app。牌局喺開枱嗰位部機度行，所以嗰頁唔好閂。所有資料都會加密，再經兩個免費嘅公共中轉站傳送，中轉站睇唔到內容。語音轉文字由你個瀏覽器自己嘅服務處理。派牌喺開枱嗰部機度做，所以嗰部機睇到所有牌。')
   : L('Friends need this page open and a Claude sign-in: invite them by email from Share. The host’s page runs the game, so keep it open. Hands are encrypted between players, but the host’s page deals and can see them.', '朋友要開住呢頁，並且登入 Claude：喺「Share」用電郵邀請佢哋。牌局喺開枱嗰位部機度行，所以嗰頁唔好閂。手牌會加密傳送，但開枱嗰部機負責派牌，所以睇到所有牌。'); };
 
 // ---- Talking at the table: speech turned into text by the browser, or a walkie-talkie: hold the button for up to 5 seconds, and it plays by itself on everyone’s device. Only over relay.js: a Claude room is too small for sound.
 const Speech = window.SpeechRecognition || window.webkitSpeechRecognition, LONGEST = 5;
 let chat = [], busy = null; // busy: { kind, stop(), cancel(), left }
-const seatOf = id => { if (T) return T.seats.findIndex(x => x?.id === id); const seat = view?.ids.indexOf(me.id) ?? -1, i = id === at ? 0 : view?.ids.indexOf(id) ?? -1; return seat < 1 || i < 0 ? -1 : (i - seat + 4) % 4; };
+const seatOf = id => { if (T) return T.seats.findIndex(x => x?.id === id); const seat = watching ? 0 : view?.ids.indexOf(me.id) ?? -1, i = id === at ? 0 : view?.ids.indexOf(id) ?? -1; return seat < (watching ? 0 : 1) || i < 0 ? -1 : (i - seat + 4) % 4; };
 const b64big = b => { let s = ''; for (let i = 0; i < b.length; i += 4096) s += String.fromCharCode(...b.subarray(i, i + 4096)); return btoa(s); };
 function said(i, o) { // o comes from another page: a short text, or telephone-quality sound (8000 mu-law bytes a second)
   const m = typeof o.text === 'string' && o.text.trim() ? { text: o.text.trim().slice(0, 120) } : typeof o.sound === 'string' && o.sound.length < 1.4 * 8000 * (LONGEST + 1) && /^[\w+/]+=*$/.test(o.sound) ? { sound: o.sound } : null;
-  if (m) { if (m.sound && i) { heard = [...heard, m.sound].slice(-3); nextSound(); } chat = [...chat, { ...m, who: i, until: Date.now() + 120000 }].slice(-2); chatDraw(); setTimeout(chatDraw, 120500); } // short-lived, so they do not push the cards down
+  if (m) { if (m.sound && (i || G.watch)) { heard = [...heard, m.sound].slice(-3); nextSound(); } chat = [...chat, { ...m, who: i, until: Date.now() + 120000 }].slice(-2); chatDraw(); setTimeout(chatDraw, 120500); } // short-lived, so they do not push the cards down
 }
 function send(o) { room?.chat?.(o); said(0, o); }
 function chatDraw() { chat = chat.filter(m => m.until > Date.now()); $('chat').innerHTML = chat.map((m, k) => `<li><b>${esc(who(m.who))}</b>${m.text ? `<span>${esc(m.text)}</span>` : `<button data-hear="${k}">▶\uFE0E ${L(`Play again, ${Math.max(1, Math.round(m.sound.length * .75 / 8000))} s`, `再聽（${Math.max(1, Math.round(m.sound.length * .75 / 8000))} 秒）`)}</button>`}</li>`).join(''); }
 function talkDraw() {
   const on = !!room?.p2p && !!(T?.on || at && view?.on); if (!on) { busy?.cancel(); chat = []; heard = []; } chatDraw(); nextSound();
-  $('talk').hidden = !on; $('dictate').hidden = !Speech; $('dictate').disabled = busy?.kind === 'record'; $('record').hidden = !window.MediaRecorder || busy?.kind === 'dictate'; $('hush').hidden = busy?.kind !== 'dictate'; // while the button is held, nothing may move under the finger
+  $('talk').hidden = !on || !!G.watch; $('dictate').hidden = !Speech; $('dictate').disabled = busy?.kind === 'record'; $('record').hidden = !window.MediaRecorder || busy?.kind === 'dictate'; $('hush').hidden = busy?.kind !== 'dictate'; // while the button is held, nothing may move under the finger
   const put = (id, pic, label) => { const b = $(id); b.classList.toggle('go', pic === 'send'); if (b.title !== label || !b.firstChild) { b.title = label; b.setAttribute('aria-label', label); b.innerHTML = icon(ICON[pic]); } };
   const text = busy?.kind === 'dictate'; put('dictate', text ? 'send' : 'mic', text ? L('Stop and send', '停止並傳送') : L('Speak a text', '講嘢變文字')); put('record', 'voice', L('Hold to talk, up to 5 seconds', '㩒住講嘢，最多 5 秒')); $('record').classList.toggle('go', busy?.kind === 'record'); put('hush', 'cancel', L('Cancel', '取消'));
   if (busy?.kind === 'record') talkSay(busy.on ? L(`Talk now: ${busy.left} s. Let go to send, slide away to cancel.`, `而家講：剩 ${busy.left} 秒。放手傳送，拖開取消。`) : L('Starting the microphone…', '開緊咪高峰…'));
@@ -626,23 +653,25 @@ $('hush').onclick = () => busy?.cancel();
 $('chat').onclick = e => { const k = e.target.closest('[data-hear]')?.dataset.hear; if (k) { heard = [chat[k].sound]; playing = 0; nextSound(); } };
 
 // Host side
+const WATCHERS = 8; // each one gets a sealed copy of all hands, and pages in one table all talk to each other
 function peek(i) { if (G.R.over) return; G.R.peeks[i]++; step(); }
 const human = i => !!T?.on && !!T.seats[i] && !(T.seats[i].gone && Date.now() - T.seats[i].gone > AWAY);
 const seatName = i => T.seats[i] ? T.seats[i].name + (T.seats[i].gone ? ' (away)' : '') : BOTS[i] + ' (bot)';
 async function publish() {
   if (!T || !room) return;
-  const n = ++pub, R = G.R, t = { v: Date.now() + '-' + n, on: T.on, q: T.seq, names: [nick(), seatName(1), seatName(2), seatName(3)], ids: T.seats.map(x => x?.id || null) };
+  const n = ++pub, R = G.R, t = { v: Date.now() + '-' + n, on: T.on, q: T.seq, names: [nick(), seatName(1), seatName(2), seatName(3)], ids: T.seats.map(x => x?.id || null), w: T.eyes.map(x => x.id), wn: T.eyes.map(x => x.name), out: T.out };
   if (T.on) {
     const { hell, special, turn, owner, last, first, over, playedBy, late, acts, id, peeks } = R, held = R.hands.flat();
     Object.assign(t, { mode: G.mode, round: G.round, totals: G.totals, R: { hell, special, turn, owner, last, first, over, playedBy, late, acts, id, peeks }, n: R.hands.map(h => h.length),
       gone: [...Array(52).keys()].filter(c => !held.includes(c)), open: over ? R.hands : null });
     t.h = await Promise.all(T.seats.map((x, i) => x ? seal(x.id, { k: 'hand', q: t.q, h: R.hands[i] }).catch(() => null) : null));
+    t.wh = await Promise.all(T.eyes.map(x => seal(x.id, { k: 'all', q: t.q, h: R.hands }).catch(() => null)));
   }
-  if (n === pub && T) share({ t });
+  if (n === pub && T) { share({ t }); lobbyTick(); }
 }
 function hostSync(peers) {
   let changed = false;
-  const guests = peers.filter(p => typeof p.presence.id === 'string' && p.presence.id !== me.id);
+  const guests = peers.filter(p => typeof p.presence.id === 'string' && p.presence.id !== me.id && !T.out.includes(p.presence.id));
   T.seats.forEach((x, i) => {
     if (!x) return;
     const mine = guests.filter(p => p.presence.id === x.id), here = mine.some(p => p.presence.want === me.id);
@@ -652,14 +681,21 @@ function hostSync(peers) {
   for (const { presence: p } of guests) {
     if (p.want !== me.id) continue;
     let i = T.seats.findIndex(x => x?.id === p.id);
-    if (i < 0) { i = T.seats.indexOf(null, 1); if (i < 0) continue; T.seats[i] = { id: p.id, name: '', gone: 0 }; changed = true; }
+    if (i < 0) { i = T.seats.indexOf(null, 1); if (i < 0 || T.on && !G.R.over && T.saw[p.id] === G.R.id) continue; // whoever saw this round's hands waits for the next deal
+      T.seats[i] = { id: p.id, name: '', gone: 0 }; changed = true; }
     const name = String(p.name || 'Player').slice(0, 16);
     if (T.seats[i].name !== name) { T.seats[i].name = name; changed = true; }
     if (T.on && typeof p.mv === 'string' && handled[p.id] !== p.mv) { handled[p.id] = p.mv; guestMove(i, p.id, p.mv); }
     if (T.on && typeof p.pk === 'string' && handled['look' + p.id] !== p.pk) { handled['look' + p.id] = p.pk; guestPeek(i, p.id, p.pk); }
   }
-  if (changed) { if (T.on) step(); else { save(); publish(); } netDraw(); }
+  const eyes = room.p2p ? [...new Map(guests.filter(p => p.presence.watch === me.id && !T.seats.some(x => x?.id === p.presence.id)).map(p => [p.presence.id, { id: p.presence.id, name: String(p.presence.name || 'Player').slice(0, 16) }])).values()].slice(0, WATCHERS) : [];
+  if (T.on) for (const x of eyes) T.saw[x.id] = G.R.id;
+  const watch = JSON.stringify(eyes) !== JSON.stringify(T.eyes); T.eyes = eyes;
+  if (changed && T.on) step(); else if (changed || watch) { G.eyes = eyes.map(x => x.name); save(); if (T.on) draw(); publish(); }
+  if (changed || watch) netDraw();
 }
+/** The host sends a player or a spectator away for good; a bot takes the seat. */
+function kick(id) { T.out.push(id); T.seats = T.seats.map(x => x?.id === id ? null : x); T.eyes = T.eyes.filter(x => x.id !== id); if (T.on) step(); else { save(); publish(); } netDraw(); }
 async function guestMove(i, id, text) {
   try {
     const m = await unseal(id, text), R = G.R;
@@ -682,18 +718,20 @@ async function guestSync(peers) {
   const t = peers.find(p => p.presence.id === at && p.presence.t)?.presence.t;
   if (hostGone !== !t) { hostGone = !t; if (view?.on) draw(); netDraw(); }
   if (!t || t.v === view?.v) return;
+  if (t.out?.includes(me.id)) { leave(); news = ['The host removed you from that table.', '開枱嗰位請咗你離開嗰張枱。']; if (!$('net').open) $('net').showModal(); return netDraw(); }
   const was = view?.on; view = t;
   try {
-    const seat = t.ids.indexOf(me.id);
-    if (seat < 1 || !t.on) return netDraw();
-    const hand = (await unseal(at, t.h[seat])).h.map(Number).sort(num);
+    const seat = watching ? 0 : t.ids.indexOf(me.id), box = watching ? t.wh?.[t.w.indexOf(me.id)] : t.h?.[seat]; // a spectator sits behind the host
+    if (!watching && seat < 1 || !t.on || !box) return netDraw();
+    const got = (await unseal(at, box)).h, all = watching && got.map(h => h.map(Number).sort(num)), hand = all ? all[0] : got.map(Number).sort(num);
     if (view !== t || !at) return;
     const to = i => (seat + i) % 4, from = i => i === null ? null : (i - seat + 4) % 4, ints = a => a.map(c => c & 63), four = [0, 1, 2, 3];
     // Fill the other hands with cards this player has not seen, only so counts and Suggest work
     const unseen = [...Array(52).keys()].filter(c => !t.gone.includes(c) && !hand.includes(c)), R = t.R;
-    const hands = four.map(i => t.open ? ints(t.open[to(i)]) : i ? unseen.splice(0, t.n[to(i)]) : hand);
+    const hands = all || four.map(i => t.open ? ints(t.open[to(i)]) : i ? unseen.splice(0, t.n[to(i)]) : hand);
+    if (watching) saw = String(R.id);
     const old = G;
-    G = { mode: t.mode === '10' ? '10' : '200', round: +t.round, scored: true, totals: four.map(i => +t.totals[to(i)]), names: four.map(i => i ? String(t.names[to(i)]).slice(0, 24) : 'You'),
+    G = { mode: t.mode === '10' ? '10' : '200', round: +t.round, scored: true, totals: four.map(i => +t.totals[to(i)]), names: four.map(i => i || watching ? String(t.names[to(i)]).slice(0, 24) : 'You'), watch: watching, eyes: (t.wn || []).map(x => String(x).slice(0, 16)),
       R: { hell: !!R.hell, hands, special: R.special & 63, turn: from(R.turn), owner: from(R.owner), first: !!R.first, over: !!R.over, playedBy: from(R.playedBy), late: !!R.late, id: String(R.id), peeks: four.map(i => +R.peeks?.[to(i)] || 0),
         last: R.last && { ...classify(ints(R.last.cards)), cards: ints(R.last.cards), by: from(R.last.by) }, acts: four.map(i => { const a = R.acts[to(i)]; return Array.isArray(a) ? ints(a) : a && 'pass'; }) } };
     clearTimeout(timer); sent = false; tip = ''; picked = picked.filter(c => hand.includes(c));
@@ -703,32 +741,39 @@ async function guestSync(peers) {
     if (G.R.over) timer = setTimeout(showResult, 900);
   } catch { view = null; }
 }
-function join(id) { if (T) closeTable(); clearTimeout(timer); at = id; view = null; sent = hostGone = false; store('-at', id); share({ id: me.id, name: nick(), want: id, mv: null, pk: null }); netDraw(); guestSync(room.peers()); }
-function leave() { at = view = null; sent = hostGone = false; store('-at', null); share({ want: null, mv: null }); room?.close?.(); picked = []; $('result').close(); boot(); netDraw(); }
-function openTable() { T = { on: false, seq: Date.now(), seats: [null, null, null, null] }; handled = {}; share({ id: me.id, name: nick(), want: null }); if (room.p2p) room.open(newCode(), true); save(); publish(); netDraw(); }
-function closeTable() { const was = T?.on; T = null; pub++; share({ t: null }); room?.close?.(); delete G.names; save(); if (was) step(); netDraw(); }
+function join(id) { if (T) closeTable(); clearTimeout(timer); at = id; view = null; sent = hostGone = false; store('-at', id); share({ id: me.id, name: nick(), want: watching ? null : id, watch: watching ? id : null, mv: null, pk: null }); netDraw(); guestSync(room.peers()); }
+function leave() { at = view = null; sent = hostGone = false; watching = false; store('-at', null); store('-watch', null); share({ want: null, watch: null, mv: null }); room?.close?.(); picked = []; $('result').close(); boot(); netDraw(); }
+function openTable() { news = null; T = { on: false, seq: Date.now(), seats: [null, null, null, null], eyes: [], out: [], saw: {}, pub: !!room.p2p && !priv }; handled = {}; share({ id: me.id, name: nick(), want: null }); if (room.p2p) room.open(newCode(), true); save(); publish(); netDraw(); }
+function closeTable() { const was = T?.on; T = null; pub++; share({ t: null }); room?.close?.(); delete G.names; delete G.eyes; save(); if (was) step(); netDraw(); }
 
 function netDraw() {
-  $('netBtn').textContent = at || T ? L('Table', '張枱') : L('Online', '同朋友玩');
+  $('netBtn').textContent = at || T ? L('Table', '張枱') : L('Lobby', '大廳');
   $('newBtn').hidden = !!at;
   $('startNote').textContent = T?.on ? L('Everyone at your table joins the new match.', '同枱所有人一齊開新一場。') : L('You against three bots. The lowest total wins.', '你對三個電腦玩家，總分最低嗰個贏。');
   if (!$('net').open) return;
+  $('netTitle').textContent = at || T ? L('Table', '張枱') : L('Game lobby', '遊戲大廳');
   const btn = (a, text, go, id = '') => `<button data-a="${a}" data-id="${esc(id)}" class="${go ? 'go' : ''}">${text}</button>`;
-  const seats = names => names.map((n, i) => `<li><span>${esc(nameIn(n))}</span><small>${i ? '' : L('host', '開枱')}</small></li>`).join('');
+  const row = (text, small, btns = '') => `<li><span>${text}${small ? `<small>${small}</small>` : ''}</span>${btns}</li>`, out = id => T && id ? btn('kick', L('Remove', '請走'), 0, id) : '';
+  const seats = (names, ids, eyes, eyeIds) => names.map((n, i) => row(esc(nameIn(n)), i ? '' : L('host', '開枱'), i ? out(ids[i]) : '')).join('') + eyes.map((n, i) => row(esc(n), L('watching', '觀眾'), out(eyeIds[i]))).join('');
   let say = L(...note), list = '', acts = '';
   if (room && at) {
     const seated = view?.ids.includes(me.id);
-    say = hostGone ? L('Looking for the host…', '搵緊開枱嗰位…') : !view ? L('Joining…', '入緊枱…') : !seated ? (view.ids.includes(null, 1) ? L('Joining…', '入緊枱…') : L('This table is full.', '呢張枱滿咗。')) : view.on ? L('You are playing at this table.', '你喺呢張枱玩緊。') : L('You have a seat. Waiting for the host to start.', '你有位喇，等開枱嗰位開始。');
-    list = view ? seats(view.names) : ''; acts = btn('leave', L('Leave table', '離開張枱'));
+    const free = view?.ids.includes(null, 1);
+    say = hostGone ? L('Looking for the host…', '搵緊開枱嗰位…') : !view ? L('Joining…', '入緊枱…') : watching ? (!view.w?.includes(me.id) ? view.w?.length >= WATCHERS ? L('No room for more spectators.', '觀眾滿咗。') : L('Joining…', '入緊枱…') : view.on ? L('You are watching this table and can see all four hands. The players can see that you are here.', '你睇緊呢張枱，四家牌都睇到。玩家知道你喺度。') : L('You are watching. Waiting for the host to start.', '你係觀眾，等開枱嗰位開始。')) : !seated && free && view.on && !view.R.over && saw === view.R.id ? L('You saw this round’s hands, so you sit down when it ends.', '你睇過呢局嘅牌，完咗呢局先可以入座。') : !seated ? (view.ids.includes(null, 1) ? L('Joining…', '入緊枱…') : L('This table is full.', '呢張枱滿咗。')) : view.on ? L('You are playing at this table.', '你喺呢張枱玩緊。') : L('You have a seat. Waiting for the host to start.', '你有位喇，等開枱嗰位開始。');
+    list = view ? seats(view.names, view.ids, view.wn || [], view.w || []) : ''; acts = (room.p2p && watching && free ? btn('sit', L('Take a seat', '入座'), 0, room.code()) : room.p2p && view && !watching && !seated && !free ? btn('see', L('Watch', '觀戰'), 1, room.code()) : '') + btn('leave', L('Leave table', '離開張枱'));
   } else if (room && T) {
     say = T.on ? L('Your table is playing. Friends can still join and take over a bot.', '你張枱玩緊。朋友仍然可以加入，頂替電腦玩家。') : L('Your table is open. Bots fill any empty seats.', '你開咗枱。空位會由電腦玩家補上。');
-    if (room.p2p) say += ' ' + (room.problem() ? L(...room.problem()) : L(`Table code: ${room.code()}.`, `枱號：${room.code()}。`));
-    list = seats([nick(), seatName(1), seatName(2), seatName(3)]);
+    if (room.p2p) say += ' ' + (room.problem() ? L(...room.problem()) : L(`Table code: ${room.code()}. ${T.pub ? 'Public: anyone can find it in the lobby.' : 'Private: only people with the link or code can come.'}`, `枱號：${room.code()}。${T.pub ? '公開：所有人喺大廳都搵到。' : '私人：有連結或者枱號先入到。'}`));
+    list = seats([nick(), seatName(1), seatName(2), seatName(3)], T.seats.map(x => x?.id), T.eyes.map(x => x.name), T.eyes.map(x => x.id));
     acts = (room.p2p ? btn('invite', invited ? L('Link copied', '已複製連結') : L('Invite friends', '邀請朋友'), T.on || !T.seats.some(Boolean)) : '') + (T.on ? '' : btn('go200', L('Start to 200', '開始：打到 200 分'), 1) + btn('go10', L('Start 10 rounds', '開始：打 10 局'), 1)) + btn('close', L('Close table', '收枱'));
   } else if (room?.p2p) {
     const code = room.code();
-    say = room.problem() ? L(...room.problem()) : code ? L(`Connecting to table ${code}…`, `連線緊，枱號 ${code}…`) : L('Host a table and send friends the link, or enter a friend’s table code.', '開一張枱，將連結傳畀朋友；或者輸入朋友嘅枱號。');
-    acts = code ? btn('leave', L('Cancel', '取消')) : btn('host', L('Host a table', '開枱'), 1) + btn('code', L('Join table', '入枱'));
+    say = room.problem() ? L(...room.problem()) : code ? L(`Connecting to table ${code}…`, `連線緊，枱號 ${code}…`) : !lobby?.up() ? L('Opening the lobby…', '入緊大廳…') : LISTED.size ? L('Tables open now:', '而家開緊嘅枱：') : L('No public tables right now. Host one, or enter a friend’s table code.', '而家未有公開枱。你可以開一張，或者輸入朋友嘅枱號。');
+    if (!code) {
+      if (news) say = L(...news);
+      list = [...LISTED.values()].sort((a, b) => !b.free - !a.free ? !a.free - !b.free : a.code < b.code ? -1 : 1).map(x => row(L(`${esc(x.name)}’s table`, `${esc(x.name)} 張枱`), [x.free ? L(`${x.free} free seat${x.free > 1 ? 's' : ''}`, `${x.free} 個空位`) : L('Full', '滿'), x.on ? L('playing', '玩緊') : L('not started', '未開始'), x.eyes ? L(`${x.eyes} watching`, `${x.eyes} 人睇緊`) : '', x.hell ? L('Hell mode', '地獄模式') : ''].filter(Boolean).join(L(', ', '，')), (x.free ? btn('sit', L('Join', '加入'), 1, x.code) : '') + btn('see', L('Watch', '觀戰'), 0, x.code))).join('');
+    }
+    acts = code ? btn('leave', L('Cancel', '取消')) : btn('host', L('Host a table', '開枱'), 1) + `<button data-a="priv" aria-pressed="${priv}" class="${priv ? 'go' : ''}">${L(`Private game: ${priv ? 'on' : 'off'}`, `私人枱：${priv ? '開' : '閂'}`)}</button>` + btn('code', L('Join by code', '用枱號加入')) + btn('codeSee', L('Watch by code', '用枱號觀戰'));
   } else if (room) {
     const open = room.peers().filter(p => p.presence.t && typeof p.presence.id === 'string' && p.presence.id !== me.id);
     say = open.length ? L('Open tables:', '有位嘅枱：') : L('No open tables yet. Host one, or wait here for a friend to.', '暫時未有人開枱。你可以開一張，或者喺度等朋友開。');
@@ -739,9 +784,10 @@ function netDraw() {
   $('codeBox').hidden = !room?.p2p || !!(at || T || room.code());
   $('netHell').hidden = !(room && T && !T.on); showHell();
 }
-$('netBtn').onclick = () => { hell = !!G.R.hell; invited = false; $('net').showModal(); netDraw(); };
+$('netBtn').onclick = () => { hell = !!G.R.hell; invited = false; $('net').showModal(); netDraw(); lobbyTick(); };
+$('net').addEventListener('close', () => { news = null; lobbyTick(); });
 $('net').onclick = e => { const b = e.target.closest('[data-a]'), a = b?.dataset.a; if (!a) return;
-  if (a === 'shut') $('net').close(); else ({ host: openTable, close: closeTable, leave, join: () => join(b.dataset.id), invite, code: enter, go200: () => newMatch('200'), go10: () => newMatch('10') })[a](); };
+  if (a === 'shut') $('net').close(); else ({ host: openTable, close: closeTable, leave, join: () => join(b.dataset.id), invite, kick: () => kick(b.dataset.id), sit: () => visit(b.dataset.id, false), see: () => visit(b.dataset.id, true), priv: () => { priv = !priv; netDraw(); }, code: () => enter(false), codeSee: () => enter(true), go200: () => newMatch('200'), go10: () => newMatch('10') })[a](); lobbyTick(); };
 $('nick').value = store('-nick') || '';
 $('nick').onchange = () => { store('-nick', nick()); share({ name: nick() }); if (T) { publish(); netDraw(); } };
 
@@ -750,7 +796,7 @@ async function connect() {
   try {
     const r = window.claude ? await window.claude.use?.('room') : relayRoom();
     if (!r) { note = off; return netDraw(); }
-    me = await identity(); room = r; showFine(); r.onChat?.((id, o) => { const i = seatOf(id); if (i > 0) said(i, o); });
+    me = await identity(); room = r; showFine(); r.onChat?.((id, o) => { const i = seatOf(id); if (i > (watching ? -1 : 0)) said(i, o); });
     if (T) { share({ id: me.id, name: nick(), want: null }); T.on ? step() : publish(); }
     const back = r.p2p ? null : store('-at');
     r.onPeers(({ peers }) => {
@@ -761,6 +807,7 @@ async function connect() {
     }, () => { room = null; note = ['The online connection ended. Reload the page to try again.', '連線斷咗。重新載入呢頁再試。']; netDraw(); });
     if (r.p2p) {
       const link = cleanCode(new URLSearchParams(location.search).get('table') || ''), old = store('-code') || '';
+      watching = !!store('-watch') && (!link || link === old);
       if (T && link && link !== old) closeTable(); // opened a friend's link, so their table wins
       if (T) r.open(old || newCode(), true);
       else if (link || old) { r.open(link || old, false); if (link) $('net').showModal(); }
@@ -785,7 +832,7 @@ const boot = d => { const old = d?.R ? d : read(); if (old?.R?.hands) { G = old;
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => at ? {} : G);
 try { T = JSON.parse(store('-table')); } catch {} // before the first save, so a reload keeps the table
-T?.seats.forEach(x => { if (x) x.gone = Date.now(); });
+if (T) { T.eyes = []; T.out ??= []; T.saw ??= {}; } T?.seats.forEach(x => { if (x) x.gone = Date.now(); });
 const start = d => {
   boot(d); connect();
   const m = window.claude ? null : new URLSearchParams(location.search).get('mode');
