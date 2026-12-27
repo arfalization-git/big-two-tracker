@@ -34,7 +34,7 @@ button:disabled{opacity:.45;cursor:default}
 .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px;align-items:baseline}
 .backs{display:flex;height:34px;margin:6px 0}
 .backs i{flex:none;width:22px;height:32px;margin-right:-14px;border-radius:2px;border:1px solid var(--soft);background:linear-gradient(135deg,#0000 47%,var(--dim) 47% 53%,#0000 53%),var(--card)}
-.last i{font-style:normal;color:var(--line)}#chat{list-style:none;margin:0;padding:0;display:grid;gap:6px}#chat:empty,#talkSay:empty{display:none}#chat li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}#chat b{color:var(--line);flex:none}#talkSay{flex:1;font-weight:700;margin:4px 0 0;overflow-wrap:anywhere}#talkSay:not(:empty)+#say{display:none}#talk{display:flex;gap:8px;flex:none}#talk button{width:44px;padding:0;display:grid;place-items:center}#fullBtn{padding:0 9px;display:grid;place-items:center}#fullBtn svg,#talk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.line{display:flex;gap:10px;align-items:flex-start}.line #say{flex:1}[hidden]{display:none!important}
+.last i{font-style:normal;color:var(--line)}#chat{list-style:none;margin:0;padding:0;display:grid;gap:6px}#chat:empty,#talkSay:empty{display:none}#chat li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}#chat b{color:var(--line);flex:none}#talkSay{flex:1;font-weight:700;margin:4px 0 0;overflow-wrap:anywhere}#talkSay:not(:empty)+#say{display:none}#talk{display:flex;gap:8px;flex:none}#talk button{width:44px;padding:0;display:grid;place-items:center}.modes{display:grid;gap:8px;margin:14px 0}.modes a{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--dim);background:var(--card);color:var(--ink);text-decoration:none}.modes a:hover{border-color:var(--line)}.modes a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.modes svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--line);stroke-width:1.500;stroke-linejoin:round;stroke-linecap:round}.modes b,.modes small{display:block}.modes b{font-size:18px;line-height:1.25}.modes small{font-size:14px;line-height:1.35;color:var(--soft)}#fullBtn{padding:0 9px;display:grid;place-items:center}#fullBtn svg,#talk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.line{display:flex;gap:10px;align-items:flex-start}.line #say{flex:1}[hidden]{display:none!important}
 .last{min-height:22px;font-size:15px;font-weight:700}
 #table{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:center}
 #drawn{display:flex;gap:16px;align-items:center}
@@ -101,7 +101,7 @@ td:last-child{font-weight:700}
 </head>
 <body>
 <main>
- <header><h1 data-yue="鋤大弟">Big Two</h1><p id="info"></p><button id="rulesBtn" data-yue="玩法">Rules</button><button id="netBtn">Online</button><button id="newBtn" data-yue="新一場" aria-label="New match" data-yue-label="新一場">New</button><button id="langBtn"></button><button id="fullBtn" aria-label="Full screen" data-yue-label="全螢幕"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></header>
+ <header><h1 data-yue="鋤大弟">Big Two</h1><p id="info"></p><button id="menuBtn" data-yue="選單">Menu</button><button id="netBtn">Online</button><button id="newBtn" data-yue="新一場" aria-label="New match" data-yue-label="新一場">New</button><button id="fullBtn" aria-label="Full screen" data-yue-label="全螢幕"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button></header>
  <section id="foes" aria-label="Opponents" data-yue-label="對手"></section>
  <section id="table"><div id="drawn"></div><div id="pile"></div></section>
  <ul id="chat" aria-live="polite" aria-label="Messages" data-yue-label="訊息"></ul>
@@ -113,6 +113,7 @@ td:last-child{font-weight:700}
  </section>
 </main>
 
+<dialog id="menu"><h2 tabindex="-1" autofocus style="outline:0" data-yue="揀玩法">Choose a mode</h2><nav class="modes"><a href="../?mode=camera" data-mode-link="camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.500 3.500 0 1 0 0 7a3.500 3.500 0 0 0 0-7"/></svg><span><b data-yue="鏡頭追蹤">Camera tracking</b><small data-yue="用真牌玩，鏡頭跟住出牌同計分。">Real cards. The camera follows the plays and keeps score.</small></span></a><a href="?mode=online" data-mode-link="online"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M2 20c0-4 2-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M17 14c3 .5 5 2.500 5 6"/></svg><span><b data-yue="網上同朋友玩">Online</b><small data-yue="同朋友一齊玩，每人一部機。">Play with friends, each on their own phone.</small></span></a><a href="?mode=solo" data-mode-link="solo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8M4 21c0-5 3-7 8-7s8 2 8 7"/></svg><span><b data-yue="單人模式">Solo</b><small id="soloNote" data-yue="你一個對三個電腦玩家。">Play against three bots.</small></span></a><a href="../?mode=score" data-mode-link="score"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M10 9v11M15 9v11"/></svg><span><b data-yue="計分板">Score board</b><small data-yue="用真牌玩，唔使鏡頭。輸入剩返幾多張牌就計到分。">Real cards, no camera. Enter the cards left and it adds up.</small></span></a></nav><div class="acts"><button id="rulesBtn" data-yue="玩法">Rules</button><button id="langBtn"></button><button id="menuClose" data-yue="關閉">Close</button></div></dialog>
 <dialog id="start"><h2 data-yue="新一場">New match</h2><p id="startNote">You against three bots. The lowest total wins.</p>
  <p data-yue="地獄模式：名次加嗰 20 分都要計倍數，一局最多可以輸 159 分。">Hell mode multiplies the +20 for finishing position too, so a round can cost up to 159.</p><button data-hell aria-pressed="false">Hell mode: off</button>
  <div class="acts"><button class="go" data-mode="200" data-yue="打到 200 分">Play to 200</button><button class="go" data-mode="10" data-yue="打 10 局">Play 10 rounds</button><button id="cancel" data-yue="取消">Cancel</button></div></dialog>
@@ -424,7 +425,13 @@ $('sort').onclick = () => { bySuit = !bySuit; showSort(); draw(); };
 $('fullBtn').hidden = !!window.claude || navigator.standalone || matchMedia('(display-mode: standalone)').matches || !document.fullscreenEnabled && !/iPhone|iPad|Macintosh/.test(navigator.userAgent);
 $('fullBtn').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.fullscreenEnabled ? document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => $('fullBtn').hidden = true) : $('home').showModal();
 $('homeClose').onclick = () => $('home').close();
-$('rulesBtn').onclick = () => $('rules').showModal();
+if (window.claude) for (const a of document.querySelectorAll('[data-mode-link=camera],[data-mode-link=score]')) { a.href = 'https://arfalization-git.github.io/big-two-tracker/' + a.getAttribute('href').slice(3); a.target = '_blank'; a.rel = 'noopener'; }
+const seated = () => !!(at || T || store('-code'));
+$('menuBtn').onclick = () => { $('soloNote').textContent = seated() ? L('Leave your table first.', '要先離開張枱。') : L($('soloNote').dataset.en, $('soloNote').dataset.yue); $('menu').showModal(); };
+$('menuClose').onclick = () => $('menu').close();
+$('menu').onclick = e => { const m = e.target.closest('[data-mode-link]')?.dataset.modeLink; if (m === 'online' || m === 'solo') { e.preventDefault(); $('menu').close(); enterMode(m); } };
+function enterMode(m) { if (m === 'online' || m === 'solo' && seated()) $('netBtn').click(); } // solo goes on with the match against bots
+$('rulesBtn').onclick = () => { $('menu').close(); $('rules').showModal(); };
 $('rClose').onclick = () => $('rules').close();
 const showSort = () => { $('sort').textContent = bySuit ? L('By number', '跟數字排') : L('By suit', '跟花色排'); };
 const showHell = () => { for (const b of document.querySelectorAll('[data-hell]')) { b.textContent = L(`Hell mode: ${hell ? 'on' : 'off'}`, `地獄模式：${hell ? '開' : '閂'}`); b.setAttribute('aria-pressed', hell); } };
@@ -744,7 +751,11 @@ const hot = window.claude?.hot;
 hot?.snapshot?.(() => at ? {} : G);
 try { T = JSON.parse(store('-table')); } catch {} // before the first save, so a reload keeps the table
 T?.seats.forEach(x => { if (x) x.gone = Date.now(); });
-const start = d => { boot(d); connect(); };
+const start = d => {
+  boot(d); connect();
+  const m = window.claude ? null : new URLSearchParams(location.search).get('mode');
+  if (m) { history.replaceState(null, '', location.pathname); enterMode(m); }
+};
 hot?.ready ? hot.ready(start) : start(hot?.data);
 }
 </script>
