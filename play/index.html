@@ -34,7 +34,7 @@ button:disabled{opacity:.45;cursor:default}
 .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px;align-items:baseline}
 .backs{display:flex;height:34px;margin:6px 0}
 .backs i{flex:none;width:22px;height:32px;margin-right:-14px;border-radius:2px;border:1px solid var(--soft);background:linear-gradient(135deg,#0000 47%,var(--dim) 47% 53%,#0000 53%),var(--card)}
-.last i{font-style:normal;color:var(--line)}#chat{list-style:none;margin:0;padding:0;display:grid;gap:6px}#chat:empty,#talkSay:empty{display:none}#chat li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}#chat b{color:var(--line);flex:none}#talkSay{flex:1;font-weight:700;margin:4px 0 0;overflow-wrap:anywhere}#talkSay:not(:empty)+#say{display:none}#talk{display:flex;gap:8px;flex:none}#talk button{width:44px;padding:0;display:grid;place-items:center}.modes{display:grid;gap:8px;margin:14px 0}.modes a{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--dim);background:var(--card);color:var(--ink);text-decoration:none}.modes a:hover{border-color:var(--line)}.modes a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.modes svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--line);stroke-width:1.500;stroke-linejoin:round;stroke-linecap:round}.modes b,.modes small{display:block}.modes b{font-size:18px;line-height:1.25}.modes small{font-size:14px;line-height:1.35;color:var(--soft)}#fullBtn{padding:0 9px;display:grid;place-items:center}#fullBtn svg,#talk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.line{display:flex;gap:10px;align-items:flex-start}.line #say{flex:1}[hidden]{display:none!important}
+.last i{font-style:normal;color:var(--line)}#chat{list-style:none;margin:0;padding:0;display:grid;gap:6px}#chat:empty,#talkSay:empty{display:none}#chat li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}#chat b{color:var(--line);flex:none}#talkSay{flex:1;font-weight:700;margin:4px 0 0;overflow-wrap:anywhere}#talkSay:not(:empty)+#say{display:none}#talk{display:flex;gap:8px;flex:none}#talk button{width:44px;padding:0;display:grid;place-items:center}.if-hell,.hell .if-normal{display:none}.hell .if-hell{display:block}.modebox{border:1px solid var(--line);padding:12px 14px;margin:0 0 14px}.modebox b{color:var(--line)}.modebox p{margin:4px 0 0!important}.hell .if-hell.inline{display:inline}.modes{display:grid;gap:8px;margin:14px 0}.modes a{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--dim);background:var(--card);color:var(--ink);text-decoration:none}.modes a:hover{border-color:var(--line)}.modes a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.modes svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--line);stroke-width:1.500;stroke-linejoin:round;stroke-linecap:round}.modes b,.modes small{display:block}.modes b{font-size:18px;line-height:1.25}.modes small{font-size:14px;line-height:1.35;color:var(--soft)}#fullBtn{padding:0 9px;display:grid;place-items:center}#fullBtn svg,#talk svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.line{display:flex;gap:10px;align-items:flex-start}.line #say{flex:1}[hidden]{display:none!important}
 .last{min-height:22px;font-size:15px;font-weight:700}
 #table{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:center}
 #drawn{display:flex;gap:16px;align-items:center}
@@ -126,17 +126,18 @@ td:last-child{font-weight:700}
  <div class="acts" id="netActs"></div>
  <p class="fine" id="netFine"></p></dialog>
 <dialog id="home"><h2 data-yue="iPhone 全螢幕">Full screen on iPhone</h2><p data-yue="呢個瀏覽器唔畀網頁直接全螢幕，要加去主畫面：">This browser does not let a page go full screen, so add the game to your Home Screen:</p><ol><li data-yue="撳瀏覽器嘅分享掣。">Tap the browser’s Share button.</li><li data-yue="揀「加至主畫面」。">Choose Add to Home Screen.</li><li data-yue="之後由新圖示開遊戲，就係全螢幕。">Open the game from its new icon.</li></ol><p data-yue="第一次開要再揀語言同輸入名。同朋友玩就輸入張枱嘅號碼。">The first time, set your language and name again. To join friends, type the table code.</p><button class="go" id="homeClose" data-yue="知道">Got it</button></dialog>
-<dialog id="rules"><h2 data-yue="玩法">Rules</h2>
+<dialog id="rules"><h2 tabindex="-1" autofocus style="outline:0" data-yue="玩法">Rules</h2>
  <div data-lang="en">
  <p>Get rid of your cards, but mind the drawn card. <b>The lowest total wins.</b></p>
+ <div class="modebox if-normal"><b>You are playing Normal mode</b><p>Round score = cards left × multiplier, <b>then</b> +20 if you finish in the penalty position.</p><p>Example: 7♦ was drawn and you finish 4th with 10 cards. 10 × 3 + 20 = <b>50</b>. The most you can take in a round is 119, before any extra looks.</p><p>Hell mode (choose it in New match) multiplies that +20 too.</p></div>
+ <div class="modebox if-hell"><b>You are playing Hell mode</b><p>Round score = (cards left + 20 if you finish in the penalty position) × multiplier. <b>The +20 is multiplied too.</b></p><p>Example: 7♦ was drawn and you finish 4th with 10 cards. (10 + 20) × 3 = <b>90</b>; in Normal mode it would be 50. The most you can take in a round is 159, before any extra looks.</p><p>To go back, turn Hell mode off in New match.</p></div>
  <ul>
-  <li><b>The suit is the penalty position:</b> ♠ 1st, ♥ 2nd, ♣ 3rd, ♦ 4th. Finish there and take +20.</li>
-  <li><b>The number is N:</b> with N or more cards left your points double, with N+3 or more they triple. A is 1, 2 is 2, and J, Q, K count as 10.</li>
+  <li><b>The suit is the penalty position:</b> ♠ 1st, ♥ 2nd, ♣ 3rd, ♦ 4th. Finish there and take +20<span class="if-normal inline">, not multiplied</span><span class="if-hell inline">, multiplied</span>.</li>
+  <li><b>The number is N:</b> each card left is 1 point; with N or more left your points double, with N+3 or more they triple. A is 1, 2 is 2, and J, Q, K count as 10.</li>
   <li><b>Holding the drawn card at the end</b> adds 20 before multiplying.</li>
   <li><b>Playing it late,</b> when any opponent has 5 or fewer cards, earns −10.</li>
   <li><b>It is a memory game:</b> the drawn card is shown once. Hide it to start playing. Looking again costs 10 points each time, never multiplied.</li>
   <li><b>When the next player has one card left,</b> any single you play must be your highest, and you can't pass if it wins. If you have the lead, you may play a pair, triple or five cards instead.</li>
-  <li><b>Hell mode</b> (choose it in New match): the +20 for position is multiplied too, up to 159 points in a round before any extra looks.</li>
   <li><b>Coordinate tags:</b> beside a player, X is cards left and Y is their current place. On the drawn card, X is its number and Y the place that takes +20 (both hidden with the card). A matching Y means you are in the penalty place; double starts when your X reaches the card’s X.</li>
   <li><b>Tied players share a position</b> and the next one is skipped: 1, 2, 2, 4.</li>
  </ul>
@@ -144,14 +145,15 @@ td:last-child{font-weight:700}
  </div>
  <div data-lang="zh">
  <p>盡快出晒啲牌，但要留意抽中嗰張牌。<b>總分最低嗰個贏。</b></p>
+ <div class="modebox if-normal"><b>而家玩緊普通模式</b><p>每局分數 = 剩牌數目 × 倍數，<b>之後</b>如果啱啱係受罰名次，再加 20 分。</p><p>例子：抽中 7♦，你剩 10 張牌得第四名。10 × 3 + 20 = <b>50 分</b>。一局最多可以輸 119 分（未計再睇牌嘅分）。</p><p>地獄模式（喺「新一場」度揀）連嗰 20 分都要計倍數。</p></div>
+ <div class="modebox if-hell"><b>而家玩緊地獄模式</b><p>每局分數 =（剩牌數目 + 受罰名次嘅 20 分）× 倍數。<b>嗰 20 分都要計倍數。</b></p><p>例子：抽中 7♦，你剩 10 張牌得第四名。（10 + 20）× 3 = <b>90 分</b>；普通模式就係 50 分。一局最多可以輸 159 分（未計再睇牌嘅分）。</p><p>想玩返普通模式，喺「新一場」度閂咗地獄模式。</p></div>
  <ul>
-  <li><b>花色決定邊個名次要罰：</b>♠ 第一名、♥ 第二名、♣ 第三名、♦ 第四名。完局時啱啱係嗰個名次就加 20 分。</li>
+  <li><b>花色決定邊個名次要罰：</b>♠ 第一名、♥ 第二名、♣ 第三名、♦ 第四名。完局時啱啱係嗰個名次就加 20 分<span class="if-normal inline">，唔計倍數</span><span class="if-hell inline">，再計倍數</span>。</li>
   <li><b>數字決定倍數：</b>每剩一張牌計 1 分；剩牌數目去到嗰個數就 ×2，再多 3 張就 ×3。A 當 1，2 當 2，J、Q、K 當 10。</li>
   <li><b>完局時抽中嗰張牌仲喺手：</b>先加 20 分，再計倍數。</li>
   <li><b>遲啲先出嗰張牌：</b>出嗰陣有對手剩 5 張或以下，就減 10 分。</li>
   <li><b>考記性：</b>抽中嗰張牌只會畀你睇一次，收起佢先開始打。想再睇，每次加 10 分，唔計倍數。</li>
   <li><b>下家剩一張牌嗰陣：</b>出單張一定要出最大嗰張；如果大得過枱面，就唔可以 pass。輪到你先出嘅話，可以出一對、三條或者五張牌。</li>
-  <li><b>地獄模式</b>（喺「新一場」度揀）：名次加嗰 20 分都要計倍數，一局最多可以輸 159 分（未計再睇牌嘅分）。</li>
   <li><b>座標標籤：</b>玩家旁邊嘅 X 係剩牌數目，Y 係而家嘅名次。抽中嗰張牌嘅 X 係牌嘅數字，Y 係要加 20 分嘅名次（收起張牌就睇唔到）。Y 一樣即係你而家正正喺受罰嘅名次；你嘅 X 去到嗰張牌嘅 X，就開始計雙倍。</li>
   <li><b>剩牌一樣多就同名次，</b>下一個名次會跳過：1、2、2、4。</li>
  </ul>
@@ -431,7 +433,7 @@ $('menuBtn').onclick = () => { $('soloNote').textContent = seated() ? L('Leave y
 $('menuClose').onclick = () => $('menu').close();
 $('menu').onclick = e => { const m = e.target.closest('[data-mode-link]')?.dataset.modeLink; if (m === 'online' || m === 'solo') { e.preventDefault(); $('menu').close(); enterMode(m); } };
 function enterMode(m) { if (m === 'online' || m === 'solo' && seated()) $('netBtn').click(); } // solo goes on with the match against bots
-$('rulesBtn').onclick = () => { $('menu').close(); $('rules').showModal(); };
+$('rulesBtn').onclick = () => { $('menu').close(); $('rules').showModal(); $('rules').scrollTop = 0; };
 $('rClose').onclick = () => $('rules').close();
 const showSort = () => { $('sort').textContent = bySuit ? L('By number', '跟數字排') : L('By suit', '跟花色排'); };
 const showHell = () => { for (const b of document.querySelectorAll('[data-hell]')) { b.textContent = L(`Hell mode: ${hell ? 'on' : 'off'}`, `地獄模式：${hell ? '開' : '閂'}`); b.setAttribute('aria-pressed', hell); } };

@@ -33,7 +33,7 @@ a.go{font:700 16px/1.2 var(--font);min-height:48px;padding:8px 14px;border-radiu
 ol{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 ol button{width:100%;display:flex;gap:10px;align-items:center;text-align:left}ol button b{width:5.5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 ol button{flex-wrap:wrap}ol button>b,ol button>span{flex:none;white-space:nowrap}ol small{color:var(--warn);font-size:14px;margin-left:auto;text-align:right}
-.modes{display:grid;gap:8px;margin:14px 0}.modes a{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--dim);background:var(--card);color:var(--ink);text-decoration:none}.modes a:hover{border-color:var(--line)}.modes a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.modes svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--line);stroke-width:1.500;stroke-linejoin:round;stroke-linecap:round}.modes b,.modes small{display:block}.modes b{font-size:18px;line-height:1.25}.modes small{font-size:14px;line-height:1.35;color:var(--soft)}
+.if-hell,.hell .if-normal{display:none}.hell .if-hell{display:list-item}.modes{display:grid;gap:8px;margin:14px 0}.modes a{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--dim);background:var(--card);color:var(--ink);text-decoration:none}.modes a:hover{border-color:var(--line)}.modes a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.modes svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--line);stroke-width:1.500;stroke-linejoin:round;stroke-linecap:round}.modes b,.modes small{display:block}.modes b{font-size:18px;line-height:1.25}.modes small{font-size:14px;line-height:1.35;color:var(--soft)}
 /* white cards with thin line art, as in the online game; a colour per suit: ♦ ♣ ♥ ♠ */
 .c{display:inline-block;position:relative;width:32px;aspect-ratio:5/7;vertical-align:middle;background:#fbfdfd;border:1px solid #4b666b;border-radius:3px;margin-right:3px;font:700 12px/1 var(--font)}
 .c span{position:absolute;left:2px;top:3px;text-align:center;letter-spacing:-.06em}.c em{position:absolute;right:2px;bottom:1px;font:19px/1 Georgia,serif;-webkit-text-stroke:1px currentColor;-webkit-text-fill-color:transparent}h2 .c{width:44px;font-size:16px}h2 .c em{font-size:27px}
@@ -104,7 +104,8 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <li>The drawn card’s suit sets who takes +20: ♠︎ 1st place, ♥︎ 2nd, ♣︎ 3rd, ♦︎ 4th. Tied players share a place.</li>
  <li>Still holding the drawn card: +20 before multiplying. Played it when an opponent had 5 cards or fewer: −10.</li>
  <li>Looking at the drawn card again: +10 each time, never multiplied.</li>
- <li><b>Hell mode</b> (choose it under Players): the +20 for position is multiplied too, so one bad round can cost up to 159 points before any extra looks.</li>
+ <li class="if-normal"><b>You are in Normal mode:</b> cards left × multiplier, then +20 for the penalty position. A round can cost up to 119 points before any extra looks. Choose Hell mode under Players to multiply the +20 too.</li>
+ <li class="if-hell"><b>You are in Hell mode:</b> (cards left + 20 for the penalty position) × multiplier. A round can cost up to 159 points before any extra looks. Choose Normal mode under Players to go back.</li>
  <li>Coordinate tags: beside a player, X is cards left and Y is their current place. On the drawn card, X is its number and Y the place that takes +20.</li>
  <li>If the next player has one card left, a single must be your highest card, and you may not pass if it can beat the table. The app does not check this.</li>
  <li>The match ends after 10 rounds, or when someone reaches 200, whichever you chose.</li></ul>
@@ -134,7 +135,8 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <li>抽中張牌嘅花色決定邊個加 20 分：♠︎ 葵扇係第一名，♥︎ 紅心係第二名，♣︎ 梅花係第三名，♦︎ 階磚係第四名。剩牌一樣多就同名次，一齊加。</li>
  <li>完局時抽中嗰張牌仲喺手：先加 20 分，再計倍數。如果出嗰張牌嗰陣，有對手剩 5 張或以下：減 10 分。</li>
  <li>再睇抽中嗰張牌：每次加 10 分，唔計倍數。</li>
- <li><b>地獄模式</b>（喺「玩家」度揀）：名次加嗰 20 分都要計倍數，一局最多可以輸 159 分（未計再睇牌嘅分）。</li>
+ <li class="if-normal"><b>而家係普通模式：</b>剩牌數目 × 倍數，受罰名次之後再加 20 分，一局最多可以輸 119 分（未計再睇牌嘅分）。想連嗰 20 分都計倍數，喺「玩家」度揀地獄模式。</li>
+ <li class="if-hell"><b>而家係地獄模式：</b>（剩牌數目 + 受罰名次嘅 20 分）× 倍數，一局最多可以輸 159 分（未計再睇牌嘅分）。想玩返普通模式，喺「玩家」度揀。</li>
  <li>座標標籤：玩家旁邊嘅 X 係剩牌數目，Y 係而家嘅名次。抽中嗰張牌嘅 X 係牌嘅數字，Y 係要加 20 分嘅名次。</li>
  <li>下家剩一張牌嗰陣，出單張一定要出最大嗰張；如果大得過枱面，就唔可以 pass。呢條規則個 app 唔會幫你檢查。</li>
  <li>打夠 10 局，或者有人去到 200 分就完，睇你揀邊種玩法。</li></ul>
