@@ -102,10 +102,10 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <h3>Scoring: lowest total wins</h3>
  <ul><li>One point for each card left. The drawn card’s number sets the multiplier: ×2 from that many cards left, ×3 from 3 more. J, Q and K count as 10, A as 1.</li>
  <li>The drawn card’s suit sets who takes +20: ♠︎ 1st place, ♥︎ 2nd, ♣︎ 3rd, ♦︎ 4th. Tied players share a place.</li>
- <li>Still holding the drawn card: +20 before multiplying. Played it when an opponent had 5 cards or fewer: −10.</li>
+ <li>Still holding the drawn card: +10 before multiplying. Played it when an opponent had 5 cards or fewer: −10.</li>
  <li>Looking at the drawn card again: +10 each time, never multiplied.</li>
- <li class="if-normal"><b>You are in Normal mode:</b> cards left × multiplier, then +20 for the penalty position. A round can cost up to 119 points before any extra looks. Choose Hell mode under Players to multiply the +20 too.</li>
- <li class="if-hell"><b>You are in Hell mode:</b> (cards left + 20 for the penalty position) × multiplier. A round can cost up to 159 points before any extra looks. Choose Normal mode under Players to go back.</li>
+ <li class="if-normal"><b>You are in Normal mode:</b> cards left × multiplier, then +20 for the penalty position. A round can cost up to 89 points before any extra looks. Choose Hell mode under Players to multiply the +20 too.</li>
+ <li class="if-hell"><b>You are in Hell mode:</b> (cards left + 20 for the penalty position) × multiplier. A round can cost up to 129 points before any extra looks. Choose Normal mode under Players to go back.</li>
  <li>Coordinate tags: beside a player, X is cards left and Y is their current place. On the drawn card, X is its number and Y the place that takes +20.</li>
  <li>If the next player has one card left, a single must be your highest card, and you may not pass if it can beat the table. The app does not check this.</li>
  <li>The match ends after 10 rounds, or when someone reaches 200, whichever you chose.</li></ul>
@@ -133,10 +133,10 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <h3>計分：總分最低嗰個贏</h3>
  <ul><li>每剩一張牌計 1 分。抽中張牌嘅數字決定倍數：剩牌數目去到嗰個數就 ×2，再多 3 張就 ×3。J、Q、K 當 10，A 當 1。</li>
  <li>抽中張牌嘅花色決定邊個加 20 分：♠︎ 葵扇係第一名，♥︎ 紅心係第二名，♣︎ 梅花係第三名，♦︎ 階磚係第四名。剩牌一樣多就同名次，一齊加。</li>
- <li>完局時抽中嗰張牌仲喺手：先加 20 分，再計倍數。如果出嗰張牌嗰陣，有對手剩 5 張或以下：減 10 分。</li>
+ <li>完局時抽中嗰張牌仲喺手：先加 10 分，再計倍數。如果出嗰張牌嗰陣，有對手剩 5 張或以下：減 10 分。</li>
  <li>再睇抽中嗰張牌：每次加 10 分，唔計倍數。</li>
- <li class="if-normal"><b>而家係普通模式：</b>剩牌數目 × 倍數，受罰名次之後再加 20 分，一局最多可以輸 119 分（未計再睇牌嘅分）。想連嗰 20 分都計倍數，喺「玩家」度揀地獄模式。</li>
- <li class="if-hell"><b>而家係地獄模式：</b>（剩牌數目 + 受罰名次嘅 20 分）× 倍數，一局最多可以輸 159 分（未計再睇牌嘅分）。想玩返普通模式，喺「玩家」度揀。</li>
+ <li class="if-normal"><b>而家係普通模式：</b>剩牌數目 × 倍數，受罰名次之後再加 20 分，一局最多可以輸 89 分（未計再睇牌嘅分）。想連嗰 20 分都計倍數，喺「玩家」度揀地獄模式。</li>
+ <li class="if-hell"><b>而家係地獄模式：</b>（剩牌數目 + 受罰名次嘅 20 分）× 倍數，一局最多可以輸 129 分（未計再睇牌嘅分）。想玩返普通模式，喺「玩家」度揀。</li>
  <li>座標標籤：玩家旁邊嘅 X 係剩牌數目，Y 係而家嘅名次。抽中嗰張牌嘅 X 係牌嘅數字，Y 係要加 20 分嘅名次。</li>
  <li>下家剩一張牌嗰陣，出單張一定要出最大嗰張；如果大得過枱面，就唔可以 pass。呢條規則個 app 唔會幫你檢查。</li>
  <li>打夠 10 局，或者有人去到 200 分就完，睇你揀邊種玩法。</li></ul>
@@ -144,7 +144,7 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
 <div class="acts"><button class="go" id="helpClose">Close <span lang="zh-HK">關閉</span></button></div></dialog>
 
 <script src="card-vision.js?v=3"></script>
-<script src="track.js?v=6"></script>
+<script src="track.js?v=7"></script>
 <script src="relay.js?v=1"></script>
 <script>
 {
@@ -168,7 +168,7 @@ const learned = () => deck.filter(Boolean).length, known = s => LINE.every(r => 
 const starter = () => S.rounds.length ? S.rounds.at(-1).counts.indexOf(0) : null; // last round's winner starts; 3♦ starts the first round
 const state = () => replay(S.plays, S.special, starter()), scores = r => tally(r.counts, r.special, r.held, r.lateBy, r.hell).map((x, i) => { const peek = 10 * (r.looks?.[i] || 0); return { ...x, peek, total: x.total + peek }; });
 const ended = () => S.mode === '10' ? S.rounds.length >= 10 : Math.max(...S.totals) >= 200;
-const working = (x, hell) => { const all = [x.cards, x.hold && 20, hell && x.pen].filter((n, i) => !i || n); return (all.length > 1 && x.mult > 1 ? `(${all.join(' + ')})` : all.join(' + ')) + (x.mult > 1 ? ` × ${x.mult}` : '') + (x.pen && !hell ? ' + 20' : '') + (x.peek ? ` + ${x.peek}${L(' for looking', '（睇牌）')}` : '') + (x.late ? ' − 10' : ''); };
+const working = (x, hell) => { const all = [x.cards, x.hold, hell && x.pen].filter((n, i) => !i || n); return (all.length > 1 && x.mult > 1 ? `(${all.join(' + ')})` : all.join(' + ')) + (x.mult > 1 ? ` × ${x.mult}` : '') + (x.pen && !hell ? ' + 20' : '') + (x.peek ? ` + ${x.peek}${L(' for looking', '（睇牌）')}` : '') + (x.late ? ' − 10' : ''); };
 const xy = (x, y) => `<span class="xy">X${String(x).padStart(2, 0)} Y${y}</span>`; // cards left, place
 const hero = c => `<div><h2>${chip(c)} ${MODE[targetOf(c)]}</h2>${xy(nOf(c), targetOf(c))}<p>${L(`${ORD[targetOf(c)]} place takes +20. ×2 from ${nOf(c)}, ×3 from ${nOf(c) + 3} cards left.`, `${ORD[targetOf(c)]}加 20 分。剩 ${nOf(c)} 張起 ×2，${nOf(c) + 3} 張起 ×3。`)}</p>${S.hell ? `<p><b>${L('Hell mode: the +20 is multiplied too.', '地獄模式：加嗰 20 分都要計倍數。')}</b></p>` : ''}</div>`;
 

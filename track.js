@@ -22,7 +22,7 @@ const places = counts => counts.map(c => 1 + counts.filter(o => o < c).length); 
 function tally(counts, special, held, lateBy, hell = false) {
   const N = nOf(special), pos = places(counts);
   return counts.map((cards, i) => {
-    const mult = cards >= N + 3 ? 3 : cards && cards >= N ? 2 : 1, hold = held === i ? 20 : 0;
+    const mult = cards >= N + 3 ? 3 : cards && cards >= N ? 2 : 1, hold = held === i ? 10 : 0;
     const pen = pos[i] === targetOf(special) ? 20 : 0, late = lateBy === i ? 10 : 0;
     return { cards, mult, hold, pen, late, pos: pos[i], total: (cards + hold + (hell ? pen : 0)) * mult + (hell ? 0 : pen) - late };
   });
