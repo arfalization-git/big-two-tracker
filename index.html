@@ -23,7 +23,7 @@ a.go{font:700 16px/1.2 var(--font);min-height:48px;padding:8px 14px;border-radiu
 #board,#cam{position:relative;border:1px solid var(--dim)}
 #board::before,#cam::before{content:"";position:absolute;inset:-1px;border:2px solid var(--line);pointer-events:none;--k:linear-gradient(#000,#000);-webkit-mask:var(--k) 0 0/12px 12px no-repeat,var(--k) 100% 0/12px 12px no-repeat,var(--k) 0 100%/12px 12px no-repeat,var(--k) 100% 100%/12px 12px no-repeat;mask:var(--k) 0 0/12px 12px no-repeat,var(--k) 100% 0/12px 12px no-repeat,var(--k) 0 100%/12px 12px no-repeat,var(--k) 100% 100%/12px 12px no-repeat}
 #board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--pane)}
-#board div{padding:8px 4px;text-align:center}#board div+div{border-left:1px solid var(--dim)}#board b{display:block;font:700 28px/1.1 var(--font)}#board span{display:block;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#board .xy{font-size:13px;color:var(--line)}
+#board div{padding:8px 4px;text-align:center}#board div+div{border-left:1px solid var(--dim)}#board b{display:block;font:700 28px/1.1 var(--font)}#board span{display:block;font-size:14px;color:var(--soft);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#board .xy{font-size:13px;color:var(--line)}.boxes{display:flex;gap:1px;max-width:200px;margin:4px auto}.boxes i{flex:1;height:7px;border:1px solid var(--dim)}.boxes i.on{background:var(--line);border-color:var(--line)}
 #cols{display:grid;gap:14px;align-items:start}#stage{display:grid;gap:14px}
 @media(max-width:480px){h1{width:calc(100% - 110px)}header{gap:6px}header button{padding:8px 11px}}
 @media(min-width:820px){#cols{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
@@ -238,7 +238,7 @@ const VIEW = {
 function draw() {
   save(); document.body.classList.toggle('hell', !!S.hell);
   const st = S.stage === 'play' ? state() : null, left = st?.left.map(n => Math.max(0, n)), pos = st && places(left);
-  $('board').innerHTML = S.names.map((n, i) => `<div><span>${esc(n)}</span><b>${S.totals[i]}</b>${(st || S.stage === 'count') && S.looks[i] ? `<span>+${10 * S.looks[i]}</span>` : ''}${st ? `<span>${L(`${left[i]} left`, `剩 ${left[i]} 張`)}</span>${xy(left[i], pos[i])}` : ''}</div>`).join('');
+  $('board').innerHTML = S.names.map((n, i) => `<div><span>${esc(n)}</span><b>${S.totals[i]}</b>${(st || S.stage === 'count') && S.looks[i] ? `<span>+${10 * S.looks[i]}</span>` : ''}${st ? `<p class="boxes" aria-hidden="true">${'<i class="on"></i>'.repeat(left[i])}${'<i></i>'.repeat(13 - left[i])}</p><span>${L(`${left[i]} left`, `剩 ${left[i]} 張`)}</span>${xy(left[i], pos[i])}` : ''}</div>`).join('');
   $('stage').innerHTML = guest && ['learn', 'seats'].includes(S.stage) ? `<h2>${L('The tracker is being set up', '記分嗰部機設定緊')}</h2>` : VIEW[S.stage]();
   if (guest) for (const b of $('stage').querySelectorAll('[data-a]')) if (!b.closest('ol')) b.remove();
   document.body.classList.toggle('simple', !!S.simple && !guest);
