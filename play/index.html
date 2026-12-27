@@ -139,7 +139,7 @@ td:last-child{font-weight:700}
   <li><b>Coordinate tags:</b> beside a player, X is cards left and Y is their current place. On the drawn card, X is its number and Y the place that takes +20 (both hidden with the card). A matching Y means you are in the penalty place; double starts when your X reaches the card’s X.</li>
   <li><b>Tied players share a position</b> and the next one is skipped: 1, 2, 2, 4.</li>
  </ul>
- <p><b>Playing cards:</b> 3 is lowest and 2 is highest; suits rank ♦ ♣ ♥ ♠. Play a single, pair, triple or five cards, and beat the table with the same number of cards. Five-card hands rank straight, flush, full house, four of a kind, straight flush. The highest straight is A-2-3-4-5, then 10-J-Q-K-A, down to 3-4-5-6-7 and last 2-3-4-5-6; J-Q-K-A-2 doesn’t count. Flushes compare their highest card. Whoever has 3♦ starts the first round and must play it; after that, the winner of the last round starts with any play. After passing, you may play again if the turn comes back to you.</p>
+ <p><b>Playing cards:</b> 3 is lowest and 2 is highest; suits rank ♦ ♣ ♥ ♠. Play a single, pair, triple or five cards, and beat the table with the same number of cards. Five-card hands rank straight, flush, full house, four of a kind, straight flush. The highest straight is A-2-3-4-5, then 10-J-Q-K-A, then 2-3-4-5-6, then 9-10-J-Q-K down to 3-4-5-6-7 (lowest); J-Q-K-A-2 doesn’t count. Flushes compare their highest card. Whoever has 3♦ starts the first round and must play it; after that, the winner of the last round starts with any play. After passing, you may play again if the turn comes back to you.</p>
  </div>
  <div data-lang="zh">
  <p>盡快出晒啲牌，但要留意抽中嗰張牌。<b>總分最低嗰個贏。</b></p>
@@ -154,7 +154,7 @@ td:last-child{font-weight:700}
   <li><b>座標標籤：</b>玩家旁邊嘅 X 係剩牌數目，Y 係而家嘅名次。抽中嗰張牌嘅 X 係牌嘅數字，Y 係要加 20 分嘅名次（收起張牌就睇唔到）。Y 一樣即係你而家正正喺受罰嘅名次；你嘅 X 去到嗰張牌嘅 X，就開始計雙倍。</li>
   <li><b>剩牌一樣多就同名次，</b>下一個名次會跳過：1、2、2、4。</li>
  </ul>
- <p><b>出牌：</b>3 最細，2 最大；花色由細到大係 ♦ ♣ ♥ ♠。可以出單張、一對、三條或者五張牌，要用同樣張數大過枱面。五張牌由細到大：蛇、花、俘虜、四條、同花順。蛇最大係 A-2-3-4-5，跟住 10-J-Q-K-A，一路落到 3-4-5-6-7，最細係 2-3-4-5-6；J-Q-K-A-2 唔算。花就鬥最大嗰張。第一局由揸住 3♦ 嘅人先出，而且一定要出 3♦；之後每局由上局贏家先出，出乜都得。Pass 咗之後，再輪到你仍然可以出牌。</p>
+ <p><b>出牌：</b>3 最細，2 最大；花色由細到大係 ♦ ♣ ♥ ♠。可以出單張、一對、三條或者五張牌，要用同樣張數大過枱面。五張牌由細到大：蛇、花、俘虜、四條、同花順。蛇最大係 A-2-3-4-5，跟住 10-J-Q-K-A，再到 2-3-4-5-6，然後 9-10-J-Q-K 一路落到 3-4-5-6-7（最細）；J-Q-K-A-2 唔算。花就鬥最大嗰張。第一局由揸住 3♦ 嘅人先出，而且一定要出 3♦；之後每局由上局贏家先出，出乜都得。Pass 咗之後，再輪到你仍然可以出牌。</p>
  </div>
  <button class="go" id="rClose" data-yue="返去打牌">Back to the game</button></dialog>
 
@@ -171,8 +171,8 @@ function classify(cards) {
   if (n === 1) return { n, v: top };
   if (n === 2 || n === 3) return r.every(x => x === r[0]) ? { n, v: n === 2 ? top : r[0] } : null;
   if (n !== 5) return null;
-  // 2 is the biggest card, so A-2-3-4-5 beats 10-J-Q-K-A; 2-3-4-5-6 is the lowest. Equal ones go by the suit of the 2 or top card. J-Q-K-A-2 is not a straight
-  const wrap = r.join(), high = wrap === '0,1,2,3,12' ? su(top) : top;
+  // 2 is the biggest card, so A-2-3-4-5 beats 10-J-Q-K-A, then comes 2-3-4-5-6, then 9-10-J-Q-K down to 3-4-5-6-7. Equal ones go by the suit of the 2 or top card. J-Q-K-A-2 is not a straight
+  const wrap = r.join(), high = wrap === '0,1,2,3,12' ? 43 + (su(top) + 1) / 5 : top; // 2-3-4-5-6 sits between K-high (up to 43) and A-high (from 44)
   const straight = wrap === '0,1,2,11,12' || wrap === '0,1,2,3,12' || (r.every((x, i) => x === r[0] + i) && r[4] < 12), flush = c.every(x => su(x) === su(c[0]));
   if (straight && flush) return { n, v: 400 + high, name: 'Straight flush' };
   if (r[0] === r[3] || r[1] === r[4]) return { n, v: 300 + r[2], name: 'Four of a kind' };

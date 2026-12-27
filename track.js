@@ -10,7 +10,7 @@ function classify(cards) {
   if (n === 1) return { n, v: top };
   if (n === 2 || n === 3) return r.every(x => x === r[0]) ? { n, v: n === 2 ? top : r[0] } : null;
   if (n !== 5) return null;
-  const wrap = r.join(), high = wrap === '0,1,2,3,12' ? su(top) : top;
+  const wrap = r.join(), high = wrap === '0,1,2,3,12' ? 43 + (su(top) + 1) / 5 : top; // 2-3-4-5-6 sits between K-high (up to 43) and A-high (from 44)
   const straight = wrap === '0,1,2,11,12' || wrap === '0,1,2,3,12' || (r.every((x, i) => x === r[0] + i) && r[4] < 12), flush = c.every(x => su(x) === su(c[0]));
   if (straight && flush) return { n, v: 400 + high };
   if (r[0] === r[3] || r[1] === r[4]) return { n, v: 300 + r[2] };
