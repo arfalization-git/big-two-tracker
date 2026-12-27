@@ -47,6 +47,7 @@ button:disabled{opacity:.45;cursor:default}
 #pile div{display:flex;gap:6px;justify-content:center}
 .card{position:relative;display:block;width:var(--w,64px);aspect-ratio:5/7;flex:none;padding:0;border:1px solid var(--soft);border-radius:4px;background:var(--card);color:var(--ink);text-align:left;font-weight:700;min-height:0}
 .s0{color:#ffb04a}.s1{color:#7fe39a}.s2{color:var(--red)}.s3{color:var(--ink)} /* a colour per suit: ♦ ♣ ♥ ♠ */
+.card:not(.back){background:#fbfdfd;border-color:#4b666b}.card.s0{color:#b45309}.card.s1{color:#0a7a3c}.card.s2{color:#d01f2e}.card.s3{color:#0c1719} /* white faces need darker suits */
 .card span{position:absolute;left:8%;top:5%;font-size:calc(var(--w,64px)*.3);line-height:1;text-align:center}
 .card em{position:absolute;right:8%;bottom:4%;font:calc(var(--w,64px)*.6)/1 Georgia,serif;-webkit-text-stroke:1.3px currentColor;-webkit-text-fill-color:transparent}
 .me{padding:12px 14px}
@@ -55,9 +56,12 @@ button:disabled{opacity:.45;cursor:default}
 .slot{flex:0 1 calc(var(--w) + 4px);height:calc(var(--w)*1.4)}
 .slot:last-child{flex-shrink:0}
 #hand .card{transition:transform .12s}
-#hand .card[aria-pressed=true]{transform:translateY(-16px);border-color:var(--line);box-shadow:0 0 0 2px var(--line)}
+#hand .card[aria-pressed=true]{transform:translateY(-16px);border-color:var(--line);box-shadow:0 0 0 3px var(--line)}
+body{--flip:var(--line)}
+.me.turn{background:var(--flip);color:var(--on);--ink:var(--on);--soft:var(--on);--dim:var(--on);--line:var(--on);--card:#0000}.me.turn .go{color:var(--flip)} /* your turn: your whole area is reversed */
+
 .back{background:linear-gradient(135deg,#0000 47%,var(--dim) 47% 53%,#0000 53%) 0 0/14px 14px,var(--card)}#drawn p{margin:6px 0 0;font-size:15px}#drawn button{margin-top:10px}
-.hot::after{content:"";position:absolute;inset:3px;border:1px dashed var(--warn);pointer-events:none}
+.hot::after{content:"";position:absolute;inset:3px;border:1px dashed #b45309;pointer-events:none}
 .acts{display:flex;flex-wrap:wrap;gap:10px}.acts .go{flex:1 1 140px}
 dialog{padding:22px;width:min(620px,calc(100vw - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);border-color:var(--line)}
 dialog::backdrop{background:#000b}
