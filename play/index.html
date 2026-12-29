@@ -90,9 +90,11 @@ td:last-child{font-weight:700}
  #table:not(.open) #drawn{flex-direction:column;gap:4px}#drawn .card{--w:40px}#table.open #drawn .card{--w:58px}#drawn button{margin-top:0;padding:0 6px;font-size:13px;line-height:1.2}#table.open #drawn button{margin-top:8px;padding:0 16px;font-size:15px}
  .aim{padding:4px 10px}.aim .xy{margin-top:4px}#drawn ul{font-size:14px;line-height:1.35}
  #pile{min-height:0;gap:6px;font-size:14px;align-self:stretch;container-type:size}#pile .card{--w:min(34cqw,(100cqh - 28px)*.71,120px)} /* as big as the space allows, in both directions */
- #chat li{max-height:44px;overflow-y:auto;font-size:14px;line-height:1.35}#chat li:not(:last-child){display:none}
+ #chat{gap:2px}#chat li{max-height:38px;overflow-y:auto;font-size:14px;line-height:1.3}#chat button{min-height:26px;padding:0 10px;font-size:13px}
+ #chat li:not(:last-child) span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap} /* the newest gets two lines, earlier ones a line each */
  .me{padding:6px 10px 8px}.me small,#mine{font-size:14px}#say{min-height:38px;margin:0;line-height:1.3;font-size:14px}#talkSay{font-size:14px;line-height:1.3}
- @media(max-height:640px){main:has(#chat li) :is(#table:not(.open) .aim,#pile p:not(.big)),main:has(#table.open) :is(#say,#chat){display:none}main:has(#chat li) #pile .card{--w:min(34cqw,71cqh)}} /* room for the message */
+ @media(max-height:640px){main:has(#chat li) :is(#table:not(.open) .aim,#pile p:not(.big)),main:has(#table.open) :is(#say,#chat){display:none}main:has(#chat li) #pile .card{--w:min(34cqw,71cqh)}
+  #chat li{font-size:13px;line-height:1.2;max-height:32px}#chat button{min-height:24px}main:has(#chat li:nth-child(3)){gap:6px}main:has(#chat li:nth-child(3)) #say{min-height:0}main:has(#chat li:nth-child(3)) #hand{--w:min(21.5vw,10.5dvh);padding:16px 0 10px}} /* room for the message */
  @media(max-width:350px){#info,#now{display:none}header{justify-content:space-between}}
  /* one fanned row: cards overlap, and spread out as the hand gets smaller */
  #hand{--w:min(21.5vw,12.8dvh,96px);justify-content:center;padding:18px 0 15px;margin:0 6px}#hand .card{transform-origin:50% 100%;transform:translateY(calc(var(--k)*var(--k)*.2px)) rotate(calc(var(--k)*.9deg))}
@@ -580,7 +582,7 @@ const seatOf = id => { if (T) return T.seats.findIndex(x => x?.id === id); const
 const b64big = b => { let s = ''; for (let i = 0; i < b.length; i += 4096) s += String.fromCharCode(...b.subarray(i, i + 4096)); return btoa(s); };
 function said(i, o) { // o comes from another page: a short text, or telephone-quality sound (8000 mu-law bytes a second)
   const m = typeof o.text === 'string' && o.text.trim() ? { text: o.text.trim().slice(0, 120) } : typeof o.sound === 'string' && o.sound.length < 1.4 * 8000 * (LONGEST + 1) && /^[\w+/]+=*$/.test(o.sound) ? { sound: o.sound } : null;
-  if (m) { if (m.sound && (i || G.watch)) { heard = [...heard, m.sound].slice(-3); nextSound(); } chat = [...chat, { ...m, who: i, until: Date.now() + 120000 }].slice(-2); chatDraw(); setTimeout(chatDraw, 120500); } // short-lived, so they do not push the cards down
+  if (m) { if (m.sound && (i || G.watch)) { heard = [...heard, m.sound].slice(-3); nextSound(); } chat = [...chat, { ...m, who: i, until: Date.now() + 120000 }].slice(-4); chatDraw(); setTimeout(chatDraw, 120500); } // short-lived, so they do not push the cards down
 }
 function send(o) { room?.chat?.(o); said(0, o); }
 function chatDraw() { chat = chat.filter(m => m.until > Date.now()); $('chat').innerHTML = chat.map((m, k) => `<li><b>${esc(who(m.who))}</b>${m.text ? `<span>${esc(m.text)}</span>` : `<button data-hear="${k}">▶\uFE0E ${L(`Play again, ${Math.max(1, Math.round(m.sound.length * .75 / 8000))} s`, `再聽（${Math.max(1, Math.round(m.sound.length * .75 / 8000))} 秒）`)}</button>`}</li>`).join(''); }
