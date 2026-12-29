@@ -40,7 +40,13 @@ ol button{flex-wrap:wrap}ol button>b,ol button>span{flex:none;white-space:nowrap
 /* played cards overlap, as in the online game: the latest play as big as the row allows, earlier ones smaller */
 #stage ol{container-type:inline-size}#stage ol button{padding:5px 14px}#stage ol .c{--w:46px;margin:0}#stage ol .c+.c{margin-left:calc(var(--w)*-.52)}#stage ol .c span{left:4%;letter-spacing:-.1em}#stage ol li:first-child .c{--w:min((100cqw - 130px)*.34,96px)}
 .grid button{background:#fbfdfd;border-color:#4b666b}.s0{color:#b45309}.s1{color:#0a7a3c}.s2{color:#d01f2e}.s3{color:#0c1719}
-.simple #cam,.simple #privacy,.simple #learnBtn,.simple #seatBtn,.watch #cam,.watch #privacy,.watch #setBtn,.watch #learnBtn,.watch #seatBtn{display:none}.watch ol button{opacity:1}.code{font:500 34px/1.2 var(--mono);color:var(--line);letter-spacing:.12em}#shot{display:block;width:100%;border:1px solid var(--warn);margin-top:10px}select{font:500 16px var(--font);width:100%;min-height:44px;padding:0 10px;border:1px solid var(--soft);border-radius:2px;background:var(--card);color:var(--ink)}select:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.left{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.left label{font-weight:700;overflow:hidden;text-overflow:ellipsis}#record h2{font-size:20px}#record th{overflow:hidden;text-overflow:ellipsis;max-width:70px}#say:empty{display:none}
+.simple #cam,.simple #privacy,.simple #learnBtn,.simple #seatBtn,.watch #cam,.watch #privacy,.watch #setBtn,.watch #learnBtn,.watch #seatBtn{display:none}.watch ol button{opacity:1}.code{font:500 34px/1.2 var(--mono);color:var(--line);letter-spacing:.12em}#shot{display:block;width:100%;border:1px solid var(--warn);margin-top:10px}/* score board: every choice on one screen, each player's choices under their score */
+.simple main{max-width:560px}.simple #cols{grid-template-columns:minmax(0,1fr)}.simple #say:empty{display:none}.simple #cols>div:has(#cam):not(:has(#shot:not([hidden]))):has(#say:empty){display:none}
+.pad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px 8px}.pad p,.pad>:last-child{grid-column:1/-1}.pad p{font-size:14px;line-height:1.2;color:var(--soft)}.pad div{display:grid;grid-template-columns:1fr 1fr;gap:3px}
+.pad button{padding:0 2px;min-height:clamp(25px,10dvh - 30px,46px);font-size:15px}.pad>button{font-size:13px}.pad .on{background:var(--line);color:var(--on)}
+@media(min-width:481px){.pad button{min-height:36px}}
+@media(max-width:480px){.simple main{padding:8px 10px 24px;gap:8px}.simple #stage{gap:8px}.simple h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.simple header{flex-wrap:nowrap}.simple header{gap:4px}.simple header button{flex:1 1 auto;min-width:min-content;min-height:44px;padding:2px 4px;font-size:13px;word-break:keep-all}.simple #board div{padding:4px}.simple #board b{font-size:24px}.simple #board b,.simple #board b+span{display:inline}}
+#record h2{font-size:20px}#record th{overflow:hidden;text-overflow:ellipsis;max-width:70px}#say:empty{display:none}
 #say.alert{border:1px solid var(--warn);color:var(--warn);padding:12px 14px}
 .soft{font-size:14px;color:var(--soft)}
 table{width:100%;border-collapse:collapse}th,td{padding:9px 5px;text-align:right;border-bottom:1px solid var(--dim);font-variant-numeric:tabular-nums}th{font-size:14px;color:var(--soft)}td small{display:block;color:var(--soft)}
@@ -101,7 +107,7 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <h3>No camera?</h3>
  <ol><li>Tap <b>Players</b>, then <b>Score only, no camera</b>.</li>
  <li>Each round, draw a card and choose it, then tap <b>Hide it and start play</b>.</li>
- <li>When the round ends, choose the cards each player has left and what happened to the drawn card, then tap <b>Score this round</b>. The match record keeps every round.</li></ol>
+ <li>When the round ends, tap the cards each player has left, under their name, and what happened to the drawn card. Then tap <b>Score this round</b>. The match record keeps every round.</li></ol>
  <h3>Scoring: lowest total wins</h3>
  <ul><li>One point for each card left. The drawn card’s number sets the multiplier: ×2 from that many cards left, ×3 from 3 more. J, Q and K count as 10, A as 1.</li>
  <li>The drawn card’s suit sets who takes +20: ♠︎ 1st place, ♥︎ 2nd, ♣︎ 3rd, ♦︎ 4th. Tied players share a place.</li>
@@ -132,7 +138,7 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <h3>冇鏡頭？</h3>
  <ol><li>撳 <b>玩家</b>，再撳 <b>淨係計分（唔使鏡頭）</b>。</li>
  <li>每局抽一張牌，喺度揀返，再撳 <b>收起張牌，開始打牌</b>。</li>
- <li>完局之後，揀返每人剩幾多張，同埋抽中嗰張牌點樣處理咗，再撳 <b>計呢局分</b>。比賽紀錄會留低每一局。</li></ol>
+ <li>完局之後，喺每個人個名下面撳返剩幾多張，同埋抽中嗰張牌點樣處理咗，再撳 <b>計呢局分</b>。比賽紀錄會留低每一局。</li></ol>
  <h3>計分：總分最低嗰個贏</h3>
  <ul><li>每剩一張牌計 1 分。抽中張牌嘅數字決定倍數：剩牌數目去到嗰個數就 ×2，再多 3 張就 ×3。J、Q、K 當 10，A 當 1。</li>
  <li>抽中張牌嘅花色決定邊個加 20 分：♠︎ 葵扇係第一名，♥︎ 紅心係第二名，♣︎ 梅花係第三名，♦︎ 階磚係第四名。剩牌一樣多就同名次，一齊加。</li>
@@ -226,12 +232,13 @@ const VIEW = {
    <p class="soft">${S.plays.length ? L('Latest first. Tap a play to correct it.', '最新嗰手排最先。撳一手牌就可以改。') : L('Lay each card side by side with a gap, in front of you.', '出牌時將啲牌並排放喺自己前面，中間留空位。')}</p>
    ${playList(st)}`; },
   count: () => { if (guest) return `<div><h2>${L(`Round ${S.rounds.length + 1} is being played`, `第 ${S.rounds.length + 1} 局進行緊`)}</h2></div>${starts()}`;
-   const { left, fate } = S.count, bad = gap(), opt = (v, t, on) => `<option value="${v}" ${on ? 'selected' : ''}>${t}</option>`, each = (k, f) => S.names.map((n, i) => opt(k + i, f(esc(n)), fate === k + i)).join('');
-   return `${S.look === 'show' ? hero(S.special) + btn('hide', L('Hide the card', '收起張牌'), 'go wide') : hidden()}${starts()}
-   <div><h2>${L('When the round ends', '完局之後')}</h2><p>${L('Choose how many cards each player has left. The winner has 0.', '揀返每人剩幾多張牌，贏家係 0 張。')}</p></div>
-   <div class="left">${S.names.map((n, i) => `<label for="n${i}">${esc(n)}<select id="n${i}">${opt('', '–', left[i] === null)}${[...Array(14).keys()].map(k => opt(k, k, left[i] === k)).join('')}</select></label>`).join('')}</div>
-   <div><label for="fate" style="font-weight:700">${L('The drawn card', '抽中嗰張牌')}</label><select id="fate">${opt('', L('Choose…', '請揀…'), !fate)}${each('h', n => L(`${n} still holds it`, `${n}仲揸住`))}${opt('e', L('Played while every opponent had 6 or more cards', '出咗，嗰陣對手全部剩 6 張或以上'), fate === 'e')}${each('l', n => L(`${n} played it when an opponent had 5 or fewer (−10)`, `${n}出咗，嗰陣有對手剩 5 張或以下（−10）`))}</select></div>
-   ${left.some(n => n !== null) && bad ? `<p class="warn">${bad}</p>` : ''}<div class="bar">${ico('ask', 'eye', L('Look again: +10', '再睇一次：+10 分'), !!S.look)}${btn('score', L('Score this round', '計呢局分'), 'go', !!bad)}</div>`; },
+   const { left, fate } = S.count, bad = gap(), bar = `<div class="bar">${ico('ask', 'eye', L('Look again: +10', '再睇一次：+10 分'), !!S.look)}${btn('score', L('Score this round', '計呢局分'), 'go', !!bad)}</div>`;
+   if (S.look) return S.look === 'show' ? hero(S.special) + btn('hide', L('Hide the card', '收起張牌'), 'go wide') : hidden();
+   const key = (a, on, text, label, off) => `<button data-a="${a}" class="${on ? 'on' : ''}" aria-pressed="${on}" ${label ? `aria-label="${label}"` : ''} ${off ? 'disabled' : ''}>${text}</button>`, each = f => S.names.map((n, i) => f(esc(n), i)).join('');
+   return `<div class="pad"><p>${L('Cards left', '剩幾多張')}</p>${each((n, i) => `<div role="group" aria-label="${n}">${[...Array(14).keys()].map(k => key('left' + (i * 14 + k), left[i] === k, k, L(`${n}: ${k} left`, `${n}：剩 ${k} 張`))).join('')}</div>`)}
+   <p>${L('The drawn card: who has it, or played it?', '抽中嗰張牌：邊個揸住，定出咗？')}</p>${each((n, i) => key('fate' + i, fate === 'h' + i, L('Has it', '揸住'), L(`${n} still holds it`, `${n}仲揸住`), left[i] === 0))}${each((n, i) => key('fate' + (4 + i), fate === 'l' + i, L('Late −10', '夠遲 −10'), L(`${n} played it when an opponent had 5 or fewer (−10)`, `${n}出咗，嗰陣有對手剩 5 張或以下（−10）`)))}
+   ${key('fate8', fate === 'e', L('Played early: all opponents had 6 or more', '出早咗：對手全部剩 6 張或以上'))}</div>
+   ${left.every(n => n === null) && !fate ? starts() : `<p class="soft" role="status">${bad || L('Ready to score.', '可以計分。')}</p>`}${bar}`; },
   done: () => { const r = S.rounds.at(-1), best = Math.min(...S.totals), win = S.names.filter((_, i) => S.totals[i] === best), end = ended();
    return `<div><h2>${end ? L(`${win.map(esc).join(' and ')} ${win.length > 1 ? 'share the win' : 'wins'}`, `${win.map(esc).join('、')} ${win.length > 1 ? '並列第一' : '贏咗'}`) : L(`Round ${S.rounds.length} scored`, `第 ${S.rounds.length} 局計完分`)}</h2><p>${L(`${chip(r.special)} was drawn: ${ORD[targetOf(r.special)]} place took +20.`, `抽中 ${chip(r.special)}：${ORD[targetOf(r.special)]}加 20 分。`)}</p></div>
    <table><thead><tr>${L('<th>Player</th><th>Working</th><th>Round</th><th>Total</th>', '<th>玩家</th><th>計法</th><th>今局</th><th>總分</th>')}</tr></thead><tbody>${scores(r).map((x, i) => [x, i]).sort((a, b) => a[0].pos - b[0].pos).map(([x, i]) => `<tr><td><b>${esc(S.names[i])}</b><small>${ORD[x.pos]}${L(`, ${x.cards} left`, `，剩 ${x.cards} 張`)}</small></td><td>${working(x, r.hell)}</td><td>${x.total}</td><td><b>${S.totals[i]}</b></td></tr>`).join('')}</tbody></table>
@@ -388,7 +395,6 @@ function setSimple(on) {
   if (now === 'play' || now === 'count') S.back = on ? 'count' : 'play';
   resume();
 }
-$('stage').onchange = e => { const { id, value } = e.target; if (id === 'fate') S.count.fate = value; else if (/^n[0-3]$/.test(id)) S.count.left[id[1]] = value === '' ? null : +value; else return; draw(); $(id)?.focus(); };
 $('stage').onclick = e => {
   const m = e.target.closest('[data-a]')?.dataset.a.match(/^([a-z]+)(\d*)$/); if (!m) return;
   const a = m[1], i = +m[2]; msg = '';
@@ -412,6 +418,9 @@ $('stage').onclick = e => {
   if (a === 'edit') return openEdit(i);
   if (a === 'pause') { paused = !paused; watcher.reset(); }
   if (a === 'hold') S.held = i;
+  if (a === 'left') { const who = i / 14 | 0, n = i % 14; S.count.left = S.count.left.map((x, k) => k === who ? n : n === 0 && x === 0 ? null : x); } // one winner only
+  if (a === 'fate') S.count.fate = i === 8 ? 'e' : 'hl'[i >> 2] + i % 4;
+  if (a === 'left' || a === 'fate') { draw(); return $('stage').querySelector(`[data-a=${m[0]}]`).focus({ preventScroll: true }); }
   if (a === 'ask') S.look = 'who';
   if (a === 'pay' && S.look === 'who') { S.looks[i]++; S.look = 'show'; }
   if (a === 'hide') S.look = '';
