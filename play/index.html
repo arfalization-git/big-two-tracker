@@ -65,6 +65,16 @@ body{--flip:var(--line);--ink0:var(--ink);--soft0:var(--soft);--dim0:var(--dim)}
 @keyframes flash{50%{background:var(--pane);color:var(--ink0);--ink:var(--ink0);--soft:var(--soft0);--dim:var(--dim0);--line:var(--flip);--go:var(--on)}}
 
 .back{background:linear-gradient(135deg,#0000 47%,var(--dim) 47% 53%,#0000 53%) 0 0/14px 14px,var(--card)}#drawn p{margin:6px 0 0;font-size:15px}#drawn button{margin-top:10px}
+/* new cards lie face down until you swipe across them */
+#hand{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hand .back{background:linear-gradient(135deg,#0000 47%,var(--dim0) 47% 53%,#0000 53%) 0 0/14px 14px,var(--bg);border-color:var(--soft0)}
+#hand .flip{animation:flip .22s}@keyframes flip{from{scale:0 1}}
+#hand .card.drag{transition:none;z-index:5}#pile.drop{outline:2px dashed var(--line);outline-offset:-2px}
+.end{display:flex;gap:18px;align-items:center;margin-bottom:12px}.end p{margin:0}#rCard{--w:112px;padding:8px 14px}
+#shot img{display:block;margin:0 auto 14px;max-width:100%;max-height:60vh;border:1px solid var(--dim)}#shot a{display:grid;place-items:center;min-height:44px;font-weight:700;text-decoration:none}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:8px;margin:14px 0}.tiles div{border:1px solid var(--dim);padding:8px 10px}.tiles b{display:block;font-size:26px;line-height:1.15}.tiles small,.bars small{font-size:14px;line-height:1.3;color:var(--soft)}
+.bars{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:6px 10px;align-items:center;margin:6px 0 16px}.bars i{height:10px;border:1px solid var(--dim);display:block}.bars i::before{content:"";display:block;height:100%;width:var(--v);background:var(--line)}
+#stats h3{font-size:16px;margin:0}
 .hot::after{content:"";position:absolute;inset:3px;border:1px dashed #b45309;pointer-events:none}
 .acts{display:flex;flex-wrap:wrap;gap:10px}.acts .go{flex:1 1 140px}.me .acts :is(#play,#pass){flex:1 1 0}#pass{display:flex;gap:8px;align-items:center;justify-content:center}
 dialog{padding:22px;width:min(620px,calc(100vw - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);border-color:var(--line)}
@@ -100,6 +110,9 @@ td:last-child{font-weight:700}
  #hand{--w:min(21.5vw,12.8dvh,96px);justify-content:center;padding:18px 0 15px;margin:0 6px}#hand .card{transform-origin:50% 100%;transform:translateY(calc(var(--k)*var(--k)*.2px)) rotate(calc(var(--k)*.9deg))}
  #hand .card[aria-pressed=true]{transform:translateY(calc(var(--k)*var(--k)*.2px - 16px)) rotate(calc(var(--k)*.9deg))}
  #hand .card span{left:3%;font-size:calc(min(21.5vw,96px)*.25);letter-spacing:-.1em}
+ #rCard{--w:72px;padding:4px 8px}.end{gap:12px}#result{padding:14px}#result td,#result th{padding:6px 4px}#result th{white-space:nowrap}#result td small{font-size:13px;line-height:1.3}
+ @media(max-height:640px){#result{padding:10px;max-height:calc(100% - 8px)}#result h2{font-size:19px;margin-bottom:4px}#rNote{font-size:14px;line-height:1.35}#rCard{--w:60px}#rCard .xy{display:none}#result td,#result th{padding:4px;font-size:14px;line-height:1.3}#result td small{font-size:12px}#result table{margin-bottom:10px}}
+ #result .acts{flex-wrap:nowrap}#result .acts button{padding:0 10px;font-size:15px}#result .go{flex:1 1 0}
  .me .acts{gap:6px;flex-wrap:nowrap}.me .acts button{padding:0 9px;font-size:14px;flex:1 1 auto}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.me.idle{box-shadow:0 0 22px 3px var(--flip)}}
@@ -118,11 +131,13 @@ td:last-child{font-weight:700}
  </section>
 </main>
 
-<dialog id="menu"><h2 tabindex="-1" autofocus style="outline:0" data-yue="揀玩法">Choose a mode</h2><nav class="modes"><a href="../?mode=camera" data-mode-link="camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.500 3.500 0 1 0 0 7a3.500 3.500 0 0 0 0-7"/></svg><span><b data-yue="鏡頭追蹤">Camera tracking</b><small data-yue="用真牌玩，鏡頭跟住出牌同計分。">Real cards. The camera follows the plays and keeps score.</small></span></a><a href="?mode=online" data-mode-link="online"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M2 20c0-4 2-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M17 14c3 .5 5 2.500 5 6"/></svg><span><b data-yue="網上同朋友玩">Online</b><small data-yue="同朋友一齊玩，每人一部機。">Play with friends, each on their own phone.</small></span></a><a href="?mode=solo" data-mode-link="solo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8M4 21c0-5 3-7 8-7s8 2 8 7"/></svg><span><b data-yue="單人模式">Solo</b><small id="soloNote" data-yue="你一個對三個電腦玩家。">Play against three bots.</small></span></a><a href="../?mode=score" data-mode-link="score"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M10 9v11M15 9v11"/></svg><span><b data-yue="計分板">Score board</b><small data-yue="用真牌玩，唔使鏡頭。輸入剩返幾多張牌就計到分。">Real cards, no camera. Enter the cards left and it adds up.</small></span></a></nav><div class="acts"><button id="rulesBtn" data-yue="玩法">Rules</button><button id="langBtn"></button><button id="menuClose" data-yue="關閉">Close</button></div></dialog>
+<dialog id="menu"><h2 tabindex="-1" autofocus style="outline:0" data-yue="揀玩法">Choose a mode</h2><nav class="modes"><a href="../?mode=camera" data-mode-link="camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.500 3.500 0 1 0 0 7a3.500 3.500 0 0 0 0-7"/></svg><span><b data-yue="鏡頭追蹤">Camera tracking</b><small data-yue="用真牌玩，鏡頭跟住出牌同計分。">Real cards. The camera follows the plays and keeps score.</small></span></a><a href="?mode=online" data-mode-link="online"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11a3 3 0 1 0 0-6a3 3 0 0 0 0 6M2 20c0-4 2-6 6-6s6 2 6 6M16 5a3 3 0 0 1 0 6M17 14c3 .5 5 2.500 5 6"/></svg><span><b data-yue="網上同朋友玩">Online</b><small data-yue="同朋友一齊玩，每人一部機。">Play with friends, each on their own phone.</small></span></a><a href="?mode=solo" data-mode-link="solo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11a4 4 0 1 0 0-8a4 4 0 0 0 0 8M4 21c0-5 3-7 8-7s8 2 8 7"/></svg><span><b data-yue="單人模式">Solo</b><small id="soloNote" data-yue="你一個對三個電腦玩家。">Play against three bots.</small></span></a><a href="../?mode=score" data-mode-link="score"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M10 9v11M15 9v11"/></svg><span><b data-yue="計分板">Score board</b><small data-yue="用真牌玩，唔使鏡頭。輸入剩返幾多張牌就計到分。">Real cards, no camera. Enter the cards left and it adds up.</small></span></a></nav><div class="acts"><button id="statsBtn" data-yue="我嘅戰績">My record</button><button id="rulesBtn" data-yue="玩法">Rules</button><button id="langBtn"></button><button id="menuClose" data-yue="關閉">Close</button></div></dialog>
 <dialog id="start"><h2 data-yue="新一場">New match</h2><p id="startNote">You against three bots. The lowest total wins.</p>
  <p data-yue="地獄模式：名次加嗰 20 分都要計倍數，一局最多可以輸 129 分。">Hell mode multiplies the +20 for finishing position too, so a round can cost up to 129.</p><button data-hell aria-pressed="false">Hell mode: off</button>
  <div class="acts"><button class="go" data-mode="200" data-yue="打到 200 分">Play to 200</button><button class="go" data-mode="10" data-yue="打 10 局">Play 10 rounds</button><button id="cancel" data-yue="取消">Cancel</button></div></dialog>
-<dialog id="result"><h2 id="rTitle"></h2><p id="rNote"></p><table><thead><tr><th data-yue="玩家">Player</th><th data-yue="計法">Working</th><th data-yue="今局">Round</th><th data-yue="總分">Total</th></tr></thead><tbody id="rows"></tbody></table><button class="go" id="next"></button></dialog>
+<dialog id="result"><div class="end"><div class="aim" id="rCard"></div><div><h2 id="rTitle"></h2><p id="rNote"></p></div></div><table><thead><tr><th data-yue="玩家">Player</th><th data-yue="計法">Working</th><th data-yue="今局">Round</th><th data-yue="總分">Total</th></tr></thead><tbody id="rows"></tbody></table><div class="acts"><button class="go" id="next"></button><button id="shareBtn" data-yue="分享圖片">Share picture</button></div></dialog>
+<dialog id="shot"><h2 data-yue="分享圖片">Share picture</h2><p data-yue="長按張圖就可以儲存或者分享。">Press and hold the picture to save or share it.</p><img id="shotImg"><div class="acts"><a class="go" id="shotSave" download="big-two.png" data-yue="儲存圖片">Save picture</a><button id="shotClose" data-yue="關閉">Close</button></div></dialog>
+<dialog id="stats"><h2 tabindex="-1" autofocus style="outline:0" data-yue="我嘅戰績">My record</h2><div class="acts"><button data-tab="solo" data-yue="單人">Solo</button><button data-tab="online" data-yue="網上">Online</button></div><div id="statsBody"></div><button id="statsClose" data-yue="關閉">Close</button></dialog>
 <dialog id="net"><h2 id="netTitle" tabindex="-1" autofocus style="outline:0"></h2>
  <label for="nick" data-yue="你個名">Your name</label><input id="nick" maxlength="16" autocomplete="off">
  <p id="netSay" aria-live="polite"></p><ul id="tables"></ul>
@@ -143,6 +158,7 @@ td:last-child{font-weight:700}
   <li><b>Playing it late,</b> when any opponent has 5 or fewer cards, earns −10.</li>
   <li><b>It is a memory game:</b> the drawn card is shown once. Hide it to start playing. Looking again costs 10 points each time, never multiplied.</li>
   <li><b>When the next player has one card left,</b> any single you play must be your highest, and you can't pass if it wins. If you have the lead, you may play a pair, triple or five cards instead.</li>
+  <li><b>Swipe control:</b> swipe across a new hand from left to right to show your cards, or tap to show them one by one. Swipe a card up a little to select it, down to put it back, or up to the middle of the screen to play it with the other selected cards.</li>
   <li><b>Coordinate tags:</b> beside a player, X is cards left and Y is their current place. On the drawn card, X is its number and Y the place that takes +20 (both hidden with the card). A matching Y means you are in the penalty place; double starts when your X reaches the card’s X.</li>
   <li><b>Tied players share a position</b> and the next one is skipped: 1, 2, 2, 4.</li>
  </ul>
@@ -159,6 +175,7 @@ td:last-child{font-weight:700}
   <li><b>遲啲先出嗰張牌：</b>出嗰陣有對手剩 5 張或以下，就減 10 分。</li>
   <li><b>考記性：</b>抽中嗰張牌只會畀你睇一次，收起佢先開始打。想再睇，每次加 10 分，唔計倍數。</li>
   <li><b>下家剩一張牌嗰陣：</b>出單張一定要出最大嗰張；如果大得過枱面，就唔可以 pass。輪到你先出嘅話，可以出一對、三條或者五張牌。</li>
+  <li><b>掃牌操作：</b>派完牌，由左掃到右打開手牌，或者逐下撳逐張開。將張牌向上掃少少就係揀，向下掃就放返低，一路掃到畫面中間就連埋其他揀咗嘅牌一齊出。</li>
   <li><b>座標標籤：</b>玩家旁邊嘅 X 係剩牌數目，Y 係而家嘅名次。抽中嗰張牌嘅 X 係牌嘅數字，Y 係要加 20 分嘅名次（收起張牌就睇唔到）。Y 一樣即係你而家正正喺受罰嘅名次；你嘅 X 去到嗰張牌嘅 X，就開始計雙倍。</li>
   <li><b>剩牌一樣多就同名次，</b>下一個名次會跳過：1、2、2、4。</li>
  </ul>
@@ -356,6 +373,11 @@ let watching = false, saw = '', priv = false, news = null; // watching: at that 
 let seen = {}; try { seen = JSON.parse(localStorage.getItem(KEY + '-seen')) || {}; } catch {}
 const open = () => G.watch || G.R.over || !(seen[G.R.id] >= G.R.peeks[0]);
 function hide() { seen = Object.fromEntries([...Object.entries(seen).filter(([k]) => k !== G.R.id).slice(-9), [G.R.id, G.R.peeks[0]]]); store('-seen', JSON.stringify(seen)); at ? draw() : step(); }
+// A new hand lies face down after its first card. bare: how many are face up; fan: the last round whose hand is all shown
+let bare = 1, bareOf = '', flipFrom = 99, fan = null; try { fan = localStorage.getItem(KEY + '-fan'); } catch {}
+const covered = () => !G.watch && !G.R.over && G.R.hands[0].length === 13 && fan !== G.R.id;
+const ready = () => !open() && !covered();
+function uncover(n) { flipFrom = bare; bare = Math.min(n, 13); if (bare === 13) store('-fan', fan = G.R.id); bare === 13 && !at ? step() : draw(); flipFrom = 99; }
 const paid = i => G.R.peeks[i] && !G.R.over ? ` + ${10 * G.R.peeks[i]}` : '';
 
 const save = () => { if (at) return; try { localStorage.setItem(KEY + '-table', JSON.stringify(T)); localStorage.setItem(KEY, JSON.stringify(G)); } catch {} };
@@ -369,9 +391,9 @@ function step() {
   const R = G.R;
   if (R.over && !G.scored) { results(R).forEach((x, i) => G.totals[i] += x.total); G.scored = true; }
   if (T) { G.names = BOTS.map((_, i) => i ? seatName(i) : 'You'); G.eyes = T.eyes?.map(x => x.name); }
-  save(); draw(); publish();
+  keep(); save(); draw(); publish();
   if (R.over) timer = setTimeout(showResult, 900);
-  else if (R.turn && (T?.on || !open())) timer = setTimeout(() => human(R.turn) ? step() : commit(think(R, R.turn)), human(R.turn) ? 5000 : 750);
+  else if (R.turn && (T?.on || ready())) timer = setTimeout(() => human(R.turn) ? step() : commit(think(R, R.turn)), human(R.turn) ? 5000 : 750);
 }
 function commit(cards) { apply(G.R, cards); if (T) T.seq++; step(); }
 function act(cards) { picked = []; tip = ''; at ? sendMove(cards) : commit(cards); }
@@ -391,16 +413,18 @@ function draw() {
   const look = document.activeElement?.dataset?.look;
   $('table').classList.toggle('open', show && !G.watch);
   $('drawn').innerHTML = G.watch ? `<div class="aim">${card(R.special, innerWidth > 640 ? 104 : 0)}${xy(N, t)}</div><div><h2>${MODE[t]}</h2><p>${L(`${ORD[t]} place takes +20. ×2 from ${N}, ×3 from ${N + 3} cards left.`, `${ORD[t]}加 20 分。剩 ${N} 張起 ×2，${N + 3} 張起 ×3。`)}</p></div>` : !show ? `<div class="aim"><div class="card back" ${innerWidth > 640 ? 'style="--w:104px"' : ''} role="img" aria-label="${L('Drawn card, hidden', '抽中嘅牌，已收起')}"></div></div><div><h2>${L('Remember the card?', '記唔記得張牌？')}</h2><p>${L('It sets the penalty place and the multiplier.', '佢決定邊個名次要罰，同埋幾時計倍數。')}</p><button data-look="1" ${hostGone ? 'disabled' : ''}>${L('Look again: +10', '再睇一次：+10 分')}</button></div>`
-   : `<div class="aim">${card(R.special, innerWidth > 640 ? 104 : 0)}${xy(N, t)}</div>` + `<div><h2>${MODE[t]}</h2><ul><li><b>${L(`${ORD[t]} place takes +20${R.hell ? ', multiplied' : ''}`, `${ORD[t]}加 20 分${R.hell ? '，再計倍數' : ''}`)}</b></li><li>${L(`×2 from ${N} card${N > 1 ? 's' : ''}, ×3 from ${N + 3}`, `剩 ${N} 張起 ×2，${N + 3} 張起 ×3`)}</li><li>${where}</li></ul>${R.over ? '' : `<button class="go" data-look="0">${L('Got it, hide the card', '記住咗，收起張牌')}</button>`}</div>`;
+   : `<div class="aim">${card(R.special, innerWidth > 640 ? 104 : 0)}${xy(N, t)}</div>` + `<div><h2>${MODE[t]}</h2><ul><li><b>${L(`${ORD[t]} place takes +20${R.hell ? ', multiplied' : ''}`, `${ORD[t]}加 20 分${R.hell ? '，再計倍數' : ''}`)}</b></li><li>${L(`×2 from ${N} card${N > 1 ? 's' : ''}, ×3 from ${N + 3}`, `剩 ${N} 張起 ×2，${N + 3} 張起 ×3`)}</li>${covered() ? '' : `<li>${where}</li>`}</ul>${R.over ? '' : `<button class="go" data-look="0">${L('Got it, hide the card', '記住咗，收起張牌')}</button>`}</div>`;
   if (look) $('drawn').querySelector('button')?.focus();
   $('pile').innerHTML = R.last ? `<div>${R.last.cards.map(c => card(c)).join('')}</div><p>${L(`${esc(who(R.last.by))} played${R.last.n === 5 ? ' a ' + classify(R.last.cards).name.toLowerCase() : ''}`, `${esc(who(R.last.by))}出咗${R.last.n === 5 ? COMBO[classify(R.last.cards).name] : ''}`)}</p>` : `<p class="big" style="font-size:24px">${L(R.turn || G.watch ? esc(who(R.turn)) + ' leads' : 'You lead', `${esc(who(R.turn))}先出`)}</p>`;
   const n = R.hands[0].length, m = tally([n, 99, 99, 99], R.special, holdMe ? 0 : -1, -1)[0].mult;
   $('mine').innerHTML = `${esc(who(0))}${L(`: ${G.totals[0]}${paid(0)} pts`, `：${G.totals[0]}${paid(0)} 分`)} ${xy(n, pos[0])}`;
-  $('now').textContent = !show ? '' : `${L(G.watch ? 'Cards now: ' : 'Your cards now: ', '而家計：')}${holdMe ? `(${n} + 10)` : n} × ${m} = ${(n + (holdMe ? 10 : 0)) * m}`;
+  $('now').textContent = !show || covered() ? '' : `${L(G.watch ? 'Cards now: ' : 'Your cards now: ', '而家計：')}${holdMe ? `(${n} + 10)` : n} × ${m} = ${(n + (holdMe ? 10 : 0)) * m}`;
   const mine = !R.over && !R.turn; if (mine !== $('me').classList.contains('turn')) { $('me').classList.toggle('turn', mine); awake(); }
   const h = [...R.hands[0]].sort(bySuit ? (a, b) => su(a) - su(b) || a - b : num);
-  const focus = document.activeElement?.dataset?.c;
-  $('hand').innerHTML = h.map((c, i) => `<div class="slot" style="--k:${i - (n - 1) / 2}"><button class="card s${su(c)} ${show && c === R.special ? 'hot' : ''}" data-c="${c}" aria-pressed="${picked.includes(c)}" aria-label="${name(c)}${show && c === R.special ? L(', the drawn card', '，抽中嗰張牌') : ''}">${face(c)}</button></div>`).join('');
+  const focus = document.activeElement?.dataset?.c, down = covered(), onBack = document.activeElement?.dataset?.back; if (bareOf !== R.id) { bareOf = R.id; bare = 1; }
+  $('sort').disabled = down; // sorting again would show other cards
+  $('hand').innerHTML = h.map((c, i) => `<div class="slot" style="--k:${i - (n - 1) / 2}">${down && i >= bare ? `<button class="card back" data-back="1" aria-label="${L('Card face down, tap to show the next one', '未開嘅牌，撳一下開下一張')}"></button></div>` : `<button class="card s${su(c)} ${i >= flipFrom ? 'flip' : ''} ${show && c === R.special ? 'hot' : ''}" data-c="${c}" aria-pressed="${picked.includes(c)}" aria-label="${name(c)}${show && c === R.special ? L(', the drawn card', '，抽中嗰張牌') : ''}">${face(c)}</button></div>`}`).join('');
+  if (onBack) $('hand').querySelector('[data-back],[data-c]')?.focus();
   if (focus) $('hand').querySelector(`[data-c="${focus}"]`)?.focus();
   controls(); talkDraw();
 }
@@ -409,7 +433,7 @@ let idle = 0;
 function awake() { clearTimeout(idle); const m = $('me').classList; m.remove('idle'); if (m.contains('turn') && !G.watch) idle = setTimeout(() => m.add('idle'), 15000); }
 for (const e of ['pointerdown', 'keydown']) addEventListener(e, awake, true);
 function controls() {
-  const R = G.R, mine = !R.over && !R.turn && !sent && !hostGone && !open(), bad = picked.length ? why(R, 0, picked) : '';
+  const R = G.R, mine = !R.over && !R.turn && !sent && !hostGone && ready(), bad = picked.length ? why(R, 0, picked) : '';
   $('play').disabled = !mine || !picked.length || !!bad;
   $('pass').disabled = !mine || !canPass(R, 0);
   $('hint').disabled = !mine;
@@ -419,6 +443,7 @@ function controls() {
   else if (sent) s = L('Sending your move…', '傳送緊…');
   else if (R.over) s = L(`${who(R.owner)} went out.`, `${who(R.owner)}出晒牌。`);
   else if (open()) s = L('Remember the drawn card, then hide it to play on.', '記住抽中嘅牌，收起佢先可以繼續打。');
+  else if (covered()) s = L('Swipe across your cards from left to right to show them.', '由左掃到右，打開你手牌。');
   else if (!mine) s = L(`${who(R.turn)} is thinking…`, `${who(R.turn)}諗緊…`);
   else if (bad) s = L(...bad);
   else if (tip) s = L(...tip);
@@ -432,17 +457,131 @@ function controls() {
 }
 const working = (x, hell) => { const all = [x.cards, x.hold, hell && x.pen].filter((n, i) => !i || n).join(' + '); return (x.mult > 1 && all.includes('+') ? `(${all})` : all) + (x.mult > 1 ? ` × ${x.mult}` : '') + (x.pen && !hell ? ' + 20' : '') + (x.peek ? ` + ${x.peek}${L(' for looking', '（睇牌）')}` : '') + (x.late ? ' − 10' : ''); };
 const ended = () => G.mode === '10' ? G.round >= 10 : Math.max(...G.totals) >= 200;
+// ---- My record: this device's own results, solo and online apart
+const EMPTY = { rounds: 0, pos: [0, 0, 0, 0], suits: [[0, 0], [0, 0], [0, 0], [0, 0]], sum: 0, max: null, min: null, held: 0, late: 0, looks: 0, blind: 0, run: 0, bestRun: 0, matches: 0, wins: 0, low: null, high: null };
+let stats = null, tab = 'solo';
+const loadStats = () => { try { stats = JSON.parse(localStorage.getItem(KEY + '-stats')) || stats; } catch {} return stats ??= { ids: [], solo: structuredClone(EMPTY), online: structuredClone(EMPTY) }; };
+/** Adds a finished round once. suits: per suit, [rounds, times out of the penalty place]. */
+function keep() {
+  const R = G.R; if (!R.over || G.watch) return;
+  const all = loadStats(); if (all.ids.includes(R.id)) return;
+  all.ids = [...all.ids, R.id].slice(-30);
+  const s = all[at || T?.on ? 'online' : 'solo'], x = results(R)[0], suit = s.suits[su(R.special)], least = (a, b) => a === null ? b : Math.min(a, b), most = (a, b) => a === null ? b : Math.max(a, b);
+  s.rounds++; s.pos[x.pos - 1]++; s.sum += x.total; s.max = most(s.max, x.total); s.min = least(s.min, x.total);
+  suit[0]++; if (x.pen) s.run = 0; else { suit[1]++; s.bestRun = Math.max(s.bestRun, ++s.run); }
+  if (x.hold) s.held++; if (x.late) s.late++; if (x.peek) s.looks += x.peek / 10; else s.blind++;
+  if (ended()) { const t = G.totals[0]; s.matches++; if (t === Math.min(...G.totals)) s.wins++; s.low = least(s.low, t); s.high = most(s.high, t); }
+  store('-stats', JSON.stringify(all));
+}
+const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+function kind(s) {
+  const safe = s.suits.reduce((a, x) => a + x[1], 0), n = s.rounds;
+  if (n < 5) return L(['Rookie', `Play ${5 - n} more to find your style.`], ['新手', `再玩 ${5 - n} 局就知你係咩風格。`]);
+  if (pct(safe, n) >= 88) return L(['Position master', 'You almost never land in the penalty place.'], ['名次大師', '你好少會跌入受罰名次。']);
+  if (pct(s.late, n) >= 20) return L(['Last-minute sniper', 'You keep the drawn card until it pays −10.'], ['壓哨狙擊手', '抽中嗰張牌，你識得留到減 10 分先出。']);
+  if (pct(s.pos[0], n) >= 40) return L(['Speed runner', 'You empty your hand before anyone else.'], ['快手', '你成日最快出晒牌。']);
+  if (s.looks >= n * .8) return L(['Goldfish memory', 'You often pay to see the drawn card again.'], ['金魚記性', '你成日畀分再睇張牌。']);
+  if (pct(s.held, n) >= 25) return L(['Card collector', 'The drawn card likes to stay in your hand.'], ['收藏家', '抽中嗰張牌成日留喺你手。']);
+  return L(['All-rounder', 'No weak spot, no trademark yet.'], ['全能型', '冇乜弱點，亦未有招牌打法。']);
+}
+function showStats() {
+  const s = loadStats()[tab], n = s.rounds, safe = s.suits.reduce((a, x) => a + x[1], 0), [type, about] = kind(s);
+  for (const b of $('stats').querySelectorAll('[data-tab]')) { b.classList.toggle('go', b.dataset.tab === tab); b.setAttribute('aria-pressed', b.dataset.tab === tab); }
+  const tile = (v, en, zh) => `<div><b>${v ?? '–'}</b><small>${L(en, zh)}</small></div>`, bar = (label, a, b) => `<small>${label}</small><i style="--v:${pct(a, b)}%"></i><small>${b ? pct(a, b) + '%' : '–'} (${a}/${b})</small>`;
+  $('statsBody').innerHTML = `<div class="modebox" style="margin:14px 0"><b>${type}</b><p>${about}</p></div>` + (!n ? `<p>${L('Finish a round and your record starts here.', '打完一局，戰績就會喺度開始。')}</p>` : `<div class="tiles">
+  ${tile(pct(safe, n) + '%', 'Position control', '名次控制')}${tile(pct(s.pos[0], n) + '%', 'Rounds won', '每局勝率')}${tile(s.matches ? pct(s.wins, s.matches) + '%' : null, `Matches won (${s.wins}/${s.matches})`, `全場勝率（${s.wins}/${s.matches}）`)}
+  ${tile(s.max, 'Highest round score', '一局最高分')}${tile(s.min, 'Lowest round score', '一局最低分')}${tile((s.sum / n).toFixed(1), 'Average round score', '每局平均分')}
+  ${tile(s.high, 'Highest match total', '全場最高分')}${tile(s.low, 'Lowest match total', '全場最低分')}${tile(s.bestRun, `Longest safe streak (now ${s.run})`, `最長避罰連勝（而家 ${s.run}）`)}
+  ${tile(s.late, 'Late plays for −10', '遲出減 10 分')}${tile(s.held, 'Caught with the drawn card', '抽中嗰張留喺手')}${tile(pct(s.blind, n) + '%', 'Rounds from memory', '全靠記性嘅局')}</div>
+  <h3>${L('Position control by drawn suit', '每種花色嘅名次控制')}</h3><p><small>${L('How often you stayed out of the penalty place. Luck alone gives about 75%.', '你避開受罰名次嘅比率，純靠運氣大約 75%。')}</small></p><div class="bars">${[3, 2, 1, 0].map(k => bar(`${g(SUIT[k])} ${ORD[4 - k]}`, s.suits[k][1], s.suits[k][0])).join('')}</div>
+  <h3>${L('Where you finish', '你嘅名次')}</h3><div class="bars">${s.pos.map((a, i) => bar(ORD[i + 1], a, n)).join('')}</div>`) + `<p class="fine" style="margin:0 0 14px!important">${L(`${n} round${n === 1 ? '' : 's'}, saved on this device only.`, `${n} 局，只會儲存喺呢部機。`)}</p>`;
+}
+// ---- The end screen as a picture
+const headline = who => { const end = ended(), best = Math.min(...G.totals), won = [0, 1, 2, 3].filter(i => G.totals[i] === best), win = won.map(who); return end ? (win.length > 1 ? L(`${win.join(' and ')} share the win`, `${win.join('、')}並列第一`) : L(win[0] === 'You' && !won[0] ? 'You win the match' : `${win[0]} wins the match`, `${win[0]}贏咗成場`)) : L(`Round ${G.round}: ${who(G.R.owner)} went out`, `第 ${G.round} 局：${who(G.R.owner)}出晒牌`); };
+const order = rs => rs.map((x, i) => [x, i]).sort((a, b) => ended() ? G.totals[a[1]] - G.totals[b[1]] : a[0].pos - b[0].pos);
+function picture() {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), css = getComputedStyle(document.body), v = k => css.getPropertyValue('--' + k).trim(), R = G.R, N = nOf(R.special), t = targetOf(R.special);
+  const player = i => i || G.watch ? who(i) : nick();
+  c.width = 1080; c.height = 1350;
+  const put = (s, px, py, size, color, { max = 920, align = 'left', mono } = {}) => { const f = () => `${mono ? 500 : 700} ${size}px ${v(mono ? 'mono' : 'font')}`; x.font = f(); while (x.measureText(s).width > max && size > 14) { size -= 2; x.font = f(); } x.textAlign = align; x.fillStyle = color; x.fillText(s, px, py); };
+  x.fillStyle = v('bg'); x.fillRect(0, 0, 1080, 1350); x.fillStyle = v('grid');
+  for (let i = 0; i < 1350; i += 54) { x.fillRect(0, i, 1080, 2); x.fillRect(i, 0, 2, 1350); }
+  x.strokeStyle = v('line'); x.lineWidth = 6; for (const [a, b, p, q] of [[30, 30, 1, 1], [1050, 30, -1, 1], [30, 1320, 1, -1], [1050, 1320, -1, -1]]) { x.beginPath(); x.moveTo(a + 60 * p, b); x.lineTo(a, b); x.lineTo(a, b + 60 * q); x.stroke(); }
+  put(L('BIG TWO', '鋤大弟'), 80, 110, 34, v('line'), { max: 400 }); put(L(`ROUND ${G.round}${R.hell ? ' / HELL MODE' : ''}`, `第 ${G.round} 局${R.hell ? ' / 地獄模式' : ''}`), 1000, 110, 30, v('line'), { max: 480, align: 'right', mono: true });
+  put(headline(player), 80, 200, 68, v('ink'));
+  x.fillStyle = v('line'); x.fillRect(60, 455, 340, 2); x.fillRect(229, 240, 2, 430);
+  const col = ['#b45309', '#0a7a3c', '#d01f2e', '#0c1719'][su(R.special)], sign = g(SUIT[su(R.special)]);
+  x.beginPath(); x.rect(90, 260, 280, 392); x.fillStyle = '#fbfdfd'; x.fill(); x.strokeStyle = v('line'); x.lineWidth = 4; x.stroke();
+  put(RANK[rk(R.special)], 145, 345, 88, col, { align: 'center' }); put(sign, 145, 425, 76, col, { align: 'center' });
+  x.font = '190px Georgia,serif'; x.textAlign = 'right'; x.strokeStyle = col; x.lineWidth = 5; x.strokeText(sign, 350, 625);
+  put(L('The drawn card', '抽中嘅牌'), 450, 330, 32, v('soft'), { max: 550 }); put(MODE[t], 450, 400, 58, v('ink'), { max: 550 });
+  put(L(`${ORD[t]} place takes +20${R.hell ? ', multiplied' : ''}`, `${ORD[t]}加 20 分${R.hell ? '，再計倍數' : ''}`), 450, 480, 36, v('ink'), { max: 550 }); put(L(`×2 from ${N} left, ×3 from ${N + 3}`, `剩 ${N} 張起 ×2，${N + 3} 張起 ×3`), 450, 540, 36, v('ink'), { max: 550 });
+  put(L('Round', '今局'), 790, 730, 28, v('soft'), { align: 'right' }); put(L('Total', '總分'), 1000, 730, 28, v('soft'), { align: 'right' });
+  order(results(R)).forEach(([a, i], k) => {
+    const y = 750 + k * 125, top = ended() ? G.totals[i] === Math.min(...G.totals) : a.pos === 1; x.fillStyle = v(top ? 'line' : 'card'); x.fillRect(60, y, 960, 112);
+    const ink = v(top ? 'on' : 'ink'), soft = v(top ? 'on' : 'soft');
+    put(player(i), 90, y + 54, 42, ink, { max: 520 }); put(L(`${ORD[a.pos]} this round, ${a.cards} left`, `今局${ORD[a.pos]}，剩 ${a.cards} 張`) + (a.pen ? L(', penalty place', '，受罰名次') : ''), 90, y + 93, 27, soft, { max: 560 });
+    put(String(a.total), 790, y + 73, 42, ink, { align: 'right' }); put(String(G.totals[i]), 1000, y + 76, 58, ink, { align: 'right' });
+  });
+  put('arfalization-git.github.io/big-two-tracker', 540, 1293, 26, v('soft'), { align: 'center', mono: true });
+  return c;
+}
+async function sharePicture() {
+  const c = picture(), blob = await new Promise(ok => c.toBlob(ok, 'image/png')), file = new File([blob], 'big-two.png', { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
+  $('shotImg').src = $('shotSave').href = c.toDataURL('image/png'); $('shotImg').alt = $('rTitle').textContent; $('shot').showModal(); // no share sheet here: show it to save
+}
 function showResult() {
-  const rs = results(G.R), end = ended(), best = Math.min(...G.totals), won = [0, 1, 2, 3].filter(i => G.totals[i] === best), win = won.map(who);
-  $('rTitle').textContent = end ? (win.length > 1 ? L(`${win.join(' and ')} share the win`, `${win.join('、')}並列第一`) : L(won[0] || G.watch ? `${win[0]} wins the match` : 'You win the match', `${win[0]}贏咗成場`)) : L(`Round ${G.round}: ${who(G.R.owner)} went out`, `第 ${G.round} 局：${who(G.R.owner)}出晒牌`);
+  const rs = results(G.R), end = ended();
+  $('rCard').innerHTML = card(G.R.special) + xy(nOf(G.R.special), targetOf(G.R.special));
+  $('rTitle').textContent = headline(who);
   $('rNote').textContent = L(`${name(G.R.special)} was drawn: ${ORD[targetOf(G.R.special)]} place took +20${G.R.hell ? ' before multiplying' : ''}, double from ${nOf(G.R.special)}, triple from ${nOf(G.R.special) + 3}.`, `抽中 ${name(G.R.special)}：${ORD[targetOf(G.R.special)]}加 20 分${G.R.hell ? '再計倍數' : ''}，剩 ${nOf(G.R.special)} 張起 ×2，${nOf(G.R.special) + 3} 張起 ×3。`);
-  $('rows').innerHTML = rs.map((x, i) => [x, i]).sort((a, b) => a[0].pos - b[0].pos).map(([x, i]) => `<tr><td><b>${esc(who(i))}</b><small>${ORD[x.pos]}${L(`, ${x.cards} left`, `，剩 ${x.cards} 張`)}</small></td><td>${working(x, G.R.hell)}</td><td>${x.total}</td><td>${G.totals[i]}</td></tr>`).join('');
+  $('rows').innerHTML = order(rs).map(([x, i]) => `<tr><td><b>${esc(who(i))}</b><small>${end ? L('This round: ', '今局') : ''}${ORD[x.pos]}${L(`, ${x.cards} left`, `，剩 ${x.cards} 張`)}</small></td><td>${working(x, G.R.hell)}</td><td>${x.total}</td><td>${G.totals[i]}</td></tr>`).join('');
   $('next').textContent = at ? L('Waiting for the host', '等開枱嗰位') : end ? L('New match', '新一場') : L('Next round', '下一局');
   $('next').disabled = !!at;
   if (!$('result').open) $('result').showModal();
 }
 
-$('hand').onclick = e => { const b = e.target.closest('[data-c]'); if (!b || G.R.over) return; const c = +b.dataset.c; picked = picked.includes(c) ? picked.filter(x => x !== c) : [...picked, c]; tip = ''; b.setAttribute('aria-pressed', picked.includes(c)); controls(); };
+let drag = null, swiped = false;
+const show = () => { for (const b of $('hand').querySelectorAll('[data-c]')) b.setAttribute('aria-pressed', picked.includes(+b.dataset.c)); controls(); };
+$('hand').onpointerdown = e => {
+  if (!e.isPrimary || e.button) return;
+  swiped = false; const c = e.target.closest('[data-c]')?.dataset.c;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, c: c === undefined ? -1 : +c, was: picked, way: '' };
+};
+addEventListener('pointermove', e => { // on the window: a fast mouse is off the hand by its first move
+  if (e.pointerId !== drag?.id || G.R.over) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y, c = drag.c;
+  if (!swiped) { if (Math.hypot(dx, dy) < 10) return; swiped = true; $('hand').setPointerCapture(e.pointerId); } // the hand, as a redraw replaces the cards
+  if (covered()) { const n = [...$('hand').children].filter(x => x.getBoundingClientRect().left <= e.clientX).length; drag.c = -1; if (n > bare) uncover(n); return; }
+  if (c < 0 || !G.R.hands[0].includes(c)) return;
+  if (!drag.way) {
+    if (Math.abs(dy) < 10 || Math.abs(dy) < Math.abs(dx) * .7) return;
+    drag.way = dy < 0 ? 'up' : 'down'; tip = '';
+    if (dy > 0) picked = picked.filter(x => x !== c);
+    else if (!picked.includes(c)) picked = [...picked, c];
+    show();
+  }
+  if (drag.way !== 'up') return;
+  drag.go = drag.was.includes(c) || !why(G.R, 0, picked) ? picked : [c]; // the cards that move with the finger
+  drag.play = dy < -80 && e.clientY < innerHeight * .6;
+  for (const b of $('hand').querySelectorAll('[data-c]')) if (drag.go.includes(+b.dataset.c)) { b.classList.add('drag'); b.style.transform = `translate(${dx}px,${dy}px)`; }
+  $('pile').classList.toggle('drop', drag.play);
+});
+function drop(e) {
+  if (e.pointerId !== drag?.id) return;
+  const d = drag; drag = null; $('pile').classList.remove('drop');
+  if (!d.way) return;
+  if (e.type === 'pointercancel') picked = d.was.filter(c => G.R.hands[0].includes(c));
+  else if (d.play) {
+    controls();
+    if (!$('play').disabled) return act(picked);
+    if (d.go.length === 1 && G.R.last?.n === 1 && !G.R.turn && !sent && !hostGone && ready() && !why(G.R, 0, d.go)) return act(d.go); // following a single: older selected cards don't matter
+  }
+  draw();
+}
+addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+$('hand').onclick = e => { if (swiped && e.detail) return; if (e.target.closest('[data-back]')) return uncover(bare + 1); const b = e.target.closest('[data-c]'); if (!b || G.R.over) return; const c = +b.dataset.c; picked = picked.includes(c) ? picked.filter(x => x !== c) : [...picked, c]; tip = ''; b.setAttribute('aria-pressed', picked.includes(c)); controls(); };
 $('play').onclick = () => act(picked);
 $('pass').onclick = () => act(null);
 $('hint').onclick = () => { const m = think(G.R, 0, 120, 500, true); picked = m || []; tip = m ? ['Suggested play selected.', '已經揀咗建議嘅牌。'] : ['Suggestion: pass.', '建議：pass。']; draw(); };
@@ -460,6 +599,11 @@ $('menu').onclick = e => { const m = e.target.closest('[data-mode-link]')?.datas
 function enterMode(m) { if (m === 'online' || m === 'solo' && seated()) $('netBtn').click(); } // solo goes on with the match against bots
 $('rulesBtn').onclick = () => { $('menu').close(); $('rules').showModal(); $('rules').scrollTop = 0; };
 $('rClose').onclick = () => $('rules').close();
+$('statsBtn').onclick = () => { $('menu').close(); tab = at || T?.on ? 'online' : 'solo'; showStats(); $('stats').showModal(); $('stats').scrollTop = 0; };
+$('stats').onclick = e => { const t = e.target.dataset.tab; if (t) { tab = t; showStats(); } };
+$('statsClose').onclick = () => $('stats').close();
+$('shareBtn').onclick = sharePicture;
+$('shotClose').onclick = () => $('shot').close();
 const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, ICON = { mic: 'M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM5 11a7 7 0 0 0 14 0M12 18v3M8 21h8', voice: 'M12 13v8M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2M8.500 15.500a5 5 0 1 1 7 0M5.600 18.400a9 9 0 1 1 12.800 0', send: 'M4 12h15M13 6l6 6-6 6', cancel: 'M6 6l12 12M18 6L6 18',
   suit: 'M7 4v16M3.500 16.500L7 20l3.500-3.500M17 3l3 4-3 4-3-4zM17 21l-3.500-3.800a2 2 0 0 1 3.500-2.200a2 2 0 0 1 3.500 2.200z', number: 'M7 4v16M3.500 16.500L7 20l3.500-3.500M15 5.500L17.500 4v6.500M15 15.500a2.200 2.200 0 1 1 3.800 1.500L15 21h5' };
 const showSort = () => { const b = $('sort'); b.innerHTML = icon(ICON[bySuit ? 'number' : 'suit']); b.title = bySuit ? L('Sort by number', '跟數字排') : L('Sort by suit', '跟花色排'); b.setAttribute('aria-label', b.title); };
@@ -741,7 +885,7 @@ async function guestSync(peers) {
     clearTimeout(timer); sent = false; tip = ''; picked = picked.filter(c => hand.includes(c));
     if (!old?.R.over || !G.R.over) $('result').close();
     if (!was) { $('net').close(); $('start').close(); }
-    draw();
+    keep(); draw();
     if (G.R.over) timer = setTimeout(showResult, 900);
   } catch { view = null; }
 }
