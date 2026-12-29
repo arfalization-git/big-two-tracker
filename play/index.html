@@ -33,7 +33,7 @@ button:disabled{opacity:.45;cursor:default}
 .foe b{font-size:18px}.foe small,.me small{font-size:14px;color:var(--soft)}
 .row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:0 8px;align-items:baseline}
 .left{display:flex;gap:2px;margin:5px 0}.left i{flex:1;height:8px;border:1px solid var(--dim)}.left i.on{background:var(--line);border-color:var(--line)}
-.last i{font-style:normal;color:var(--line)}#chat{list-style:none;margin:0;padding:0;display:grid;gap:6px}#chat:empty,#talkSay:empty{display:none}#chat li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}#chat b{color:var(--line);flex:none}#talkSay{flex:1;font-weight:700;margin:4px 0 0;overflow-wrap:anywhere}#talkSay:not(:empty)+#say{display:none}#record{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#record svg{pointer-events:none}#talk{display:flex;gap:8px;flex:none}.told{flex:1;min-width:0}#talk button,#sort,.me .acts #hint,.me .acts #pass{flex:none;width:44px;padding:0;display:grid;place-items:center}.if-hell,.hell .if-normal{display:none}.hell .if-hell{display:block}.modebox{border:1px solid var(--line);padding:12px 14px;margin:0 0 14px}.modebox b{color:var(--line)}.modebox p{margin:4px 0 0!important}.hell .if-hell.inline{display:inline}.modes{display:grid;gap:8px;margin:14px 0}.modes a{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--dim);background:var(--card);color:var(--ink);text-decoration:none}.modes a:hover{border-color:var(--line)}.modes a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.modes svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--line);stroke-width:1.500;stroke-linejoin:round;stroke-linecap:round}.modes b,.modes small{display:block}.modes b{font-size:18px;line-height:1.25}.modes small{font-size:14px;line-height:1.35;color:var(--soft)}#fullBtn{padding:0 9px;display:grid;place-items:center}#fullBtn svg,#talk svg,.me button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.line{display:flex;gap:10px;align-items:flex-start}.line #say{flex:1}[hidden]{display:none!important}
+.last i{font-style:normal;color:var(--line)}#chat{list-style:none;margin:0;padding:0;display:grid;gap:6px}#chat:empty,#talkSay:empty{display:none}#chat li{display:flex;align-items:center;gap:10px;overflow-wrap:anywhere}#chat b{color:var(--line);flex:none}#talkSay{flex:1;font-weight:700;margin:4px 0 0;overflow-wrap:anywhere}#talkSay:not(:empty)+#say{display:none}#record{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}#record svg{pointer-events:none}#talk{display:flex;gap:8px;flex:none}.told{flex:1;min-width:0}#talk button,#sort,.me .acts #hint{flex:none;width:44px;padding:0;display:grid;place-items:center}.if-hell,.hell .if-normal{display:none}.hell .if-hell{display:block}.modebox{border:1px solid var(--line);padding:12px 14px;margin:0 0 14px}.modebox b{color:var(--line)}.modebox p{margin:4px 0 0!important}.hell .if-hell.inline{display:inline}.modes{display:grid;gap:8px;margin:14px 0}.modes a{display:flex;gap:14px;align-items:center;padding:12px 14px;border:1px solid var(--dim);background:var(--card);color:var(--ink);text-decoration:none}.modes a:hover{border-color:var(--line)}.modes a:focus-visible{outline:2px solid var(--ink);outline-offset:2px}.modes svg{flex:none;width:30px;height:30px;fill:none;stroke:var(--line);stroke-width:1.500;stroke-linejoin:round;stroke-linecap:round}.modes b,.modes small{display:block}.modes b{font-size:18px;line-height:1.25}.modes small{font-size:14px;line-height:1.35;color:var(--soft)}#fullBtn{padding:0 9px;display:grid;place-items:center}#fullBtn svg,#talk svg,.me button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.line{display:flex;gap:10px;align-items:flex-start}.line #say{flex:1}[hidden]{display:none!important}
 .last{min-height:22px;font-size:15px;font-weight:700}
 #table{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:20px;align-items:center}
 #drawn{display:flex;gap:16px;align-items:center}
@@ -43,7 +43,9 @@ button:disabled{opacity:.45;cursor:default}
 .aim::before{left:0;right:0;top:calc(50% - 10px);height:1px}.aim::after{top:0;bottom:30px;left:50%;width:1px}
 .aim .card{z-index:1;border-color:var(--line)}.aim .xy{margin-top:8px}
 #pile{min-height:170px;display:grid;place-content:center;justify-items:center;gap:10px;text-align:center}
-#pile div{display:flex;gap:6px;justify-content:center}
+#pile div{display:flex;justify-content:center}
+/* played cards overlap like the hand: the corner of each stays readable */
+#pile .card{--w:104px}#pile .card+.card{margin-left:calc(var(--w)*-.52)}#pile .card span{left:4%;font-size:calc(var(--w)*.36);letter-spacing:-.1em}
 .card{position:relative;display:block;width:var(--w,64px);aspect-ratio:5/7;flex:none;padding:0;border:1px solid var(--soft);border-radius:4px;background:var(--card);color:var(--ink);text-align:left;font-weight:700;min-height:0}
 .s0{color:#ffb04a}.s1{color:#7fe39a}.s2{color:var(--red)}.s3{color:var(--ink)} /* a colour per suit: ♦ ♣ ♥ ♠ */
 .card:not(.back){background:#fbfdfd;border-color:#4b666b}.card.s0{color:#b45309}.card.s1{color:#0a7a3c}.card.s2{color:#d01f2e}.card.s3{color:#0c1719} /* white faces need darker suits */
@@ -64,7 +66,7 @@ body{--flip:var(--line);--ink0:var(--ink);--soft0:var(--soft);--dim0:var(--dim)}
 
 .back{background:linear-gradient(135deg,#0000 47%,var(--dim) 47% 53%,#0000 53%) 0 0/14px 14px,var(--card)}#drawn p{margin:6px 0 0;font-size:15px}#drawn button{margin-top:10px}
 .hot::after{content:"";position:absolute;inset:3px;border:1px dashed #b45309;pointer-events:none}
-.acts{display:flex;flex-wrap:wrap;gap:10px}.acts .go{flex:1 1 140px}
+.acts{display:flex;flex-wrap:wrap;gap:10px}.acts .go{flex:1 1 140px}.me .acts :is(#play,#pass){flex:1 1 0}#pass{display:flex;gap:8px;align-items:center;justify-content:center}
 dialog{padding:22px;width:min(620px,calc(100vw - 24px));max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);border-color:var(--line)}
 dialog::backdrop{background:#000b}
 dialog h2{margin-bottom:10px}dialog p,dialog ul{margin:0 0 12px}dialog ul{padding-left:20px}
@@ -87,10 +89,10 @@ td:last-child{font-weight:700}
  #table{grid-template-columns:92px minmax(0,1fr);gap:10px}#table.open{grid-template-columns:minmax(0,1fr)}#table.open #pile,#drawn p{display:none}
  #table:not(.open) #drawn{flex-direction:column;gap:4px}#drawn .card{--w:40px}#table.open #drawn .card{--w:58px}#drawn button{margin-top:0;padding:0 6px;font-size:13px;line-height:1.2}#table.open #drawn button{margin-top:8px;padding:0 16px;font-size:15px}
  .aim{padding:4px 10px}.aim .xy{margin-top:4px}#drawn ul{font-size:14px;line-height:1.35}
- #pile{min-height:0;gap:6px;font-size:14px}#pile div{gap:3px}#pile .card{--w:min(11.4vw,52px)}#pile .card span{font-size:calc(var(--w)*.36)}
+ #pile{min-height:0;gap:6px;font-size:14px;align-self:stretch;container-type:size}#pile .card{--w:min(34cqw,(100cqh - 28px)*.71,120px)} /* as big as the space allows, in both directions */
  #chat li{max-height:44px;overflow-y:auto;font-size:14px;line-height:1.35}#chat li:not(:last-child){display:none}
  .me{padding:6px 10px 8px}.me small,#mine{font-size:14px}#say{min-height:38px;margin:0;line-height:1.3;font-size:14px}#talkSay{font-size:14px;line-height:1.3}
- @media(max-height:640px){main:has(#chat li) :is(#table:not(.open) .aim,#pile p:not(.big)),main:has(#table.open) :is(#say,#chat){display:none}} /* room for the message */
+ @media(max-height:640px){main:has(#chat li) :is(#table:not(.open) .aim,#pile p:not(.big)),main:has(#table.open) :is(#say,#chat){display:none}main:has(#chat li) #pile .card{--w:min(34cqw,71cqh)}} /* room for the message */
  @media(max-width:350px){#info,#now{display:none}header{justify-content:space-between}}
  /* one fanned row: cards overlap, and spread out as the hand gets smaller */
  #hand{--w:min(21.5vw,12.8dvh,96px);justify-content:center;padding:18px 0 15px;margin:0 6px}#hand .card{transform-origin:50% 100%;transform:translateY(calc(var(--k)*var(--k)*.2px)) rotate(calc(var(--k)*.9deg))}
@@ -110,7 +112,7 @@ td:last-child{font-weight:700}
  <section class="me" id="me">
   <div class="line"><div class="told"><div class="row"><b id="mine"></b><small id="now"></small></div><p id="talkSay" role="status"></p><p id="say" aria-live="polite"></p></div><div id="talk" hidden><button id="dictate"></button><button id="record"></button><button id="hush"></button></div><button id="sort"></button></div>
   <div id="hand" aria-label="Your hand" data-yue-label="你手牌"></div>
-  <div class="acts"><button id="hint" aria-label="Suggest" title="Suggest" data-yue-label="提示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg></button><button class="go" id="play" data-yue="出牌">Play</button><button id="pass" aria-label="Pass" title="Pass" data-yue-label="Pass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM19 5v14"/></svg></button></div>
+  <div class="acts"><button id="hint" aria-label="Suggest" title="Suggest" data-yue-label="提示"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900c.6.5 1 1.200 1 2.100h5c0-.9.4-1.600 1-2.100A6 6 0 0 0 12 3z"/></svg></button><button class="go" id="play" data-yue="出牌">Play</button><button id="pass" aria-label="Pass" title="Pass" data-yue-label="Pass"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l9 7-9 7zM19 5v14"/></svg>Pass</button></div>
  </section>
 </main>
 
