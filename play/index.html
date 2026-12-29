@@ -158,7 +158,7 @@ td:last-child{font-weight:700}
   <li><b>Playing it late,</b> when any opponent has 5 or fewer cards, earns −10.</li>
   <li><b>It is a memory game:</b> the drawn card is shown once. Hide it to start playing. Looking again costs 10 points each time, never multiplied.</li>
   <li><b>When the next player has one card left,</b> any single you play must be your highest, and you can't pass if it wins. If you have the lead, you may play a pair, triple or five cards instead.</li>
-  <li><b>Swipe control:</b> swipe across a new hand from left to right to show your cards, or tap to show them one by one. Swipe a card up a little to select it, down to put it back, or up to the middle of the screen to play it with the other selected cards.</li>
+  <li><b>Swipe control:</b> swipe across a new hand from left to right to show your cards, or tap to show them one by one. When all are open, the drawn card closes and play starts. Swipe a card up a little to select it, down to put it back, or up to the middle of the screen to play it with the other selected cards.</li>
   <li><b>Coordinate tags:</b> beside a player, X is cards left and Y is their current place. On the drawn card, X is its number and Y the place that takes +20 (both hidden with the card). A matching Y means you are in the penalty place; double starts when your X reaches the card’s X.</li>
   <li><b>Tied players share a position</b> and the next one is skipped: 1, 2, 2, 4.</li>
  </ul>
@@ -175,7 +175,7 @@ td:last-child{font-weight:700}
   <li><b>遲啲先出嗰張牌：</b>出嗰陣有對手剩 5 張或以下，就減 10 分。</li>
   <li><b>考記性：</b>抽中嗰張牌只會畀你睇一次，收起佢先開始打。想再睇，每次加 10 分，唔計倍數。</li>
   <li><b>下家剩一張牌嗰陣：</b>出單張一定要出最大嗰張；如果大得過枱面，就唔可以 pass。輪到你先出嘅話，可以出一對、三條或者五張牌。</li>
-  <li><b>掃牌操作：</b>派完牌，由左掃到右打開手牌，或者逐下撳逐張開。將張牌向上掃少少就係揀，向下掃就放返低，一路掃到畫面中間就連埋其他揀咗嘅牌一齊出。</li>
+  <li><b>掃牌操作：</b>派完牌，由左掃到右打開手牌，或者逐下撳逐張開。全部打開之後，抽中嗰張牌會收起，牌局開始。將張牌向上掃少少就係揀，向下掃就放返低，一路掃到畫面中間就連埋其他揀咗嘅牌一齊出。</li>
   <li><b>座標標籤：</b>玩家旁邊嘅 X 係剩牌數目，Y 係而家嘅名次。抽中嗰張牌嘅 X 係牌嘅數字，Y 係要加 20 分嘅名次（收起張牌就睇唔到）。Y 一樣即係你而家正正喺受罰嘅名次；你嘅 X 去到嗰張牌嘅 X，就開始計雙倍。</li>
   <li><b>剩牌一樣多就同名次，</b>下一個名次會跳過：1、2、2、4。</li>
  </ul>
@@ -373,11 +373,15 @@ let watching = false, saw = '', priv = false, news = null; // watching: at that 
 let seen = {}; try { seen = JSON.parse(localStorage.getItem(KEY + '-seen')) || {}; } catch {}
 const open = () => G.watch || G.R.over || !(seen[G.R.id] >= G.R.peeks[0]);
 function hide() { seen = Object.fromEntries([...Object.entries(seen).filter(([k]) => k !== G.R.id).slice(-9), [G.R.id, G.R.peeks[0]]]); store('-seen', JSON.stringify(seen)); at ? draw() : step(); }
-// A new hand lies face down after its first card. bare: how many are face up; fan: the last round whose hand is all shown
-let bare = 1, bareOf = '', flipFrom = 99, fan = null; try { fan = localStorage.getItem(KEY + '-fan'); } catch {}
+// A new hand lies face down. Once it is all shown, the drawn card closes by itself and play starts. bare: how many are face up; fan: the last round whose hand is all shown
+let bare = 0, bareOf = '', flipFrom = 99, fan = null; try { fan = localStorage.getItem(KEY + '-fan'); } catch {}
 const covered = () => !G.watch && !G.R.over && G.R.hands[0].length === 13 && fan !== G.R.id;
 const ready = () => !open() && !covered();
-function uncover(n) { flipFrom = bare; bare = Math.min(n, 13); if (bare === 13) store('-fan', fan = G.R.id); bare === 13 && !at ? step() : draw(); flipFrom = 99; }
+function uncover(n) {
+  flipFrom = bare; bare = Math.min(n, 13);
+  if (bare === 13) { store('-fan', fan = G.R.id); if (open()) setTimeout(() => { if (G.R.id === fan && !G.R.over && open()) hide(); }, 2000); } // time to see whether you hold it
+  bare === 13 && !at ? step() : draw(); flipFrom = 99;
+}
 const paid = i => G.R.peeks[i] && !G.R.over ? ` + ${10 * G.R.peeks[i]}` : '';
 
 const save = () => { if (at) return; try { localStorage.setItem(KEY + '-table', JSON.stringify(T)); localStorage.setItem(KEY, JSON.stringify(G)); } catch {} };
@@ -413,7 +417,7 @@ function draw() {
   const look = document.activeElement?.dataset?.look;
   $('table').classList.toggle('open', show && !G.watch);
   $('drawn').innerHTML = G.watch ? `<div class="aim">${card(R.special, innerWidth > 640 ? 104 : 0)}${xy(N, t)}</div><div><h2>${MODE[t]}</h2><p>${L(`${ORD[t]} place takes +20. ×2 from ${N}, ×3 from ${N + 3} cards left.`, `${ORD[t]}加 20 分。剩 ${N} 張起 ×2，${N + 3} 張起 ×3。`)}</p></div>` : !show ? `<div class="aim"><div class="card back" ${innerWidth > 640 ? 'style="--w:104px"' : ''} role="img" aria-label="${L('Drawn card, hidden', '抽中嘅牌，已收起')}"></div></div><div><h2>${L('Remember the card?', '記唔記得張牌？')}</h2><p>${L('It sets the penalty place and the multiplier.', '佢決定邊個名次要罰，同埋幾時計倍數。')}</p><button data-look="1" ${hostGone ? 'disabled' : ''}>${L('Look again: +10', '再睇一次：+10 分')}</button></div>`
-   : `<div class="aim">${card(R.special, innerWidth > 640 ? 104 : 0)}${xy(N, t)}</div>` + `<div><h2>${MODE[t]}</h2><ul><li><b>${L(`${ORD[t]} place takes +20${R.hell ? ', multiplied' : ''}`, `${ORD[t]}加 20 分${R.hell ? '，再計倍數' : ''}`)}</b></li><li>${L(`×2 from ${N} card${N > 1 ? 's' : ''}, ×3 from ${N + 3}`, `剩 ${N} 張起 ×2，${N + 3} 張起 ×3`)}</li>${covered() ? '' : `<li>${where}</li>`}</ul>${R.over ? '' : `<button class="go" data-look="0">${L('Got it, hide the card', '記住咗，收起張牌')}</button>`}</div>`;
+   : `<div class="aim">${card(R.special, innerWidth > 640 ? 104 : 0)}${xy(N, t)}</div>` + `<div><h2>${MODE[t]}</h2><ul><li><b>${L(`${ORD[t]} place takes +20${R.hell ? ', multiplied' : ''}`, `${ORD[t]}加 20 分${R.hell ? '，再計倍數' : ''}`)}</b></li><li>${L(`×2 from ${N} card${N > 1 ? 's' : ''}, ×3 from ${N + 3}`, `剩 ${N} 張起 ×2，${N + 3} 張起 ×3`)}</li><li>${covered() ? L('Swipe your cards open to start', '掃開手牌就開始') : where}</li></ul>${R.over || covered() ? '' : `<button class="go" data-look="0">${L('Got it, hide the card', '記住咗，收起張牌')}</button>`}</div>`;
   if (look) $('drawn').querySelector('button')?.focus();
   $('pile').innerHTML = R.last ? `<div>${R.last.cards.map(c => card(c)).join('')}</div><p>${L(`${esc(who(R.last.by))} played${R.last.n === 5 ? ' a ' + classify(R.last.cards).name.toLowerCase() : ''}`, `${esc(who(R.last.by))}出咗${R.last.n === 5 ? COMBO[classify(R.last.cards).name] : ''}`)}</p>` : `<p class="big" style="font-size:24px">${L(R.turn || G.watch ? esc(who(R.turn)) + ' leads' : 'You lead', `${esc(who(R.turn))}先出`)}</p>`;
   const n = R.hands[0].length, m = tally([n, 99, 99, 99], R.special, holdMe ? 0 : -1, -1)[0].mult;
@@ -421,7 +425,7 @@ function draw() {
   $('now').textContent = !show || covered() ? '' : `${L(G.watch ? 'Cards now: ' : 'Your cards now: ', '而家計：')}${holdMe ? `(${n} + 10)` : n} × ${m} = ${(n + (holdMe ? 10 : 0)) * m}`;
   const mine = !R.over && !R.turn; if (mine !== $('me').classList.contains('turn')) { $('me').classList.toggle('turn', mine); awake(); }
   const h = [...R.hands[0]].sort(bySuit ? (a, b) => su(a) - su(b) || a - b : num);
-  const focus = document.activeElement?.dataset?.c, down = covered(), onBack = document.activeElement?.dataset?.back; if (bareOf !== R.id) { bareOf = R.id; bare = 1; }
+  const focus = document.activeElement?.dataset?.c, down = covered(), onBack = document.activeElement?.dataset?.back; if (bareOf !== R.id) { bareOf = R.id; bare = 0; }
   $('sort').disabled = down; // sorting again would show other cards
   $('hand').innerHTML = h.map((c, i) => `<div class="slot" style="--k:${i - (n - 1) / 2}">${down && i >= bare ? `<button class="card back" data-back="1" aria-label="${L('Card face down, tap to show the next one', '未開嘅牌，撳一下開下一張')}"></button></div>` : `<button class="card s${su(c)} ${i >= flipFrom ? 'flip' : ''} ${show && c === R.special ? 'hot' : ''}" data-c="${c}" aria-pressed="${picked.includes(c)}" aria-label="${name(c)}${show && c === R.special ? L(', the drawn card', '，抽中嗰張牌') : ''}">${face(c)}</button></div>`}`).join('');
   if (onBack) $('hand').querySelector('[data-back],[data-c]')?.focus();
@@ -442,8 +446,8 @@ function controls() {
   else if (G.watch) s = R.over ? L(`${who(R.owner)} went out.`, `${who(R.owner)}出晒牌。`) : L(`You are watching. ${who(R.turn)} is thinking…`, `你睇緊人玩。${who(R.turn)}諗緊…`);
   else if (sent) s = L('Sending your move…', '傳送緊…');
   else if (R.over) s = L(`${who(R.owner)} went out.`, `${who(R.owner)}出晒牌。`);
+  else if (covered()) s = open() ? L('Remember the drawn card, then swipe across your cards from left to right. It closes when they are all open.', '記住抽中嘅牌，再由左掃到右打開手牌。全部打開之後，抽中嗰張就會收起。') : L('Swipe across your cards from left to right to show them.', '由左掃到右，打開你手牌。');
   else if (open()) s = L('Remember the drawn card, then hide it to play on.', '記住抽中嘅牌，收起佢先可以繼續打。');
-  else if (covered()) s = L('Swipe across your cards from left to right to show them.', '由左掃到右，打開你手牌。');
   else if (!mine) s = L(`${who(R.turn)} is thinking…`, `${who(R.turn)}諗緊…`);
   else if (bad) s = L(...bad);
   else if (tip) s = L(...tip);
