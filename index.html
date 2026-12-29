@@ -37,6 +37,11 @@ ol button{flex-wrap:wrap}ol button>b,ol button>span{flex:none;white-space:nowrap
 /* white cards with thin line art, as in the online game; a colour per suit: ♦ ♣ ♥ ♠ */
 .c{display:inline-block;position:relative;width:var(--w,32px);aspect-ratio:5/7;vertical-align:middle;background:#fbfdfd;border:1px solid #4b666b;border-radius:3px;margin-right:3px;font:700 calc(var(--w,32px)*.375)/1 var(--font)}
 .c span{position:absolute;left:2px;top:3px;text-align:center;letter-spacing:-.06em}.c em{position:absolute;right:2px;bottom:1px;font:calc(var(--w,32px)*.6)/1 Georgia,serif;-webkit-text-stroke:1px currentColor;-webkit-text-fill-color:transparent}h2 .c{--w:44px}
+/* end of a round: the drawn card itself beside the result, as in the online game */
+.end{display:flex;gap:16px;align-items:center}.aim{position:relative;flex:none;padding:8px 14px}.aim::before,.aim::after{content:"";position:absolute;background:var(--line)}.aim::before{left:0;right:0;top:50%;height:1px}.aim::after{top:0;bottom:0;left:50%;width:1px}
+.aim .c{--w:clamp(60px,19vw,104px);display:block;margin:0;z-index:1}.aim .c span{left:8%;top:5%}.aim .c em{right:8%;bottom:4%}
+@media(max-width:480px){.end{gap:12px}.end h2{font-size:20px;margin-bottom:4px}.end p{font-size:14px;line-height:1.35}.end~table :is(td,th){padding:5px 4px;font-size:15px;line-height:1.3}.end~table small{font-size:13px;white-space:nowrap}.end~table th{white-space:nowrap}.nx{display:none}}
+#pic img{display:block;margin:12px auto 0;max-width:100%;max-height:60dvh;border:1px solid var(--dim)}#pic a{flex:1;justify-content:center}
 /* played cards overlap, as in the online game: the latest play as big as the row allows, earlier ones smaller */
 #stage ol{container-type:inline-size}#stage ol button{padding:5px 14px}#stage ol .c{--w:46px;margin:0}#stage ol .c+.c{margin-left:calc(var(--w)*-.52)}#stage ol .c span{left:4%;letter-spacing:-.1em}#stage ol li:first-child .c{--w:min((100cqw - 130px)*.34,96px)}
 .grid button{background:#fbfdfd;border-color:#4b666b}.s0{color:#b45309}.s1{color:#0a7a3c}.s2{color:#d01f2e}.s3{color:#0c1719}
@@ -83,6 +88,7 @@ dialog label{display:block;font-weight:700;margin-top:10px}input{font:500 16px v
  <div class="acts"><button id="eUp" data-yue="移前">Move earlier</button><button id="eDown" data-yue="移後">Move later</button></div>
  <div class="bar"><button id="eDel" class="ico"></button><button class="go" id="eSave" data-yue="儲存">Save</button><button id="eNo" class="ico"></button></div></dialog>
 
+<dialog id="pic"><h2 data-yue="分享圖片">Share picture</h2><p data-yue="長按張圖就可以儲存或者分享。">Press and hold the picture to save or share it.</p><img id="picImg"><div class="acts"><a class="go" id="picSave" download="big-two.png" data-yue="儲存圖片">Save picture</a><button id="picClose" data-yue="關閉">Close</button></div></dialog>
 <dialog id="share"><h2 data-yue="即時分享分數">Share scores live</h2><p id="shareSay" aria-live="polite" style="margin-top:10px"></p><div class="acts" id="shareActs"></div>
  <div id="watchBox"><label for="watchCode" data-yue="想睇另一部機嘅分數？輸入枱號">Follow another device? Enter its code</label><input id="watchCode" maxlength="6" autocomplete="off" autocapitalize="characters" spellcheck="false"><div class="acts"><button id="watchGo" data-yue="睇分數">Follow</button></div></div>
  <p class="soft" style="margin-top:14px" data-yue="會傳送名、分數、出過嘅牌同提示；追蹤出問題嗰陣，仲會傳鏡頭影到嘅枱面相片。有枱號嘅人都睇到。所有資料都會加密，再經兩個免費嘅公共中轉站傳送，中轉站睇唔到內容。">Names, scores, plays and warnings are sent. When tracking has a problem, a picture from the camera is sent too. Anyone with the code can follow. It is all encrypted and passes through two free public relays, which cannot read it.</p><div class="acts"><button id="shareClose" data-yue="關閉">Close</button></div></dialog>
@@ -212,6 +218,40 @@ function gap() {
   return '';
 }
 const guestPlay = () => { const st = state(); return `${st.out >= 0 ? hero(S.special) + `<p><b>${L('Someone is out of cards. The round is about to be scored.', '有人出晒牌，準備計分。')}</b></p>` : `<div><h2>${L('The drawn card is hidden', '抽中嘅牌已經收起')}</h2></div>`}${playList(st)}`; };
+const headline = () => { const best = Math.min(...S.totals), win = S.names.filter((_, i) => S.totals[i] === best), n = S.rounds.length; return ended() ? L(`${win.join(' and ')} ${win.length > 1 ? 'share the win' : 'wins'}`, `${win.join('、')} ${win.length > 1 ? '並列第一' : '贏咗'}`) : L(`Round ${n} scored`, `第 ${n} 局計完分`); };
+const order = r => scores(r).map((x, i) => [x, i]).sort((a, b) => ended() ? S.totals[a[1]] - S.totals[b[1]] : a[0].pos - b[0].pos);
+/** The last round's result as a picture. The online game has its own copy of this drawing. */
+function picture() {
+  const c = document.createElement('canvas'), x = c.getContext('2d'), css = getComputedStyle(document.body), v = k => css.getPropertyValue('--' + k).trim(), r = S.rounds.at(-1), n = S.rounds.length, N = nOf(r.special), t = targetOf(r.special), best = Math.min(...S.totals);
+  c.width = 1080; c.height = 1350;
+  const put = (s, px, py, size, color, { max = 920, align = 'left', mono } = {}) => { const f = () => `${mono ? 500 : 700} ${size}px ${v(mono ? 'mono' : 'font')}`; x.font = f(); while (x.measureText(s).width > max && size > 14) { size -= 2; x.font = f(); } x.textAlign = align; x.fillStyle = color; x.fillText(s, px, py); };
+  x.fillStyle = v('bg'); x.fillRect(0, 0, 1080, 1350); x.fillStyle = v('grid');
+  for (let i = 0; i < 1350; i += 54) { x.fillRect(0, i, 1080, 2); x.fillRect(i, 0, 2, 1350); }
+  x.strokeStyle = v('line'); x.lineWidth = 6; for (const [a, b, p, q] of [[30, 30, 1, 1], [1050, 30, -1, 1], [30, 1320, 1, -1], [1050, 1320, -1, -1]]) { x.beginPath(); x.moveTo(a + 60 * p, b); x.lineTo(a, b); x.lineTo(a, b + 60 * q); x.stroke(); }
+  put(L('BIG TWO', '鋤大弟'), 80, 110, 34, v('line'), { max: 400 }); put(L(`ROUND ${n}${r.hell ? ' / HELL MODE' : ''}`, `第 ${n} 局${r.hell ? ' / 地獄模式' : ''}`), 1000, 110, 30, v('line'), { max: 480, align: 'right', mono: true });
+  put(headline(), 80, 200, 68, v('ink'));
+  x.fillStyle = v('line'); x.fillRect(60, 455, 340, 2); x.fillRect(229, 240, 2, 430);
+  const col = ['#b45309', '#0a7a3c', '#d01f2e', '#0c1719'][su(r.special)], sign = SUIT[su(r.special)] + '\uFE0E';
+  x.beginPath(); x.rect(90, 260, 280, 392); x.fillStyle = '#fbfdfd'; x.fill(); x.strokeStyle = v('line'); x.lineWidth = 4; x.stroke();
+  put(RANK[rk(r.special)], 145, 345, 88, col, { align: 'center' }); put(sign, 145, 425, 76, col, { align: 'center' });
+  x.font = '190px Georgia,serif'; x.textAlign = 'right'; x.strokeStyle = col; x.lineWidth = 5; x.strokeText(sign, 350, 625);
+  put(L('The drawn card', '抽中嘅牌'), 450, 330, 32, v('soft'), { max: 550 }); put(MODE[t], 450, 400, 58, v('ink'), { max: 550 });
+  put(L(`${ORD[t]} place takes +20${r.hell ? ', multiplied' : ''}`, `${ORD[t]}加 20 分${r.hell ? '，再計倍數' : ''}`), 450, 480, 36, v('ink'), { max: 550 }); put(L(`×2 from ${N} left, ×3 from ${N + 3}`, `剩 ${N} 張起 ×2，${N + 3} 張起 ×3`), 450, 540, 36, v('ink'), { max: 550 });
+  put(L('Round', '今局'), 790, 730, 28, v('soft'), { align: 'right' }); put(L('Total', '總分'), 1000, 730, 28, v('soft'), { align: 'right' });
+  order(r).forEach(([a, i], k) => {
+    const y = 750 + k * 125, top = ended() ? S.totals[i] === best : a.pos === 1; x.fillStyle = v(top ? 'line' : 'card'); x.fillRect(60, y, 960, 112);
+    const ink = v(top ? 'on' : 'ink'), soft = v(top ? 'on' : 'soft');
+    put(S.names[i], 90, y + 54, 42, ink, { max: 520 }); put(L(`${ORD[a.pos]} this round, ${a.cards} left`, `今局${ORD[a.pos]}，剩 ${a.cards} 張`) + (a.pen ? L(', penalty place', '，受罰名次') : ''), 90, y + 93, 27, soft, { max: 560 });
+    put(String(a.total), 790, y + 73, 42, ink, { align: 'right' }); put(String(S.totals[i]), 1000, y + 76, 58, ink, { align: 'right' });
+  });
+  put('arfalization-git.github.io/big-two-tracker', 540, 1293, 26, v('soft'), { align: 'center', mono: true });
+  return c;
+}
+async function sharePicture() {
+  const c = picture(), alt = headline(), blob = await new Promise(ok => c.toBlob(ok, 'image/png')), file = new File([blob], 'big-two.png', { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) try { return await navigator.share({ files: [file] }); } catch (e) { if (e.name === 'AbortError') return; }
+  $('picImg').src = $('picSave').href = c.toDataURL('image/png'); $('picImg').alt = alt; $('picSave').hidden = !!window.claude; $('pic').showModal(); // no share sheet here: show it to save. Claude's viewer blocks downloads
+}
 const VIEW = {
   wait: () => '',
   learn: () => `<div>${L(`<h2>Teach it your deck</h2><p>Lay all 13 ${SUITNAME[suit]} face up in rows, <b>A, 2, 3 … J, Q, K</b>, left to right as seen on this screen. Leave a gap between cards and avoid lamp glare.</p>`, `<h2>教佢認牌</h2><p>將 13 張${SUITNAME[suit]}打開排成幾行，次序係 <b>A、2、3 … J、Q、K</b>，以畫面睇到嘅由左至右為準。牌同牌之間留啲空位，避開燈光反射。</p>`)}</div>
@@ -239,17 +279,17 @@ const VIEW = {
    <p>${L('The drawn card: who has it, or played it?', '抽中嗰張牌：邊個揸住，定出咗？')}</p>${each((n, i) => key('fate' + i, fate === 'h' + i, L('Has it', '揸住'), L(`${n} still holds it`, `${n}仲揸住`), left[i] === 0))}${each((n, i) => key('fate' + (4 + i), fate === 'l' + i, L('Late −10', '夠遲 −10'), L(`${n} played it when an opponent had 5 or fewer (−10)`, `${n}出咗，嗰陣有對手剩 5 張或以下（−10）`)))}
    ${key('fate8', fate === 'e', L('Played early: all opponents had 6 or more', '出早咗：對手全部剩 6 張或以上'))}</div>
    ${left.every(n => n === null) && !fate ? starts() : `<p class="soft" role="status">${bad || L('Ready to score.', '可以計分。')}</p>`}${bar}`; },
-  done: () => { const r = S.rounds.at(-1), best = Math.min(...S.totals), win = S.names.filter((_, i) => S.totals[i] === best), end = ended();
-   return `<div><h2>${end ? L(`${win.map(esc).join(' and ')} ${win.length > 1 ? 'share the win' : 'wins'}`, `${win.map(esc).join('、')} ${win.length > 1 ? '並列第一' : '贏咗'}`) : L(`Round ${S.rounds.length} scored`, `第 ${S.rounds.length} 局計完分`)}</h2><p>${L(`${chip(r.special)} was drawn: ${ORD[targetOf(r.special)]} place took +20.`, `抽中 ${chip(r.special)}：${ORD[targetOf(r.special)]}加 20 分。`)}</p></div>
-   <table><thead><tr>${L('<th>Player</th><th>Working</th><th>Round</th><th>Total</th>', '<th>玩家</th><th>計法</th><th>今局</th><th>總分</th>')}</tr></thead><tbody>${scores(r).map((x, i) => [x, i]).sort((a, b) => a[0].pos - b[0].pos).map(([x, i]) => `<tr><td><b>${esc(S.names[i])}</b><small>${ORD[x.pos]}${L(`, ${x.cards} left`, `，剩 ${x.cards} 張`)}</small></td><td>${working(x, r.hell)}</td><td>${x.total}</td><td><b>${S.totals[i]}</b></td></tr>`).join('')}</tbody></table>
-   <div class="bar">${ico('undo', 'undo', L('Fix this round', '修改呢局'))}${btn('next', end ? L('New match', '新一場') : L('Next round', '下一局'), 'go')}</div>`; }
+  done: () => { const r = S.rounds.at(-1), end = ended();
+   return `<div class="end"><div class="aim">${chip(r.special)}</div><div><h2>${esc(headline())}</h2><p>${L(`${cardName(r.special)} was drawn: ${ORD[targetOf(r.special)]} place took +20${r.hell ? ' before multiplying' : ''}.`, `抽中 ${cardName(r.special)}：${ORD[targetOf(r.special)]}加 20 分${r.hell ? '再計倍數' : ''}。`)}</p></div></div>
+   <table><thead><tr>${L('<th>Player</th><th>Working</th><th>Round</th><th>Total</th>', '<th>玩家</th><th>計法</th><th>今局</th><th>總分</th>')}</tr></thead><tbody>${order(r).map(([x, i]) => `<tr><td><b>${esc(S.names[i])}</b><small>${end ? `<span class="nx">${L('This round: ', '今局')}</span>` : ''}${ORD[x.pos]}${L(`, ${x.cards} left`, `，剩 ${x.cards} 張`)}</small></td><td>${working(x, r.hell)}</td><td>${x.total}</td><td><b>${S.totals[i]}</b></td></tr>`).join('')}</tbody></table>
+   <div class="bar">${ico('undo', 'undo', L('Fix this round', '修改呢局'))}${btn('next', end ? L('New match', '新一場') : L('Next round', '下一局'), 'go')}${btn('picture', L('Share picture', '分享圖片'), 'half')}</div>`; }
 };
 function draw() {
   save(); document.body.classList.toggle('hell', !!S.hell);
   const st = S.stage === 'play' ? state() : null, left = st?.left.map(n => Math.max(0, n)), pos = st && places(left);
   $('board').innerHTML = S.names.map((n, i) => `<div><span>${esc(n)}</span><b>${S.totals[i]}</b>${(st || S.stage === 'count') && S.looks[i] ? `<span>+${10 * S.looks[i]}</span>` : ''}${st ? `<p class="boxes" aria-hidden="true">${'<i class="on"></i>'.repeat(left[i])}${'<i></i>'.repeat(13 - left[i])}</p><span>${L(`${left[i]} left`, `剩 ${left[i]} 張`)}</span>${xy(left[i], pos[i])}` : ''}</div>`).join('');
   $('stage').innerHTML = guest && ['learn', 'seats'].includes(S.stage) ? `<h2>${L('The tracker is being set up', '記分嗰部機設定緊')}</h2>` : VIEW[S.stage]();
-  if (guest) for (const b of $('stage').querySelectorAll('[data-a]')) if (!b.closest('ol')) b.remove();
+  if (guest) for (const b of $('stage').querySelectorAll('[data-a]')) if (!b.closest('ol') && b.dataset.a !== 'picture') b.remove();
   document.body.classList.toggle('simple', !!S.simple && !guest);
   $('record').innerHTML = !S.rounds.length ? '' : `<h2>${L('Match record', '比賽紀錄')}</h2><table><thead><tr><th>${L('Round', '局')}</th><th>${L('Card', '牌')}</th>${S.names.map(n => `<th>${esc(n)}</th>`).join('')}</tr></thead><tbody>${S.rounds.map((r, i) => `<tr><td>${i + 1}</td><td>${chip(r.special)}</td>${scores(r).map(x => `<td>${x.total}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   say(); cast();
@@ -395,9 +435,10 @@ function setSimple(on) {
   if (now === 'play' || now === 'count') S.back = on ? 'count' : 'play';
   resume();
 }
+$('picClose').onclick = () => $('pic').close();
 $('stage').onclick = e => {
   const m = e.target.closest('[data-a]')?.dataset.a.match(/^([a-z]+)(\d*)$/); if (!m) return;
-  const a = m[1], i = +m[2]; msg = '';
+  const a = m[1], i = +m[2]; if (a === 'picture') return sharePicture(); msg = '';
   if (a === 'suit') { suit = i; found = []; }
   if (a === 'learn' && found.length === 13) {
     const pics = found.map(c => straighten(still, c.corners)); found = [];
