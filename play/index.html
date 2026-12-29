@@ -739,11 +739,15 @@ function talkDraw() {
 let quiet = 0;
 const talkSay = t => { $('talkSay').textContent = t; clearTimeout(quiet); if (t) quiet = setTimeout(() => busy || talkSay(''), 6000); }; // it stands in for the turn message, so it must not stay
 const noMic = () => talkSay(L('The microphone is blocked. Allow it for this page in the browser, then try again.', '用唔到咪高峰。請喺瀏覽器允許呢頁使用，再試一次。'));
+// The browser's speech service stars out swear words and has no setting for it, so the clear English ones are put back by first letter and length.
+// shortcut: a guess from a short list, and Cantonese is left as it comes; replace with an own speech service if that is not enough.
+const SWEAR = { f3: 'uck', f5: 'ucker', f6: 'ucking', s3: 'hit', b4: 'itch', b7: 'ullshit', a6: 'sshole', m11: 'otherfucker', m12: 'otherfuckers', m13: 'otherfucking' };
+const unstar = t => t.replace(/(?<![a-z*])([a-z])(\*+)(?!\*)/gi, (all, c, stars) => { const w = SWEAR[c.toLowerCase() + stars.length]; return w ? c + w : all; });
 function dictate() {
   const r = new Speech(); let text = '', off = false; r.lang = L('en-US', 'yue-Hant-HK'); r.interimResults = true;
   const end = () => { if (busy?.r === r) { busy = null; talkDraw(); } };
   busy = { kind: 'dictate', r, stop: () => r.stop(), cancel: () => { off = true; r.abort(); talkSay(''); end(); } };
-  r.onresult = e => { if (off) return; text = [...e.results].map(x => x[0].transcript).join(''); talkSay(text); };
+  r.onresult = e => { if (off) return; text = unstar([...e.results].map(x => x[0].transcript).join('')); talkSay(text); };
   r.onerror = e => { if (off) return; off = true; e.error === 'not-allowed' || e.error === 'audio-capture' ? noMic() : talkSay(e.error === 'no-speech' ? L('Nothing was heard. Try again.', '聽唔到聲，再試一次。') : L('Speech to text did not work here. Try the hold-to-talk button.', '呢度用唔到語音轉文字，試下㩒住講嘢掣。')); };
   r.onend = () => { if (!off) { talkSay(''); if (text.trim()) send({ text: text.trim().slice(0, 120) }); } end(); };
   talkSay(L('Listening…', '聽緊…')); talkDraw(); try { r.start(); } catch { off = true; end(); }
